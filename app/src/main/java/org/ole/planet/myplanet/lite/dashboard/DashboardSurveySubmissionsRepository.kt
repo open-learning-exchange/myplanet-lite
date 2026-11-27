@@ -274,6 +274,7 @@ class DashboardSurveySubmissionsRepository(
 
     @JsonClass(generateAdapter = true)
     data class SubmissionLookup(
+        @param:Json(name = "team") val team: SubmissionTeam? = null,
         @param:Json(name = "_id") val id: String? = null,
         @param:Json(name = "_rev") val rev: String? = null,
         @param:Json(name = PlanetAppIdentity.FIELD_NAME) val app: String? = null,

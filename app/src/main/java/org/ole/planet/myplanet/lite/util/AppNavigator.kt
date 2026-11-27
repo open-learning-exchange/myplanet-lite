@@ -72,7 +72,8 @@ object AppNavigator {
         teamId: String,
         teamName: String?,
         baseUrl: String,
-        includeUserContext: Boolean
+        includeUserContext: Boolean,
+        teamType: String? = null,
     ) {
         val intent = SurveyWizardActivity.newIntent(
             context = context,
@@ -80,7 +81,8 @@ object AppNavigator {
             teamId = teamId,
             teamName = teamName,
             baseUrl = baseUrl,
-            includeUserContext = includeUserContext
+            includeUserContext = includeUserContext,
+            teamType = teamType,
         ).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         }

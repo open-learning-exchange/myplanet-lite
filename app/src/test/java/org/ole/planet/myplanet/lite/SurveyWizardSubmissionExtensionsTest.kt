@@ -20,6 +20,15 @@ class SurveyWizardSubmissionExtensionsTest {
     private val fragment = SurveyWizardFragment()
 
     @Test
+    fun submissionUsesTeamCategoryInsteadOfTeamType() {
+        val previous = org.ole.planet.myplanet.lite.dashboard.DashboardSurveySubmissionsRepository.SubmissionTeam("id", "name", "enterprise")
+        assertEquals("team", resolveSubmissionTeamType("team", previous, "id"))
+        assertEquals("enterprise", resolveSubmissionTeamType(null, previous, "id"))
+        assertNull(resolveSubmissionTeamType("local", null, "id"))
+        assertNull(resolveSubmissionTeamType(null, previous, "another"))
+    }
+
+    @Test
     fun testNormalizeSelectedId() {
         assertEquals("123", fragment.normalizeSelectedId("123"))
         assertEquals("123", fragment.normalizeSelectedId(" 123 "))

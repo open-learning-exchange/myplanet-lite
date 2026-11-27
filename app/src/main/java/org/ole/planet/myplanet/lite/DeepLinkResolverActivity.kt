@@ -159,7 +159,8 @@ class DeepLinkResolverActivity : ComponentActivity() {
                 teamId = link.teamId,
                 teamName = publicSurvey.team?.name,
                 baseUrl = link.baseUrl,
-                includeUserContext = includeUserContext
+                includeUserContext = includeUserContext,
+                teamType = publicSurvey.team?.type,
             )
             finish()
         }

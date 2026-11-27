@@ -35,6 +35,7 @@ class SurveyWizardFragment : Fragment(R.layout.fragment_survey_wizard) {
     internal var questions: List<SurveyQuestion> = emptyList()
     internal var teamId: String? = null
     internal var teamName: String? = null
+    internal var teamType: String? = null
     internal var courseId: String? = null
     internal var baseUrlOverride: String? = null
     internal var includeUserContext: Boolean = true
@@ -89,6 +90,7 @@ class SurveyWizardFragment : Fragment(R.layout.fragment_survey_wizard) {
             }
         teamId = arguments?.getString(ARG_TEAM_ID)
         teamName = arguments?.getString(ARG_TEAM_NAME)
+        teamType = arguments?.getString(ARG_TEAM_TYPE)
         courseId = arguments?.getString(ARG_COURSE_ID)
         isExam = arguments?.getBoolean(ARG_IS_EXAM) == true
         baseUrlOverride =
@@ -219,6 +221,7 @@ class SurveyWizardFragment : Fragment(R.layout.fragment_survey_wizard) {
         private const val ARG_DOCUMENT = "arg_document"
         private const val ARG_TEAM_ID = "arg_team_id"
         private const val ARG_TEAM_NAME = "arg_team_name"
+        private const val ARG_TEAM_TYPE = "arg_team_type"
         private const val ARG_COURSE_ID = "arg_course_id"
         private const val ARG_IS_EXAM = "arg_is_exam"
         private const val ARG_BASE_URL = "arg_base_url"
@@ -236,6 +239,7 @@ class SurveyWizardFragment : Fragment(R.layout.fragment_survey_wizard) {
             includeUserContext: Boolean = true,
             draftKey: String? = null,
             offlineMode: Boolean = false,
+            teamType: String? = null,
         ): SurveyWizardFragment =
             SurveyWizardFragment().apply {
                 arguments =
@@ -243,6 +247,7 @@ class SurveyWizardFragment : Fragment(R.layout.fragment_survey_wizard) {
                         putSerializable(ARG_DOCUMENT, document)
                         putString(ARG_TEAM_ID, teamId)
                         putString(ARG_TEAM_NAME, teamName)
+                        putString(ARG_TEAM_TYPE, teamType)
                         putString(ARG_COURSE_ID, courseId)
                         putBoolean(ARG_IS_EXAM, isExam)
                         putString(ARG_BASE_URL, baseUrl)

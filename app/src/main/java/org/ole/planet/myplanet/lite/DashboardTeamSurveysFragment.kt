@@ -351,6 +351,7 @@ class DashboardTeamSurveysFragment : Fragment(R.layout.fragment_dashboard_team_s
                 teamId,
                 teamName,
                 offlineMode = (activity as? TeamsDashboard)?.isOfflineModeActive() == true,
+                teamType = "team",
             ),
         )
     }
@@ -374,6 +375,7 @@ class DashboardTeamSurveysFragment : Fragment(R.layout.fragment_dashboard_team_s
                 entry.teamName,
                 draftKey = entry.key,
                 offlineMode = offlineMode,
+                teamType = "team",
             ),
         )
     }
