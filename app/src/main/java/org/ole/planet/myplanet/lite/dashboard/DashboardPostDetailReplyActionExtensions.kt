@@ -25,6 +25,7 @@ import org.ole.planet.myplanet.lite.dashboard.DashboardPostDetailActivity.Compan
 import org.ole.planet.myplanet.lite.profile.StoredCredentials
 import org.ole.planet.myplanet.lite.util.SecurePreferencesProvider
 import java.util.LinkedHashMap
+import java.io.IOException
 
 internal fun DashboardPostDetailActivity.attemptReply(message: String) {
     if (message.isBlank() && pendingReplyImages.isEmpty()) {
@@ -53,7 +54,13 @@ internal fun DashboardPostDetailActivity.attemptReply(message: String) {
     }
     setReplyPosting(true)
     lifecycleScope.launch {
-        val prepared = prepareReplyImagesForPosting(base, credentials, message)
+        val prepared = try {
+            prepareReplyImagesForPosting(base, credentials, message)
+        } catch (error: IOException) {
+            Toast.makeText(this@attemptReply, R.string.dashboard_post_reply_error, Toast.LENGTH_SHORT).show()
+            setReplyPosting(false)
+            return@launch
+        }
         val userPayload = buildUserPayload(credentials)
         val result =
             composerRepository.createVoice(
@@ -115,7 +122,13 @@ internal fun DashboardPostDetailActivity.attemptUpdateComment(message: String) {
     }
     setReplyPosting(true)
     lifecycleScope.launch {
-        val prepared = prepareReplyImagesForPosting(base, credentials, message)
+        val prepared = try {
+            prepareReplyImagesForPosting(base, credentials, message)
+        } catch (error: IOException) {
+            Toast.makeText(this@attemptUpdateComment, R.string.dashboard_post_reply_error, Toast.LENGTH_SHORT).show()
+            setReplyPosting(false)
+            return@launch
+        }
         val newImages =
             prepared.images.map { image ->
                 DashboardNewsRepository.NewsImage(
@@ -201,7 +214,7 @@ internal suspend fun DashboardPostDetailActivity.prepareReplyImagesForPosting(
     }
     val context = buildReplyImageResourceContext(credentials)
 
-    val uploads = pendingReplyImages.values.filter { it.resourceId == null }
+    val uploads = pendingReplyImages.values
     val uploadResults =
         coroutineScope {
             uploads
@@ -237,18 +250,12 @@ internal suspend fun DashboardPostDetailActivity.ensureReplyImageUpload(
 ): String {
     pending.uploadedMarkdown?.let { return it }
 
-    val result =
-        composerRepository.ensureReplyImageUpload(
-            baseUrl,
-            credentials,
-            context,
-            pending.fileName,
-            pending.jpegBytes,
-        )
-    pending.resourceId = result.resourceId
-    pending.resourceRevision = result.revision
-    pending.uploadedMarkdown = result.markdown
-    return result.markdown
+    val resourceId = requireNotNull(pending.resourceId)
+    val metadata = VoicesComposerRepository.ResourceMetadataRequest.fromContext(context, pending.fileName, selectedTeamId)
+    composerRepository.uploadVoiceImage(baseUrl, credentials, resourceId, metadata, pending.jpegBytes)
+    val markdown = "![](resources/$resourceId/${pending.fileName})"
+    pending.uploadedMarkdown = markdown
+    return markdown
 }
 
 internal suspend fun DashboardPostDetailActivity.loadExistingCommentImages(comment: PostDetailItem.Comment) {
