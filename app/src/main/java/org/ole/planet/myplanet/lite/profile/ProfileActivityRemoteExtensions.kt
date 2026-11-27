@@ -248,7 +248,7 @@ internal suspend fun ProfileActivity.fetchRemoteProfileDocumentImpl(
     }
 }
 
-private fun applyFormValuesToDocument(
+internal fun applyFormValuesToDocument(
     document: JSONObject,
     values: ProfileFormValues,
 ) {
@@ -260,13 +260,14 @@ private fun applyFormValuesToDocument(
             "lastName" to values.lastName,
             "email" to values.email,
             "phoneNumber" to values.phoneNumber,
-            "gender" to values.gender,
             "language" to values.language,
             "level" to values.level,
             "birthDate" to values.birthDateIso,
             "birthYear" to values.birthYear,
             "age" to values.age,
         )
+
+    values.gender?.let { document.put("gender", it) }
 
     properties.forEach { (key, value) ->
         document.putOrRemove(key, value)

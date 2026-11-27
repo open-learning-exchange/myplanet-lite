@@ -194,6 +194,7 @@ class ProfileActivity : BaseActivity() {
                     }
                 if (success) {
                     selectedBirthDateIso = formValues.birthDateIso
+                    initialGenderSelection = genderGroup.checkedRadioButtonId
                 }
                 val toastMessage =
                     if (success) {
@@ -272,6 +273,8 @@ class ProfileActivity : BaseActivity() {
         }
     }
 
+    private var initialGenderSelection = -1
+
     private fun loadProfileData(languageOptions: List<LanguageOption>) {
         val usernameView: TextView = findViewById(R.id.profileUsernameValue)
         val birthDateInput: TextInputEditText = findViewById(R.id.profileBirthDateInput)
@@ -314,10 +317,16 @@ class ProfileActivity : BaseActivity() {
                     genderGroup.check(R.id.profileGenderMale)
                 }
 
+                normalizedGender == GENDER_OTHER ||
+                    normalizedGender == getString(R.string.signup_gender_option_other).lowercase(Locale.ROOT) -> {
+                    genderGroup.check(R.id.profileGenderOther)
+                }
+
                 else -> {
                     genderGroup.clearCheck()
                 }
             }
+            initialGenderSelection = genderGroup.checkedRadioButtonId
 
             val languageValue = profile?.language.orEmpty()
             val normalizedLanguage = languageValue.trim().lowercase(Locale.ROOT)
@@ -360,8 +369,10 @@ class ProfileActivity : BaseActivity() {
     private fun collectFormValues(): ProfileFormValues {
         val genderValue =
             when (genderGroup.checkedRadioButtonId) {
+                initialGenderSelection -> null
                 R.id.profileGenderMale -> GENDER_MALE
                 R.id.profileGenderFemale -> GENDER_FEMALE
+                R.id.profileGenderOther -> GENDER_OTHER
                 else -> null
             }
 

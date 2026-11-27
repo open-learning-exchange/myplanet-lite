@@ -192,35 +192,42 @@ Si no está de acuerdo, debe seleccionar "Cancelar" y dejar de usar la aplicaci�
 
     <string name="signup_gender_option_male">Masculino</string>
     <string name="signup_gender_option_female">Femenino</string>
+    <string name="signup_gender_option_other">Otro</string>
 
     <string-array name="signup_gender_options_language_en">
         <item>Male</item>
         <item>Female</item>
+            <item>Other</item>
     </string-array>
 
     <string-array name="signup_gender_options_language_es">
         <item>Masculino</item>
         <item>Femenino</item>
+            <item>Otro</item>
     </string-array>
 
     <string-array name="signup_gender_options_language_fr">
         <item>Masculin</item>
         <item>Féminin</item>
+            <item>Autre</item>
     </string-array>
 
     <string-array name="signup_gender_options_language_ar">
         <item>ذكر</item>
         <item>أنثى</item>
+            <item>آخر</item>
     </string-array>
 
     <string-array name="signup_gender_options_language_so">
         <item>Lab</item>
         <item>Dhedig</item>
+            <item>Kale</item>
     </string-array>
 
     <string-array name="signup_gender_options_language_ne">
         <item>पुरुष</item>
         <item>महिला</item>
+            <item>अन्य</item>
     </string-array>
 
 
