@@ -84,7 +84,6 @@ internal class DashboardTeamsOperations(
 
         val selector = MembershipSelector(
             userId = "org.couchdb.user:$username",
-            teamType = "local",
             docType = "membership",
             status = activeStatusClause(),
         )
@@ -218,7 +217,7 @@ internal class DashboardTeamsOperations(
         if (normalizedBase.isEmpty()) throw IOException("Missing server base URL")
         if (teamIds.isEmpty()) return emptyList()
 
-        val selector = TeamsSelector(status = "active", type = "team", teamType = "local", ids = IdsInClause(ids = teamIds))
+        val selector = TeamsSelector(status = "active", type = "team", ids = IdsInClause(ids = teamIds))
         val payload = teamsRequestAdapter.toJson(TeamsFindRequest(selector))
         val requestBuilder = Request.Builder()
             .url("$normalizedBase/db/teams/_find")
@@ -246,7 +245,6 @@ internal class DashboardTeamsOperations(
             ids = IdsNotInClause(ids = excludedTeamIds),
             status = "active",
             type = "team",
-            teamType = "local",
         )
         val payload = availableTeamsRequestAdapter.toJson(NonMemberTeamsFindRequest(selector = selector, limit = limit, skip = skip))
         val requestBuilder = Request.Builder()
@@ -265,7 +263,7 @@ internal class DashboardTeamsOperations(
         if (normalizedBase.isEmpty()) throw IOException("Missing server base URL")
         if (userId.isBlank()) throw IOException("Missing user id")
 
-        val selector = JoinRequestSelector(docType = "request", teamType = "local", userId = userId)
+        val selector = JoinRequestSelector(docType = "request", userId = userId)
         val payload = joinRequestFindAdapter.toJson(JoinRequestFindRequest(selector))
         val requestBuilder = Request.Builder()
             .url("$normalizedBase/db/teams/_find")
@@ -355,7 +353,7 @@ internal class DashboardTeamsOperations(
         if (teamId.isBlank()) throw IOException("Missing team id")
         if (userId.isBlank()) throw IOException("Missing user id")
 
-        val selector = JoinRequestSelector(docType = "request", teamType = "local", userId = userId, teamId = teamId)
+        val selector = JoinRequestSelector(docType = "request", userId = userId, teamId = teamId)
         val payload = joinRequestFindAdapter.toJson(JoinRequestFindRequest(selector))
         val requestBuilder = Request.Builder()
             .url("$normalizedBase/db/teams/_find")

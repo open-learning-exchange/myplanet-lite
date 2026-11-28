@@ -22,7 +22,6 @@ data class MembershipFindRequest(val selector: MembershipSelector)
 @JsonClass(generateAdapter = true)
 data class MembershipSelector(
     val userId: String,
-    val teamType: String,
     val docType: String,
     val status: StatusClause,
 )
@@ -127,7 +126,6 @@ data class TeamsFindRequest(val selector: TeamsSelector)
 data class TeamsSelector(
     val status: String,
     val type: String,
-    val teamType: String,
     @param:Json(name = "_id") val ids: IdsInClause,
 )
 
@@ -249,10 +247,11 @@ data class JoinRequestFindResponse(val docs: List<JoinRequestDocument>?)
 data class JoinTeamRequest(
     val docType: String = "request",
     val teamId: String,
-    val teamType: String = "local",
+    val teamType: String,
     val teamPlanetCode: String?,
     val userId: String,
     val userPlanetCode: String?,
+    val createdDate: Long = System.currentTimeMillis(),
 )
 
 @JsonClass(generateAdapter = true)

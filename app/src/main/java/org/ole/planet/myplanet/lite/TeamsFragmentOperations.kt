@@ -343,11 +343,18 @@ internal fun TeamsFragment.configureJoinAction(
                 ProfileCredentialsStore.getStoredCredentials(requireContext())
                     ?: return@setOnClickListener
             val serverCode = DashboardServerPreferences.getServerCode(requireContext())
+            val teamType = team.teamType?.takeIf { it.isNotBlank() }
+            val teamPlanetCode = team.teamPlanetCode?.takeIf { it.isNotBlank() }
+                ?: team.planetCode?.takeIf { it.isNotBlank() }
+            if (teamType == null || teamPlanetCode == null) {
+                android.widget.Toast.makeText(requireContext(), R.string.dashboard_teams_error_loading, android.widget.Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
             val request =
                 JoinTeamRequest(
                     teamId = idToJoin,
-                    teamType = if (isEnterpriseMode) "sync" else "local",
-                    teamPlanetCode = team.teamPlanetCode ?: team.planetCode ?: serverCode,
+                    teamType = teamType,
+                    teamPlanetCode = teamPlanetCode,
                     userId = userId,
                     userPlanetCode = serverCode,
                 )
