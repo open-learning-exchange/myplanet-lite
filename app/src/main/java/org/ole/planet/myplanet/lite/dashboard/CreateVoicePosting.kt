@@ -80,9 +80,6 @@ internal fun CreateVoiceActivity.shouldUploadPending(pending: PendingVoiceImage)
             return false
         }
     }
-    if (pending.resourceId != null && pending.resourceRevision != null) {
-        return false
-    }
     return true
 }
 
@@ -152,41 +149,10 @@ internal suspend fun CreateVoiceActivity.ensureImageUpload(
             return resolved
         }
     }
-    val resourceId = pending.resourceId
-    val resourceRevision = pending.resourceRevision
-    val creationResponse =
-        if (resourceId != null && resourceRevision != null) {
-            VoicesComposerRepository.ResourceCreationResponse(
-                ok = true,
-                id = resourceId,
-                revision = resourceRevision,
-            )
-        } else {
-            val metadata = VoicesComposerRepository.ResourceMetadataRequest.fromContext(
-                context,
-                pending.fileName,
-                targetTeamId,
-            )
-            repository.createResourceDocument(baseUrl, credentials, metadata)
-        }
-    pending.resourceId = creationResponse.id
-    pending.resourceRevision = creationResponse.revision
-    val uploadResponse =
-        repository.uploadResourceBinary(
-            baseUrl,
-            credentials,
-            creationResponse.id,
-            pending.fileName,
-            creationResponse.revision,
-            pending.jpegBytes,
-        )
-    val resolvedResourceId = uploadResponse.resourceId ?: creationResponse.id
-    val resolvedFileName = uploadResponse.filename ?: pending.fileName
-    pending.resourceId = resolvedResourceId
-    pending.resourceRevision = uploadResponse.revision ?: creationResponse.revision
-    val sanitizedId = resolvedResourceId.trim()
-    val sanitizedName = resolvedFileName.trim()
-    val normalizedMarkdown = "![](resources/$sanitizedId/$sanitizedName)"
+    val resourceId = requireNotNull(pending.resourceId)
+    val metadata = VoicesComposerRepository.ResourceMetadataRequest.fromContext(context, pending.fileName, targetTeamId)
+    repository.uploadVoiceImage(baseUrl, credentials, resourceId, metadata, pending.jpegBytes)
+    val normalizedMarkdown = "![](resources/$resourceId/${pending.fileName})"
     pending.uploadedMarkdown = normalizedMarkdown
     return normalizedMarkdown
 }

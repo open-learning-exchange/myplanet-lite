@@ -274,7 +274,7 @@ internal class ImageOptionAdapter(
 internal fun CreateVoiceActivity.buildUniquePendingList(includeUploaded: Boolean = false): List<PendingVoiceImage> {
     val uniquePendingMap = LinkedHashMap<String, PendingVoiceImage>()
     pendingImages.values.forEach { pending ->
-        if (!includeUploaded && !pending.resourceId.isNullOrBlank()) {
+        if (!includeUploaded && pending.uploadedMarkdown != null) {
             return@forEach
         }
         val key = derivePendingNormalizedKey(pending)

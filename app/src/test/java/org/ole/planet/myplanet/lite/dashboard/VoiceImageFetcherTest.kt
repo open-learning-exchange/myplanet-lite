@@ -42,7 +42,7 @@ class VoiceImageFetcherTest {
         mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody(String(dummyBytes)))
 
         val baseUrl = mockWebServer.url("/").toString()
-        val imagePath = "db/resources/12345/image.jpg"
+        val imagePath = "db/resources/12345/image.webp"
 
         val result = VoiceImageFetcher.fetchExistingImage(
             httpClient = okHttpClient,
@@ -55,16 +55,16 @@ class VoiceImageFetcherTest {
         )
 
         assertNotNull(result)
-        assertEquals("pending-image.jpg", result?.id)
-        assertEquals("image.jpg", result?.fileName)
+        assertEquals("pending-image.webp", result?.id)
+        assertEquals("image.webp", result?.fileName)
         assertArrayEquals(dummyBytes, result?.jpegBytes)
         assertEquals("12345", result?.resourceId)
         assertTrue(result?.file?.exists() == true)
-        assertEquals("!(resources/12345/image.jpg)", result?.uploadedMarkdown?.replace("[]", ""))
+        assertEquals("!(resources/12345/image.webp)", result?.uploadedMarkdown?.replace("[]", ""))
 
         val request = mockWebServer.takeRequest()
         assertEquals("dummy_cookie", request.getHeader("Cookie"))
-        assertEquals("/db/resources/12345/image.jpg", request.path)
+        assertEquals("/db/resources/12345/image.webp", request.path)
     }
 
     @Test

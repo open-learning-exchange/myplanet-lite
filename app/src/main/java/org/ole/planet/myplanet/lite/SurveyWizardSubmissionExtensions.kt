@@ -18,6 +18,7 @@ import org.ole.planet.myplanet.lite.dashboard.DashboardSurveySubmissionsReposito
 import org.ole.planet.myplanet.lite.dashboard.DashboardSurveySubmissionsRepository.SubmissionTeam
 import org.ole.planet.myplanet.lite.dashboard.DashboardSurveySubmissionsRepository.SurveySubmission
 import org.ole.planet.myplanet.lite.dashboard.DashboardSurveysRepository.SurveyDocument
+import org.ole.planet.myplanet.lite.dashboard.DashboardSurveysRepositoryProvider
 import org.ole.planet.myplanet.lite.survey.SubmitOutcome
 import org.ole.planet.myplanet.lite.profile.UserProfileDatabase
 import org.ole.planet.myplanet.lite.util.PlanetAppIdentity
@@ -135,6 +136,11 @@ internal fun SurveyWizardFragment.submitSurvey() {
     viewLifecycleOwner.lifecycleScope.launch {
         setSubmitting(true)
         val existingSubmission = fetchExistingSubmissionOrNull(base, username, parentId, survey)
+        val resolvedTeamId = teamId ?: survey.teamId
+        if (teamType == null && !offlineMode && !resolvedTeamId.isNullOrBlank() && !survey.id.isNullOrBlank()) {
+            teamType = DashboardSurveysRepositoryProvider.getRepository()
+                .fetchPublicSurvey(base, resolvedTeamId, survey.id).getOrNull()?.team?.type
+        }
         val submission =
             buildSurveySubmission(
                 SurveySubmissionParams(
@@ -273,7 +279,7 @@ internal fun SurveyWizardFragment.buildSurveySubmission(params: SurveySubmission
                 SubmissionTeam(
                     id = id,
                     name = teamName,
-                    type = "local",
+                    type = resolveSubmissionTeamType(teamType, existingSubmission?.team, id),
                 )
             },
         answers = answersPayload,
@@ -395,3 +401,7 @@ internal fun SurveyWizardFragment.resolveCustomDeviceName(): String? {
     val prefs = SecurePreferencesProvider.getServerPreferences(requireContext().applicationContext)
     return prefs.getString(KEY_DEVICE_CUSTOM_DEVICE_NAME, null)?.trim()?.takeIf { it.isNotBlank() }
 }
+
+internal fun resolveSubmissionTeamType(type: String?, previousTeam: SubmissionTeam?, teamId: String): String? =
+    type?.takeIf { it == "team" || it == "enterprise" }
+        ?: previousTeam?.takeIf { it.id == teamId }?.type?.takeIf { it == "team" || it == "enterprise" }

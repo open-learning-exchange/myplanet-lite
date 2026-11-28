@@ -3,6 +3,10 @@ package org.ole.planet.myplanet.lite.dashboard
 import android.content.ContentResolver
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Matrix
+import android.media.ExifInterface
 import android.net.Uri
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -11,6 +15,7 @@ import java.io.InputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.UUID
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -26,9 +31,16 @@ object VoiceImageFactory {
     ): PendingVoiceImage {
         val original = decodeScaledBitmap(uri, contentResolver)
             ?: throw IllegalArgumentException("Unable to decode image stream")
-        val processed = prepareBitmapForWeb(original)
-        if (processed !== original) {
-            original.recycle()
+        val orientation = runCatching {
+            contentResolver.openInputStream(uri)?.use {
+                ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+            }
+        }.getOrNull() ?: ExifInterface.ORIENTATION_NORMAL
+        val oriented = orientBitmap(original, orientation)
+        if (oriented !== original) original.recycle()
+        val processed = prepareBitmapForWeb(oriented)
+        if (processed !== oriented) {
+            oriented.recycle()
         }
         val jpegBytes = compressBitmapToJpeg(processed)
         if (!processed.isRecycled) {
@@ -40,7 +52,7 @@ object VoiceImageFactory {
             output.write(jpegBytes)
         }
         val id = generatePendingImageId(fileName)
-        return PendingVoiceImage(id, fileName, tempFile, jpegBytes)
+        return PendingVoiceImage(id, fileName, tempFile, jpegBytes, resourceId = UUID.randomUUID().toString())
     }
 
     private fun decodeScaledBitmap(uri: Uri, contentResolver: ContentResolver): Bitmap? {
@@ -55,7 +67,11 @@ object VoiceImageFactory {
         }
         return contentResolver.openInputStream(uri)?.use { input ->
             BitmapFactory.decodeStream(input, null, decodeOptions)
-                ?.let { bitmap -> prepareBitmapForWeb(bitmap, bounds) }
+                ?.let { bitmap ->
+                    val scaled = prepareBitmapForWeb(bitmap, bounds)
+                    if (scaled !== bitmap) bitmap.recycle()
+                    scaled
+                }
         }
     }
 
@@ -79,9 +95,30 @@ object VoiceImageFactory {
         return Bitmap.createScaledBitmap(source, width, height, true)
     }
 
+    private fun orientBitmap(bitmap: Bitmap, orientation: Int): Bitmap {
+        val matrix = Matrix()
+        when (orientation) {
+            ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.setScale(-1f, 1f)
+            ExifInterface.ORIENTATION_ROTATE_180 -> matrix.setRotate(180f)
+            ExifInterface.ORIENTATION_FLIP_VERTICAL -> matrix.setScale(1f, -1f)
+            ExifInterface.ORIENTATION_TRANSPOSE -> { matrix.setRotate(90f); matrix.postScale(-1f, 1f) }
+            ExifInterface.ORIENTATION_ROTATE_90 -> matrix.setRotate(90f)
+            ExifInterface.ORIENTATION_TRANSVERSE -> { matrix.setRotate(-90f); matrix.postScale(-1f, 1f) }
+            ExifInterface.ORIENTATION_ROTATE_270 -> matrix.setRotate(-90f)
+            else -> return bitmap
+        }
+        return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+    }
+
     private fun compressBitmapToJpeg(bitmap: Bitmap): ByteArray {
         val output = ByteArrayOutputStream()
-        bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, output)
+        val flattened = Bitmap.createBitmap(bitmap.width, bitmap.height, Bitmap.Config.ARGB_8888)
+        Canvas(flattened).apply {
+            drawColor(Color.WHITE)
+            drawBitmap(bitmap, 0f, 0f, null)
+        }
+        flattened.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, output)
+        flattened.recycle()
         return output.toByteArray()
     }
 

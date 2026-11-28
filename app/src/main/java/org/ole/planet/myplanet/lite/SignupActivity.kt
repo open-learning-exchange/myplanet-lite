@@ -29,6 +29,7 @@ import org.json.JSONObject
 import org.ole.planet.myplanet.lite.dashboard.ServerConnectivityRepository
 import org.ole.planet.myplanet.lite.profile.GENDER_FEMALE
 import org.ole.planet.myplanet.lite.profile.GENDER_MALE
+import org.ole.planet.myplanet.lite.profile.GENDER_OTHER
 import org.ole.planet.myplanet.lite.profile.LearningLevelTranslator
 import org.ole.planet.myplanet.lite.signup.SignupRepository
 import org.ole.planet.myplanet.lite.util.SecurePreferencesProvider
@@ -238,6 +239,7 @@ class SignupActivity : BaseActivity() {
             when (genderGroup.checkedRadioButtonId) {
                 R.id.signupGenderMale -> GENDER_MALE
                 R.id.signupGenderFemale -> GENDER_FEMALE
+                R.id.signupGenderOther -> GENDER_OTHER
                 else -> null
             } ?: return null
 

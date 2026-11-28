@@ -85,10 +85,11 @@ class DashboardSurveysRepositoryTest {
     fun getCompletionCountsWithDefaults_returnsMapWithZeros() = runTest {
         val jsonResponse = """
             {
-              "docs": [
-                {
-                  "parentId": "survey1@team1"
-                }
+              "rows": [
+                {"key": ["survey1", "team1"], "value": {"status": "complete"}},
+                {"key": ["survey1", "team1"], "value": {"status": "complete"}},
+                {"key": ["survey1", "team1"], "value": {"status": "pending"}},
+                {"key": ["survey1", "other"], "value": {"status": "complete"}}
               ]
             }
         """.trimIndent()
@@ -103,8 +104,12 @@ class DashboardSurveysRepositoryTest {
             surveyIds = listOf("survey1", "survey2")
         )
 
-        assertEquals(1, result["survey1"])
+        assertEquals(2, result["survey1"])
         assertEquals(0, result["survey2"])
+        val request = mockWebServer.takeRequest()
+        assertEquals("POST", request.method)
+        assertEquals("/db/submissions/_design/surveyData/_view/submissionsByParent", request.path)
+        assertEquals("""{"keys":[["survey1","team1"],["survey2","team1"]]}""", request.body.readUtf8())
     }
 
     @Test
