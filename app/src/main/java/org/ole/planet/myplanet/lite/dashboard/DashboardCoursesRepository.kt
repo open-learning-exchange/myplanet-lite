@@ -295,7 +295,6 @@ class DashboardCoursesRepository(
     data class TeamCoursesSelector(
         val status: String,
         val type: String,
-        val teamType: String,
         @param:Json(name = "_id") val id: TeamIdsSelector,
     )
 

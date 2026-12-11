@@ -54,7 +54,6 @@ suspend fun DashboardCoursesRepository.fetchTeamCoursesImpl(
                             TeamCoursesSelector(
                                 status = "active",
                                 type = "team",
-                                teamType = "local",
                                 id = TeamIdsSelector(listOf(sanitizedId)),
                             ),
                     ),
