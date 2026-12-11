@@ -19,6 +19,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import org.ole.planet.myplanet.lite.BuildConfig
 import org.ole.planet.myplanet.lite.dashboard.DashboardSurveysRepository.SurveyQuestion
 import org.ole.planet.myplanet.lite.profile.StoredCredentials
 import org.ole.planet.myplanet.lite.util.PlanetAppIdentity
@@ -34,6 +35,10 @@ class DashboardSurveySubmissionsRepository(
             .build(),
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
+    private val submissionClient = if (BuildConfig.DEBUG) {
+        client.newBuilder().addNetworkInterceptor(SurveySubmissionLoggingInterceptor()).build()
+    } else client
+
     private val submissionAdapter = moshi.adapter(SurveySubmission::class.java)
     private val publicSubmissionAdapter = moshi.adapter(PublicSurveySubmissionRequest::class.java)
     private val lookupRequestAdapter = moshi.adapter(SubmissionLookupRequest::class.java)
@@ -64,7 +69,7 @@ class DashboardSurveySubmissionsRepository(
                 sessionCookie?.takeIf { it.isNotBlank() }?.let { cookie ->
                     requestBuilder.addHeader("Cookie", cookie)
                 }
-                client.newCall(requestBuilder.build()).execute().use { response ->
+                submissionClient.newCall(requestBuilder.build()).execute().use { response ->
                     val responseBody = response.body.string()
                     if (!response.isSuccessful) {
                         throw IOException("Unexpected response ${response.code}. body=$responseBody")
@@ -112,7 +117,7 @@ class DashboardSurveySubmissionsRepository(
                         .url(endpoint)
                         .post(payload.toRequestBody(JSON_MEDIA_TYPE))
                         .build()
-                client.newCall(request).execute().use { response ->
+                submissionClient.newCall(request).execute().use { response ->
                     val responseBody = response.body.string()
                     if (!response.isSuccessful) {
                         throw IOException("Unexpected response ${response.code}. body=$responseBody")
@@ -166,7 +171,7 @@ class DashboardSurveySubmissionsRepository(
                 sessionCookie?.takeIf { it.isNotBlank() }?.let { cookie ->
                     requestBuilder.addHeader("Cookie", cookie)
                 }
-                client.newCall(requestBuilder.build()).execute().use { response ->
+                submissionClient.newCall(requestBuilder.build()).execute().use { response ->
                     val body = response.body.string()
                     if (!response.isSuccessful) {
                         throw IOException("Unexpected response ${response.code}. body=$body")

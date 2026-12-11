@@ -27,6 +27,30 @@ class TeamEventEditorRepositoryTest {
     private fun user(roles: List<String> = emptyList(), admin: Boolean = false) = JSONObject()
         .put("name", "ana").put("roles", JSONArray(roles)).put("isUserAdmin", admin)
 
+    @Test fun `community author leader and admin can manage events while unrelated learners cannot`() = runTest {
+        for (kind in listOf("author", "leader", "admin", "learner")) {
+            MockWebServer().use { server ->
+                server.start()
+                val document = event(creator = if (kind == "author") "ana" else "juan")
+                    .put("link", JSONObject().put("teams", "planet-a@nation-a"))
+                val account = user(if (kind == "leader") listOf("leader") else listOf("learner"), kind == "admin")
+                val repository = TeamEventEditorRepository()
+                server.body(document); server.body(account)
+                val permissions = repository.permissions(server.url("/").toString(), credentials, "cookie",
+                    "planet-a@nation-a", "event-1").getOrThrow()
+                assertEquals(kind, kind != "learner", permissions.canEdit)
+                assertEquals(kind, kind != "learner", permissions.canDelete)
+                server.body(document); server.body(account)
+                if (kind != "learner") server.body("""{"ok":true,"id":"event-1","rev":"2-new"}""")
+                val saved = repository.save(server.url("/").toString(), credentials, "cookie",
+                    "planet-a@nation-a", "event-1", "1-abc", draft)
+                assertEquals(kind, kind != "learner", saved.isSuccess)
+                if (kind == "learner") assertTrue(saved.exceptionOrNull() is CalendarAccessDeniedException)
+                assertEquals(if (kind == "learner") 4 else 5, server.requestCount)
+            }
+        }
+    }
+
     @Test fun `creator edit sends full latest document preserving immutable and unknown fields`() = runTest {
         MockWebServer().use { server ->
             server.start(); val original = event()

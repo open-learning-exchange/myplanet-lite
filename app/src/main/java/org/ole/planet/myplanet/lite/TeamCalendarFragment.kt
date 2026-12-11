@@ -134,8 +134,14 @@ class TeamCalendarFragment : Fragment(R.layout.fragment_team_calendar) {
         renderCalendar()
     }
 
+    private val isCommunityCalendar get() = arguments?.getBoolean("communityCalendar") == true
+
     internal fun refreshTeam() {
-        val teamId = DashboardTeamSelectionPreferences.getSelectedTeamId(requireContext())
+        val teamId = if (isCommunityCalendar) {
+            val code = DashboardServerPreferences.getServerCode(requireContext())
+            val parent = DashboardServerPreferences.getServerParentCode(requireContext())
+            if (code != null && parent != null) "$code@$parent" else null
+        } else DashboardTeamSelectionPreferences.getSelectedTeamId(requireContext())
         if (teamId != currentTeamId) {
             loadJob?.cancel()
             meetups = null
@@ -146,7 +152,7 @@ class TeamCalendarFragment : Fragment(R.layout.fragment_team_calendar) {
             currentTeamId = teamId
         }
         view?.findViewById<TextView>(R.id.calendarTeamName)?.text =
-            DashboardTeamSelectionPreferences.getSelectedTeamName(requireContext())
+            if (isCommunityCalendar) getString(R.string.dashboard_calendar_title) else DashboardTeamSelectionPreferences.getSelectedTeamName(requireContext())
                 ?: getString(R.string.dashboard_teams_select_team_hint)
         if (view != null) {
             renderCalendar()
@@ -160,7 +166,7 @@ class TeamCalendarFragment : Fragment(R.layout.fragment_team_calendar) {
         val context = requireContext().applicationContext
         val base = DashboardServerPreferences.getServerBaseUrl(context)
         val credentials = ProfileCredentialsStore.getStoredCredentials(context)
-        if (base.isNullOrBlank() || credentials == null) {
+        if (base.isNullOrBlank() || (!isCommunityCalendar && credentials == null)) {
             loadError = R.string.calendar_load_error
             renderCalendar()
             return
@@ -245,7 +251,8 @@ class TeamCalendarFragment : Fragment(R.layout.fragment_team_calendar) {
             isVisible = loadError != null
             loadError?.let { setText(it) }
         }
-        root.findViewById<View>(R.id.calendarCreate).isVisible = currentTeamId != null
+        root.findViewById<View>(R.id.calendarCreate).isVisible = currentTeamId != null &&
+            (!isCommunityCalendar || ProfileCredentialsStore.getStoredCredentials(requireContext()) != null)
         root.findViewById<View>(R.id.calendarCreate).isEnabled = !isLoadingEvents && loadError != R.string.calendar_access_denied
         root.findViewById<View>(R.id.calendarRefresh).isVisible = currentTeamId != null
         root.findViewById<MaterialButton>(R.id.calendarMonthTitle).text =
@@ -373,9 +380,13 @@ class TeamCalendarFragment : Fragment(R.layout.fragment_team_calendar) {
         outState.putString(STATE_MONTH, visibleMonth.toString())
     }
 
-    private companion object {
-        const val STATE_DATE = "calendar_date"
-        const val STATE_MONTH = "calendar_month"
-        const val DATE_PICKER_TAG = "team_calendar_date_picker"
+    companion object {
+        fun newCommunityInstance() = TeamCalendarFragment().apply {
+            arguments = Bundle().apply { putBoolean("communityCalendar", true) }
+        }
+
+        private const val STATE_DATE = "calendar_date"
+        private const val STATE_MONTH = "calendar_month"
+        private const val DATE_PICKER_TAG = "team_calendar_date_picker"
     }
 }

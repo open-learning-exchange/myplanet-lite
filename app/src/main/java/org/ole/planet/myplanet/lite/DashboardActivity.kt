@@ -203,6 +203,9 @@ class DashboardActivity : BaseActivity() {
             showResourcesSection()
         }
 
+        findViewById<View>(R.id.dashboardCalendarIcon).setOnClickListener {
+            if (isOfflineMode) showOfflineModeMessage() else showCalendarSection()
+        }
         updateBottomNavigationState()
     }
 
@@ -324,6 +327,7 @@ class DashboardActivity : BaseActivity() {
         HOME,
         COURSES,
         RESOURCES,
+        CALENDAR,
     }
 
     companion object {

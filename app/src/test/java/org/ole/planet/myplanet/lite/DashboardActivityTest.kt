@@ -70,6 +70,28 @@ class DashboardActivityTest {
     }
 
     @Test
+    fun `calendar is right of voices and switches back to other learning sections`() {
+        ActivityScenario.launch<DashboardActivity>(DashboardActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                activity.isOfflineMode = false
+                activity.updateBottomNavigationState()
+                val navigation = activity.findViewById<android.widget.LinearLayout>(R.id.dashboardBottomNavigation)
+                assertEquals(R.id.dashboardHomeIcon, navigation.getChildAt(0).id)
+                assertEquals(R.id.dashboardCalendarIcon, navigation.getChildAt(1).id)
+                navigation.getChildAt(1).performClick()
+                activity.supportFragmentManager.executePendingTransactions()
+                assertEquals(DashboardActivity.DashboardSection.CALENDAR, activity.currentSection)
+                assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.dashboardCalendarContainer).visibility)
+                assertEquals(View.GONE, activity.voicesContainer.visibility)
+                assertTrue(activity.supportFragmentManager.findFragmentById(R.id.dashboardCalendarContainer) is TeamCalendarFragment)
+                activity.homeIcon.performClick()
+                assertEquals(View.GONE, activity.findViewById<View>(R.id.dashboardCalendarContainer).visibility)
+                assertEquals(View.VISIBLE, activity.voicesContainer.visibility)
+            }
+        }
+    }
+
+    @Test
     fun `isOfflineModeActive returns true when offline mode is active`() {
         // Default Robolectric behavior is offline
         ActivityScenario.launch<DashboardActivity>(DashboardActivity::class.java).use { scenario ->
@@ -101,7 +123,7 @@ class DashboardActivityTest {
                 Shadows.shadowOf(Looper.getMainLooper()).idle()
                 assertEquals(View.VISIBLE, activity.findViewById<FrameLayout>(R.id.dashboardCoursesContainer).visibility)
                 assertEquals(View.GONE, activity.findViewById<FrameLayout>(R.id.dashboardVoicesContainer).visibility)
-                assertEquals(3, activity.findViewById<android.widget.LinearLayout>(R.id.dashboardBottomNavigation).childCount)
+                assertEquals(4, activity.findViewById<android.widget.LinearLayout>(R.id.dashboardBottomNavigation).childCount)
             }
         }
     }

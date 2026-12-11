@@ -52,7 +52,7 @@ internal class TeamEventEditorRepository(client: OkHttpClient = AuthDependencies
         catching {
             try {
                 val snapshot = checkedDocument(base, credentials, cookie, teamId, eventId, forDeletion = true)
-                EventActionPermissions(snapshot.meetup.createdBy == credentials.username, true)
+                EventActionPermissions(communityCalendarCode(teamId) != null || snapshot.meetup.createdBy == credentials.username, true)
             } catch (_: CalendarAccessDeniedException) { EventActionPermissions(false, false) }
         }
     }
@@ -97,6 +97,13 @@ internal class TeamEventEditorRepository(client: OkHttpClient = AuthDependencies
         val user = get("_users", "org.couchdb.user:${credentials.username}")
         val name = user.getString("name")
         require(name == credentials.username)
+        if (communityCalendarCode(teamId) != null) {
+            val roles = user.optJSONArray("roles")
+            val manager = user.optBoolean("isUserAdmin") ||
+                (0 until (roles?.length() ?: 0)).any { roles!!.optString(it) in setOf("leader", "_admin") }
+            if (document.optString("createdBy") != name && !manager) throw CalendarAccessDeniedException()
+            return EditableTeamEvent(document.toString(), meetup)
+        }
         if (document.optString("createdBy") != name) {
             if (!forDeletion) throw CalendarAccessDeniedException()
             val roles = user.optJSONArray("roles")

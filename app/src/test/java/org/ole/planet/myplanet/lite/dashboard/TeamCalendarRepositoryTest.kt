@@ -20,6 +20,54 @@ class TeamCalendarRepositoryTest {
         .put("link", JSONObject().put("teams", "team-1"))
 
     @Test
+    fun `community calendar allows public reads without authentication`() = runTest {
+        MockWebServer().use { server ->
+            server.start()
+            server.enqueue(MockResponse().setBody("""{"docs":[]}"""))
+            assertTrue(TeamCalendarRepository().fetch(server.url("/").toString(), null, null, "planet-a@nation-a").isSuccess)
+            val request = server.takeRequest()
+            assertEquals("/db/meetups/_find", request.path)
+            assertNull(request.getHeader("Authorization"))
+            assertNull(request.getHeader("Cookie"))
+        }
+    }
+
+    @Test
+    fun `community calendar queries meetups without fetching a team or membership`() = runTest {
+        MockWebServer().use { server ->
+            server.start()
+            val event = meetup().put("link", JSONObject().put("teams", "planet-a@nation-a"))
+            server.enqueue(MockResponse().setBody(JSONObject().put("docs", org.json.JSONArray().put(event)).toString()))
+            val events = TeamCalendarRepository().fetch(server.url("/").toString(), credentials, "cookie", "planet-a@nation-a").getOrThrow()
+            assertEquals("meetup-1", events.single().id)
+            assertEquals(1, server.requestCount)
+            val request = server.takeRequest()
+            assertEquals("/db/meetups/_find", request.path)
+            assertEquals("planet-a@nation-a", JSONObject(request.body.readUtf8()).getJSONObject("selector").getJSONObject("link").getString("teams"))
+        }
+    }
+
+    @Test
+    fun `learner creates synchronized community event without team membership`() = runTest {
+        MockWebServer().use { server ->
+            server.start()
+            server.enqueue(MockResponse().setBody("""{"ok":true,"id":"meetup-1","rev":"1-new"}"""))
+            val draft = TeamEventDraft("Community event", "Learning", LocalDate.now().plusDays(1), LocalDate.now().plusDays(1), "", "")
+            TeamCalendarRepository().create(server.url("/").toString(), credentials, "cookie",
+                "planet-a@nation-a", "ana", "planet-a", draft).getOrThrow()
+            assertEquals(1, server.requestCount)
+            val request = server.takeRequest()
+            assertEquals("/db/meetups", request.path)
+            val sent = JSONObject(request.body.readUtf8())
+            assertEquals("planet-a@nation-a", sent.getJSONObject("link").getString("teams"))
+            assertEquals("sync", sent.getJSONObject("sync").getString("type"))
+            assertEquals("planet-a", sent.getJSONObject("sync").getString("planetCode"))
+            assertFalse(sent.has("_id"))
+            assertFalse(sent.has("_rev"))
+        }
+    }
+
+    @Test
     fun `public team events use session and team selector and retain document revision`() = runTest {
         MockWebServer().use { server ->
             server.start()

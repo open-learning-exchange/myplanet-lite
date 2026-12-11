@@ -87,6 +87,14 @@
 
 
         <FrameLayout
+            android:id="@+id/dashboardCalendarContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone"
+            android:background="@color/white"
+            app:layout_behavior="@string/appbar_scrolling_view_behavior" />
+
+        <FrameLayout
             android:id="@+id/dashboardCoursesContainer"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
@@ -126,6 +134,17 @@
                 android:padding="@dimen/dashboard_icon_padding"
                 android:scaleType="center"
                 android:src="@drawable/ic_home_24" />
+
+            <ImageView
+                android:id="@+id/dashboardCalendarIcon"
+                android:layout_width="@dimen/dashboard_icon_button_size"
+                android:layout_height="@dimen/dashboard_icon_button_size"
+                android:layout_marginHorizontal="6dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/dashboard_calendar_title"
+                android:padding="@dimen/dashboard_icon_padding"
+                android:scaleType="center"
+                android:src="@drawable/ic_calendar_24" />
 
 
 

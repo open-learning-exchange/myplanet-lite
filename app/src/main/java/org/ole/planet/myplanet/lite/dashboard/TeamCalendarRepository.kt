@@ -19,29 +19,36 @@ internal class CalendarHttpException(val status: Int) : IOException("Calendar re
 
 internal class CalendarAccessDeniedException : IOException()
 
+// Planet community calendars use code@parentCode instead of a team document ID.
+internal fun communityCalendarCode(calendarId: String): String? =
+    calendarId.split('@').takeIf { it.size == 2 && it.all(String::isNotBlank) }?.first()
+
 internal class TeamCalendarRepository(
     private val client: OkHttpClient = AuthDependencies.client,
 ) {
     suspend fun fetch(
         baseUrl: String,
-        credentials: StoredCredentials,
+        credentials: StoredCredentials?,
         cookie: String?,
         teamId: String,
     ): Result<List<TeamMeetup>> = withContext(Dispatchers.IO) {
         try {
             require(teamId.isNotBlank())
             val root = baseUrl.trim().trimEnd('/').removeSuffix("/db") + "/db/"
-            val teamUrl = root.toHttpUrl().newBuilder().addPathSegment("teams").addPathSegment(teamId).build()
-            val team = request(teamUrl.toString(), null, credentials, cookie)
-            require(team.getString("_id") == teamId)
-            if (!team.optBoolean("public", false)) {
-                val selector = JSONObject().put("docType", "membership")
-                    .put("teamId", teamId)
-                    .put("userId", "org.couchdb.user:${credentials.username}")
-                val members = request(root + "teams/_find", JSONObject().put("selector", selector).put("limit", 1), credentials, cookie)
-                    .getJSONArray("docs")
-                if (members.length() == 0) {
-                    throw CalendarAccessDeniedException()
+            if (communityCalendarCode(teamId) == null) {
+                if (credentials == null) throw CalendarAccessDeniedException()
+                val teamUrl = root.toHttpUrl().newBuilder().addPathSegment("teams").addPathSegment(teamId).build()
+                val team = request(teamUrl.toString(), null, credentials, cookie)
+                require(team.getString("_id") == teamId)
+                if (!team.optBoolean("public", false)) {
+                    val selector = JSONObject().put("docType", "membership")
+                        .put("teamId", teamId)
+                        .put("userId", "org.couchdb.user:${credentials.username}")
+                    val members = request(root + "teams/_find", JSONObject().put("selector", selector).put("limit", 1), credentials, cookie)
+                        .getJSONArray("docs")
+                    if (members.length() == 0) {
+                        throw CalendarAccessDeniedException()
+                    }
                 }
             }
             val all = mutableListOf<TeamMeetup>()
@@ -81,11 +88,21 @@ internal class TeamCalendarRepository(
             val document = draft.toCreationJson()
             require(teamId.isNotBlank() && createdBy.isNotBlank() && sourcePlanet.isNotBlank())
             val root = baseUrl.trim().trimEnd('/').removeSuffix("/db") + "/db/"
-            val teamUrl = root.toHttpUrl().newBuilder().addPathSegment("teams").addPathSegment(teamId).build()
-            val team = request(teamUrl.toString(), null, credentials, cookie)
-            require(team.getString("_id") == teamId)
-            val type = team.getString("teamType").also { require(it.isNotBlank()) }
-            val planetCode = team.getString("teamPlanetCode").also { require(it.isNotBlank()) }
+            require(credentials.username.isNotBlank() && createdBy == credentials.username)
+            val communityCode = communityCalendarCode(teamId)
+            val type: String
+            val planetCode: String
+            if (communityCode != null) {
+                require(sourcePlanet == communityCode)
+                type = "sync"
+                planetCode = communityCode
+            } else {
+                val teamUrl = root.toHttpUrl().newBuilder().addPathSegment("teams").addPathSegment(teamId).build()
+                val team = request(teamUrl.toString(), null, credentials, cookie)
+                require(team.getString("_id") == teamId)
+                type = team.getString("teamType").also { require(it.isNotBlank()) }
+                planetCode = team.getString("teamPlanetCode").also { require(it.isNotBlank()) }
+            }
             document.put("createdBy", createdBy).put("sourcePlanet", sourcePlanet)
                 .put("createdDate", System.currentTimeMillis())
                 .put("link", JSONObject().put("teams", teamId))
@@ -103,16 +120,16 @@ internal class TeamCalendarRepository(
         }
     }
 
-    internal fun request(url: String, payload: JSONObject?, credentials: StoredCredentials, cookie: String?): JSONObject =
+    internal fun request(url: String, payload: JSONObject?, credentials: StoredCredentials?, cookie: String?): JSONObject =
         JSONObject(responseText(url, payload, credentials, cookie))
 
     internal fun requestArray(url: String, payload: JSONObject, credentials: StoredCredentials, cookie: String?): JSONArray =
         JSONArray(responseText(url, payload, credentials, cookie))
 
-    private fun responseText(url: String, payload: JSONObject?, credentials: StoredCredentials, cookie: String?): String {
+    private fun responseText(url: String, payload: JSONObject?, credentials: StoredCredentials?, cookie: String?): String {
         val builder = Request.Builder().url(url)
-            .header("Authorization", Credentials.basic(credentials.username, credentials.password))
             .header("Accept", "application/json")
+        credentials?.let { builder.header("Authorization", Credentials.basic(it.username, it.password)) }
         cookie?.takeIf { it.isNotBlank() }?.let { builder.header("Cookie", it) }
         val json = payload?.toString()
         if (json == null) builder.get() else builder.post(json.toRequestBody("application/json; charset=utf-8".toMediaType()))
