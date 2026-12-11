@@ -36,6 +36,7 @@ class TeamEventCreationRepositoryTest {
             assertEquals("owner-planet", json.getJSONObject("sync").getString("planetCode"))
             assertEquals("sync", json.getJSONObject("sync").getString("type"))
             assertEquals("team-123", json.getJSONObject("link").getString("teams"))
+            assertEquals("team-123", json.getString("teamId"))
             assertEquals("09:00", json.getString("startTime"))
             assertTrue(json.getLong("createdDate") > 0)
             assertTrue(json.isNull("endDate"))

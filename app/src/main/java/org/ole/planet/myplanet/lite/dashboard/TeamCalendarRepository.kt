@@ -106,6 +106,8 @@ internal class TeamCalendarRepository(
             document.put("createdBy", createdBy).put("sourcePlanet", sourcePlanet)
                 .put("createdDate", System.currentTimeMillis())
                 .put("link", JSONObject().put("teams", teamId))
+                // myPlanet also stores the team at the top level of the event
+                .put("teamId", teamId)
                 .put("sync", JSONObject().put("type", type).put("planetCode", planetCode))
             val response = request(root + "meetups", document, credentials, cookie)
             if (!response.optBoolean("ok")) throw IOException("Event creation failed")

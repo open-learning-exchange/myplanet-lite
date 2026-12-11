@@ -204,6 +204,23 @@ internal suspend fun SurveyWizardFragment.fetchExistingSubmissionOrNull(
     if (username.isNullOrBlank()) {
         return null
     }
+    if (courseId == null) {
+        if (isExam) return null
+        // A survey sent to the user from Planet waits as a pending submission: answer that one so the
+        // sender sees it completed instead of a second, separate response
+        return submissionRepository
+            .fetchExistingSubmission(
+                base,
+                credentials,
+                sessionCookie,
+                parentId,
+                userId = "org.couchdb.user:$username",
+                userName = null,
+                parentRev = null,
+                type = "survey",
+                status = "pending",
+            ).getOrNull()
+    }
     return courseId?.let {
         submissionRepository
             .fetchExistingSubmission(
@@ -296,6 +313,7 @@ internal fun SurveyWizardFragment.buildSurveySubmission(params: SurveySubmission
                 .getDeviceName(),
         customDeviceName = resolveCustomDeviceName(),
         app = resolveSubmissionApp(existingSubmission),
+        sender = existingSubmission?.sender,
     )
 }
 

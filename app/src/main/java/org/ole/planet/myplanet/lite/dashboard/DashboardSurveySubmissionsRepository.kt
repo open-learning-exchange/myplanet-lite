@@ -136,6 +136,7 @@ class DashboardSurveySubmissionsRepository(
         userName: String?,
         parentRev: String?,
         type: String = "survey",
+        status: String? = null,
     ): Result<SubmissionLookup?> =
         withContext(dispatcher) {
             runCatching {
@@ -156,6 +157,7 @@ class DashboardSurveySubmissionsRepository(
                                     userId = userId,
                                     userName = userName,
                                     parentRev = parentRev,
+                                    status = status,
                                 ),
                         ),
                     )
@@ -204,6 +206,8 @@ class DashboardSurveySubmissionsRepository(
         @param:Json(name = "deviceName") val deviceName: String? = null,
         @param:Json(name = "customDeviceName") val customDeviceName: String? = null,
         @param:Json(name = PlanetAppIdentity.FIELD_NAME) val app: String?,
+        // Who sent the survey to the user in Planet; kept when the user answers that sent survey
+        @param:Json(name = "sender") val sender: String? = null,
     )
 
     @JsonClass(generateAdapter = true)
@@ -270,6 +274,7 @@ class DashboardSurveySubmissionsRepository(
         @param:Json(name = "user._id") val userId: String? = null,
         @param:Json(name = "user.name") val userName: String? = null,
         @param:Json(name = "parent._rev") val parentRev: String? = null,
+        @param:Json(name = "status") val status: String? = null,
     )
 
     @JsonClass(generateAdapter = true)
@@ -283,6 +288,7 @@ class DashboardSurveySubmissionsRepository(
         @param:Json(name = "_id") val id: String? = null,
         @param:Json(name = "_rev") val rev: String? = null,
         @param:Json(name = PlanetAppIdentity.FIELD_NAME) val app: String? = null,
+        @param:Json(name = "sender") val sender: String? = null,
     )
 
     companion object {

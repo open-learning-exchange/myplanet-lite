@@ -208,6 +208,30 @@ class DashboardSurveySubmissionsRepositoryTest {
     }
 
     @Test
+    fun `fetchExistingSubmission finds a pending survey sent from Planet with its sender`() = runTest {
+        mockWebServer.enqueue(
+            MockResponse().setResponseCode(200)
+                .setBody("""{"docs":[{"_id":"sent1","_rev":"1-a","sender":"manager"}]}"""),
+        )
+
+        val result = repository.fetchExistingSubmission(
+            baseUrl = mockWebServer.url("/").toString(),
+            credentials = StoredCredentials("user", "password"),
+            sessionCookie = null,
+            parentId = "survey1",
+            userId = "org.couchdb.user:user",
+            userName = null,
+            parentRev = null,
+            status = "pending",
+        )
+
+        assertEquals("manager", result.getOrNull()?.sender)
+        val body = mockWebServer.takeRequest().body.readUtf8()
+        assertTrue(body.contains("\"status\":\"pending\""))
+        assertFalse(body.contains("parent._rev"))
+    }
+
+    @Test
     fun `fetchExistingSubmission success empty docs returns null`() = runTest {
         mockWebServer.enqueue(
             MockResponse().setResponseCode(200).setBody("""
