@@ -9,10 +9,17 @@ import org.json.JSONArray
 import org.ole.planet.myplanet.lite.dashboard.CourseStepProgressRequest
 import org.ole.planet.myplanet.lite.dashboard.DashboardCoursesRepository
 import org.ole.planet.myplanet.lite.dashboard.DashboardServerPreferences
+import org.ole.planet.myplanet.lite.util.CourseStepGating
 import org.ole.planet.myplanet.lite.util.NetworkUtils
 import org.ole.planet.myplanet.lite.util.PlanetAppIdentity
 
 suspend fun CourseWizardActivity.resolveInitialStepIndex(fallbackIndex: Int): Int {
+    val progressIndex = resolveProgressStepIndex(fallbackIndex)
+    loadPassedSteps()
+    return CourseStepGating.reachableStepIndex(progressIndex, steps.map { it.requiresPass }, passedStepNumbers)
+}
+
+private suspend fun CourseWizardActivity.resolveProgressStepIndex(fallbackIndex: Int): Int {
     if (cachedProgressDocument != null) {
         val progressStep = cachedProgressDocument?.stepNum
         val resolvedIndex = progressStep?.minus(1) ?: fallbackIndex
@@ -33,6 +40,77 @@ suspend fun CourseWizardActivity.resolveInitialStepIndex(fallbackIndex: Int): In
     return resolvedIndex.coerceIn(0, steps.lastIndex)
 }
 
+suspend fun CourseWizardActivity.loadPassedSteps() {
+    if (steps.none { it.requiresPass }) return
+    val id = courseId?.takeIf { it.isNotBlank() } ?: return
+    passedStepNumbers.addAll(passStore.getPassedSteps(id))
+    val normalizedBase = baseUrl?.trim()?.trimEnd('/')?.takeIf { it.isNotEmpty() } ?: return
+    val creds = credentials ?: return
+    val fetched = coursesRepository.fetchCoursesPassedSteps(normalizedBase, creds, listOf(id))
+        .getOrNull()?.get(id) ?: return
+    passedStepNumbers.addAll(fetched)
+    passStore.addPassedSteps(id, fetched)
+}
+
+suspend fun CourseWizardActivity.recordStepPass(stepNumber: Int) {
+    val id = courseId?.takeIf { it.isNotBlank() } ?: return
+    passStore.addPassedSteps(id, listOf(stepNumber))
+    passedStepNumbers.add(stepNumber)
+    if (!runCatching { saveStepProgress(stepNumber, passed = true) }.getOrDefault(false)) {
+        enqueuePendingProgress(id, stepNumber)
+    }
+}
+
+internal fun progressToWrite(existing: DashboardCoursesRepository.CourseProgressDocument?, passed: Boolean): Boolean? =
+    when {
+        existing == null -> passed
+        existing.passed == true || !passed -> null
+        else -> true
+    }
+
+private fun CourseWizardActivity.passesOnOpen(stepNumber: Int): Boolean =
+    steps.getOrNull(stepNumber - 1)?.passesOnOpen == true
+
+private suspend fun CourseWizardActivity.saveStepProgress(stepNumber: Int, passed: Boolean): Boolean {
+    val normalizedBase = baseUrl?.trim()?.trimEnd('/')?.takeIf { it.isNotEmpty() } ?: return false
+    val creds = credentials ?: return false
+    val id = courseId?.takeIf { it.isNotBlank() } ?: return false
+    if (!NetworkUtils.isDeviceOnline(this)) return false
+    val request = CourseStepProgressRequest(
+        courseId = id,
+        completedThrough = 0,
+        openedStep = stepNumber,
+        openedStepPassed = passed,
+        planetCode = DashboardServerPreferences.getServerCode(applicationContext),
+        parentCode = DashboardServerPreferences.getServerParentCode(applicationContext),
+    )
+    if (coursesRepository.syncCourseStepProgress(normalizedBase, creds, request).isFailure) return false
+    val current = cachedProgressDocument
+    rememberFurthestStep(
+        DashboardCoursesRepository.CourseProgressDocument(
+            id = current?.id,
+            rev = current?.rev,
+            courseId = id,
+            stepNum = stepNumber,
+            passed = passed || current?.passed == true,
+            createdDate = current?.createdDate,
+            updatedDate = System.currentTimeMillis(),
+            createdOn = current?.createdOn,
+            parentCode = current?.parentCode,
+            androidId = current?.androidId,
+            app = current?.app,
+        )
+    )
+    return true
+}
+
+private fun CourseWizardActivity.rememberFurthestStep(document: DashboardCoursesRepository.CourseProgressDocument?) {
+    val stepNum = document?.stepNum ?: return
+    if (stepNum >= (cachedProgressDocument?.stepNum ?: 0)) {
+        cachedProgressDocument = document
+    }
+}
+
 fun CourseWizardActivity.maybeAutoCompleteFirstStep() {
     if (hasAutoCompletedFirstStep || currentIndex != 0) return
     hasAutoCompletedFirstStep = true
@@ -51,63 +129,16 @@ fun CourseWizardActivity.advanceToNextStep() {
     bindStep()
 }
 
-/**
- * Records progress for the step the learner opens, one document per step as in Planet: the steps
- * before it are done (the wizard only moves on once a step's survey or test is completed and
- * passed), and the opened step counts as passed only when it has no test. A target past the last
- * step means the course was finished.
- */
 suspend fun CourseWizardActivity.updateCourseProgressIfNeeded(targetStepNumber: Int) {
-    val normalizedBase = baseUrl?.trim()?.trimEnd('/')?.takeIf { it.isNotEmpty() } ?: return
-    val creds = credentials ?: return
+    if (baseUrl.isNullOrBlank() || credentials == null) return
     val id = courseId?.takeIf { it.isNotBlank() } ?: return
-    if (!NetworkUtils.isDeviceOnline(this)) {
+    if (!saveStepProgress(targetStepNumber, passesOnOpen(targetStepNumber))) {
         enqueuePendingProgress(id, targetStepNumber)
-        return
     }
-    val result = coursesRepository.syncCourseStepProgress(normalizedBase, creds, stepProgressRequest(id, targetStepNumber))
-    if (result.isFailure) {
-        enqueuePendingProgress(id, targetStepNumber)
-    } else {
-        rememberReachedStep(id, targetStepNumber)
-    }
-}
-
-internal fun CourseWizardActivity.stepProgressRequest(courseId: String, targetStepNumber: Int): CourseStepProgressRequest {
-    val stepCount = steps.size
-    val openedStep = targetStepNumber.takeIf { it in 1..stepCount }
-    val openedHasExam = openedStep?.let { steps[it - 1].exam?.questions?.isNotEmpty() == true } ?: false
-    return CourseStepProgressRequest(
-        courseId = courseId,
-        completedThrough = (targetStepNumber - 1).coerceIn(0, stepCount),
-        openedStep = openedStep,
-        openedStepPassed = !openedHasExam,
-        planetCode = DashboardServerPreferences.getServerCode(applicationContext),
-        parentCode = DashboardServerPreferences.getServerParentCode(applicationContext),
-    )
-}
-
-private fun CourseWizardActivity.rememberReachedStep(courseId: String, targetStepNumber: Int) {
-    val reached = targetStepNumber.coerceIn(1, steps.size.coerceAtLeast(1))
-    val current = cachedProgressDocument
-    if (current != null && (current.stepNum ?: 0) >= reached) return
-    cachedProgressDocument = DashboardCoursesRepository.CourseProgressDocument(
-        id = current?.id,
-        rev = current?.rev,
-        courseId = courseId,
-        stepNum = reached,
-        passed = current?.passed,
-        createdDate = current?.createdDate,
-        updatedDate = System.currentTimeMillis(),
-        createdOn = current?.createdOn,
-        parentCode = current?.parentCode,
-        androidId = current?.androidId,
-        app = current?.app,
-    )
 }
 
 suspend fun CourseWizardActivity.finishCourse() {
-    runCatching { updateCourseProgressIfNeeded(steps.size + 1) }
+    runCatching { updateCourseProgressIfNeeded(steps.size) }
     setResult(
         Activity.RESULT_OK,
         Intent().apply {
@@ -120,17 +151,14 @@ suspend fun CourseWizardActivity.finishCourse() {
 }
 
 suspend fun CourseWizardActivity.flushPendingCourseProgress() {
-    val normalizedBase = baseUrl?.trim()?.trimEnd('/')?.takeIf { it.isNotEmpty() } ?: return
-    val creds = credentials ?: return
+    if (baseUrl.isNullOrBlank() || credentials == null) return
     val id = courseId?.takeIf { it.isNotBlank() } ?: return
     if (!NetworkUtils.isDeviceOnline(this)) return
-    val pendingSteps = getPendingProgress(id)
-    val target = pendingSteps.maxOrNull() ?: return
-    val result = coursesRepository.syncCourseStepProgress(normalizedBase, creds, stepProgressRequest(id, target))
-    if (result.isSuccess) {
-        removePendingProgressBatch(id, pendingSteps.toSet())
-        rememberReachedStep(id, target)
+    val passedSteps = passStore.getPassedSteps(id)
+    val saved = getPendingProgress(id).filter { step ->
+        runCatching { saveStepProgress(step, passesOnOpen(step) || step in passedSteps) }.getOrDefault(false)
     }
+    removePendingProgressBatch(id, saved.toSet())
 }
 
 internal fun resolveCourseProgressApp(existingDocument: DashboardCoursesRepository.CourseProgressDocument?): String? =
