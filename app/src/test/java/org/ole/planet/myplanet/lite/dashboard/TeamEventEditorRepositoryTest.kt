@@ -136,7 +136,7 @@ class TeamEventEditorRepositoryTest {
             assertEquals("/db/meetups/event-1", paths[3])
         }
     }
-    @Test fun `deletion sends a revisioned tombstone and checks each bulk result`() = runTest {
+    @Test fun `deletion keeps the event fields and checks each bulk result`() = runTest {
         MockWebServer().use { server ->
             server.start(); server.body(event()); server.body(user())
             server.body("""[{"ok":true,"id":"event-1","rev":"2-deleted"}]""")
@@ -147,7 +147,10 @@ class TeamEventEditorRepositoryTest {
             assertEquals("/db/meetups/_bulk_docs", request.path)
             val docs = JSONObject(request.body.readUtf8()).getJSONArray("docs")
             val tombstone = docs.getJSONObject(0)
-            assertEquals(1, docs.length()); assertEquals(3, tombstone.length())
+            assertEquals(1, docs.length())
+            // The deletion keeps the event's fields so it replicates like Planet's
+            assertEquals("team-1", tombstone.getJSONObject("link").getString("teams"))
+            assertEquals("owner-planet", tombstone.getJSONObject("sync").getString("planetCode"))
             assertEquals("event-1", tombstone.getString("_id"))
             assertEquals("1-abc", tombstone.getString("_rev"))
             assertTrue(tombstone.getBoolean("_deleted"))

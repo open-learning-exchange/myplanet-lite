@@ -263,14 +263,17 @@ internal fun applyFormValuesToDocument(
             "language" to values.language,
             "level" to values.level,
             "birthDate" to values.birthDateIso,
-            "birthYear" to values.birthYear,
-            "age" to values.age,
         )
 
     values.gender?.let { document.put("gender", it) }
 
     properties.forEach { (key, value) ->
         document.putOrRemove(key, value)
+    }
+    // Planet's profile form stores birthYear and age as numbers
+    mapOf("birthYear" to values.birthYear, "age" to values.age).forEach { (key, value) ->
+        val number = value?.trim()?.toIntOrNull()
+        if (number == null) document.remove(key) else document.put(key, number)
     }
 }
 

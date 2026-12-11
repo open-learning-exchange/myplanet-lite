@@ -143,6 +143,13 @@ internal fun DashboardActivity.performLogout() {
                         this@performLogout,
                         baseUrl ?: BuildConfig.PLANET_BASE_URL,
                     )
+                runCatching {
+                    org.ole.planet.myplanet.lite.dashboard.LoginActivitySession.close(
+                        applicationContext,
+                        authService,
+                        org.ole.planet.myplanet.lite.dashboard.ServerConnectivityRepository(AuthDependencies.client, AuthDependencies.moshi),
+                    )
+                }
                 runCatching { authService.logout() }
                 runCatching {
                     UserProfileDatabase.getInstance(applicationContext).clearProfile()

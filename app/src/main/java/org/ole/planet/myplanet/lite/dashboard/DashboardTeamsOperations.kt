@@ -27,8 +27,6 @@ internal class DashboardTeamsOperations(
     private val teamJoinRequestFindAdapter = moshi.adapter(TeamJoinRequestFindRequest::class.java)
     private val joinRequestFindResponseAdapter = moshi.adapter(JoinRequestFindResponse::class.java)
     private val joinTeamRequestAdapter = moshi.adapter(JoinTeamRequest::class.java)
-    private val deleteJoinRequestAdapter = moshi.adapter(DeleteDocumentRequest::class.java)
-    private val deleteMembershipAdapter = moshi.adapter(DeleteDocumentRequest::class.java)
     private val membershipBulkDeleteAdapter = moshi.adapter(BulkMembershipDeleteRequest::class.java)
     private val membershipBulkAddAdapter = moshi.adapter(BulkMembershipAddRequest::class.java)
     private val userOperations = DashboardTeamsUserOperations(client, moshi)
@@ -420,11 +418,11 @@ internal class DashboardTeamsOperations(
     ): TeamMemberProfileDetails = userOperations.fetchTeamMemberProfileDetails(baseUrl, credentials, sessionCookie, username)
 
     fun cancelJoinRequest(baseUrl: String, credentials: StoredCredentials?, sessionCookie: String?, documentId: String, revision: String) {
-        cancelDocument(baseUrl, credentials, sessionCookie, documentId, revision, deleteJoinRequestAdapter)
+        cancelDocument(baseUrl, credentials, sessionCookie, documentId, revision)
     }
 
     fun cancelMembership(baseUrl: String, credentials: StoredCredentials?, sessionCookie: String?, documentId: String, revision: String) {
-        cancelDocument(baseUrl, credentials, sessionCookie, documentId, revision, deleteMembershipAdapter)
+        cancelDocument(baseUrl, credentials, sessionCookie, documentId, revision)
     }
 
     fun fetchUserProfiles(
@@ -436,23 +434,92 @@ internal class DashboardTeamsOperations(
 
     fun fetchAllUsers(request: FetchUsersRequest): List<UserDocument> = userOperations.fetchAllUsers(request)
 
+    /**
+     * Leaves a team the way myPlanet and Planet do: a leaving leader hands leadership to another
+     * member first (myPlanet), the membership is deleted with its fields kept, and a team left with
+     * no members is archived (Planet's `toggleTeamMembership`).
+     */
+    fun leaveTeam(
+        baseUrl: String,
+        credentials: StoredCredentials?,
+        sessionCookie: String?,
+        membership: MembershipDocument,
+    ) {
+        val normalizedBase = baseUrl.trim().trimEnd('/')
+        if (normalizedBase.isEmpty()) throw IOException("Missing server base URL")
+        val membershipId = membership.id.nullIfBlank() ?: throw IOException("Missing membership id")
+        val revision = membership.revision.nullIfBlank() ?: throw IOException("Missing membership revision")
+        val teamId = membership.teamId.nullIfBlank() ?: throw IOException("Missing team id")
+        val others = fetchTeamMembers(normalizedBase, credentials, sessionCookie, teamId)
+            .filter { it.id != membershipId && it.userId != membership.userId }
+        if (membership.isLeader == true && others.isNotEmpty() && others.none { it.isLeader == true }) {
+            val nextLeaderId = others.first().id.nullIfBlank() ?: throw IOException("Missing member id")
+            val nextLeader = fetchTeamsDocument(normalizedBase, credentials, sessionCookie, nextLeaderId)
+                ?: throw IOException("Next leader not found")
+            postTeamsDocument(normalizedBase, credentials, sessionCookie, nextLeader.put("isLeader", true))
+        }
+        cancelDocument(normalizedBase, credentials, sessionCookie, membershipId, revision)
+        if (others.isEmpty()) {
+            val team = fetchTeamsDocument(normalizedBase, credentials, sessionCookie, teamId) ?: return
+            if (team.optString("status") != "archived") {
+                postTeamsDocument(normalizedBase, credentials, sessionCookie, team.put("status", "archived"))
+            }
+        }
+        teamMemberDetailsCache.remove(teamId)
+    }
+
+    private fun fetchTeamsDocument(
+        normalizedBase: String,
+        credentials: StoredCredentials?,
+        sessionCookie: String?,
+        documentId: String,
+    ): org.json.JSONObject? {
+        val url = "$normalizedBase/db/teams/" +
+            java.net.URLEncoder.encode(documentId, Charsets.UTF_8.name()).replace("+", "%20")
+        return client.newCall(Request.Builder().url(url).get().withAuth(credentials, sessionCookie).build())
+            .execute().use { response ->
+                if (response.code == 404) return null
+                if (!response.isSuccessful) throw IOException("Unexpected response ${response.code}")
+                org.json.JSONObject(response.body.string())
+            }
+    }
+
+    private fun postTeamsDocument(
+        normalizedBase: String,
+        credentials: StoredCredentials?,
+        sessionCookie: String?,
+        document: org.json.JSONObject,
+    ) {
+        val request = Request.Builder()
+            .url("$normalizedBase/db/teams")
+            .post(document.toString().toRequestBody(JSON_MEDIA_TYPE))
+            .withAuth(credentials, sessionCookie)
+            .build()
+        client.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) throw IOException("Unexpected response ${response.code}")
+        }
+    }
+
     private fun cancelDocument(
         baseUrl: String,
         credentials: StoredCredentials?,
         sessionCookie: String?,
         documentId: String,
         revision: String,
-        adapter: com.squareup.moshi.JsonAdapter<DeleteDocumentRequest>,
     ) {
         val normalizedBase = baseUrl.trim().trimEnd('/')
         if (normalizedBase.isEmpty()) throw IOException("Missing server base URL")
         if (documentId.isBlank()) throw IOException("Missing document id")
         if (revision.isBlank()) throw IOException("Missing document revision")
 
-        val payload = adapter.toJson(DeleteDocumentRequest(id = documentId, revision = revision, deleted = true))
+        // Planet keeps a deleted request's or membership's fields (teamId, docType, planet codes) so the
+        // deletion still matches the teams replication selector and reaches the other planet.
+        val document = fetchTeamsDocument(normalizedBase, credentials, sessionCookie, documentId) ?: return
+        if (document.optString("_rev").isBlank()) document.put("_rev", revision)
+        document.put("_deleted", true)
         val requestBuilder = Request.Builder()
             .url("$normalizedBase/db/teams")
-            .post(payload.toRequestBody(JSON_MEDIA_TYPE))
+            .post(document.toString().toRequestBody(JSON_MEDIA_TYPE))
             .withAuth(credentials, sessionCookie)
 
         client.newCall(requestBuilder.build()).execute().use { response ->

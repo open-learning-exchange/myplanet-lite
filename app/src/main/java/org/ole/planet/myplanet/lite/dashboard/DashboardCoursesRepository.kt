@@ -109,6 +109,12 @@ class DashboardCoursesRepository(
         stepNum: Int? = null,
     ): Result<Map<String, CourseProgressDocument>> = fetchCoursesProgressDocumentsImpl(baseUrl, credentials, courseIds, stepNum)
 
+    suspend fun syncCourseStepProgress(
+        baseUrl: String,
+        credentials: StoredCredentials,
+        request: CourseStepProgressRequest,
+    ): Result<Unit> = syncCourseStepProgressImpl(baseUrl, credentials, request)
+
     suspend fun saveCourseProgress(
         baseUrl: String,
         credentials: StoredCredentials,

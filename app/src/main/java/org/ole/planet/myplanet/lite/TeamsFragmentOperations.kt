@@ -23,6 +23,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import org.ole.planet.myplanet.lite.auth.AuthDependencies
 import org.ole.planet.myplanet.lite.dashboard.DashboardServerPreferences
 import org.ole.planet.myplanet.lite.dashboard.JoinRequestDocument
 import org.ole.planet.myplanet.lite.dashboard.JoinTeamRequest
@@ -298,6 +299,7 @@ internal fun TeamsFragment.buildTeamCard(
                 selectedTeamId = newSelection
                 setSelectedItem(newSelection, newSelectionName, if (newSelection == null) null else team)
                 updateBookmarkSelection()
+                if (newSelection != null) recordTeamVisit(team)
             }
         } else {
             bookmarkButton.isVisible = false
@@ -410,8 +412,7 @@ internal fun TeamsFragment.leaveTeam(
         team: TeamDocument,
         membership: MembershipDocument,
     ) {
-        val membershipId = membership.id ?: return
-        val revision = membership.revision ?: return
+        if (membership.id.isNullOrBlank() || membership.revision.isNullOrBlank()) return
         val credentials = ProfileCredentialsStore.getStoredCredentials(requireContext()) ?: return
         val base = baseUrl ?: return
         actionButton.isEnabled = false
@@ -419,12 +420,11 @@ internal fun TeamsFragment.leaveTeam(
 
         viewLifecycleOwner.lifecycleScope.launch {
             val result =
-                repository.cancelMembership(
+                repository.leaveTeam(
                     base,
                     credentials,
                     sessionCookie,
-                    membershipId,
-                    revision,
+                    membership,
                 )
 
             if (result.isSuccess) {
@@ -487,3 +487,24 @@ internal fun TeamsFragment.cancelJoinRequest(
             }
         }
     }
+
+/** Logs a visit in `team_activities` when the user opens a team or enterprise, as Planet does. */
+internal fun TeamsFragment.recordTeamVisit(team: TeamDocument) {
+    val teamId = team.id?.takeIf { it.isNotBlank() } ?: return
+    val base = baseUrl?.takeIf { it.isNotBlank() } ?: return
+    val context = context?.applicationContext ?: return
+    val credentials = ProfileCredentialsStore.getStoredCredentials(context) ?: return
+    val visit = org.ole.planet.myplanet.lite.dashboard.TeamVisit(
+        teamId = teamId,
+        teamName = team.name,
+        teamType = team.teamType,
+        teamPlanetCode = team.teamPlanetCode,
+        planetCode = DashboardServerPreferences.getServerCode(context),
+        parentCode = DashboardServerPreferences.getServerParentCode(context),
+    )
+    val cookie = sessionCookie
+    viewLifecycleOwner.lifecycleScope.launch {
+        org.ole.planet.myplanet.lite.dashboard.TeamActivityLogger(AuthDependencies.client)
+            .recordVisit(base, credentials, cookie, visit)
+    }
+}

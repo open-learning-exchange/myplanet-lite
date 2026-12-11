@@ -870,4 +870,16 @@ Si no está de acuerdo, debe seleccionar "Cancelar" y dejar de usar la aplicaci�
     <string name="delete_team_message">Se eliminarán “%1$s”, sus eventos del calendario, sus encuestas propias con sus respuestas, sus voces y sus recursos, y se quitará a todos sus integrantes. Las encuestas adoptadas se conservan.</string>
     <string name="delete_team_success">Equipo eliminado.</string>
     <string name="delete_team_error">No se pudo eliminar el equipo. Inténtalo de nuevo.</string>
+    <string name="dashboard_profile_menu_feedback">Comentarios</string>
+    <string name="feedback_dialog_title">Comentarios</string>
+    <string name="feedback_type_label">Tipo</string>
+    <string name="feedback_type_question">Pregunta</string>
+    <string name="feedback_type_bug">Error</string>
+    <string name="feedback_type_suggestion">Sugerencia</string>
+    <string name="feedback_urgent_label">¿Es urgente?</string>
+    <string name="feedback_message_hint">Mensaje</string>
+    <string name="feedback_message_required">Escribe un mensaje</string>
+    <string name="feedback_send">Enviar</string>
+    <string name="feedback_sent">¡Gracias, tus comentarios fueron enviados!</string>
+    <string name="feedback_send_failed">No se pudieron enviar los comentarios. Intenta de nuevo.</string>
 </resources>

@@ -407,4 +407,32 @@ class DashboardTeamsRepositoryTest {
         assertTrue(result.isFailure)
         assertTrue(result.exceptionOrNull() is java.io.IOException)
     }
+    @Test
+    fun leaveTeam_leaderHandsOverLeadershipAndKeepsMembershipFields() = runTest {
+        val leaderDoc = "{\"_id\":\"m1\",\"_rev\":\"1-a\",\"teamId\":\"t1\",\"userId\":\"org.couchdb.user:ana\"," +
+            "\"teamPlanetCode\":\"p\",\"userPlanetCode\":\"p\",\"teamType\":\"local\",\"docType\":\"membership\",\"isLeader\":true}"
+        val otherDoc = "{\"_id\":\"m2\",\"_rev\":\"1-b\",\"teamId\":\"t1\",\"userId\":\"org.couchdb.user:bob\"," +
+            "\"teamPlanetCode\":\"p\",\"userPlanetCode\":\"p\",\"teamType\":\"local\",\"docType\":\"membership\",\"isLeader\":false}"
+        mockWebServer.enqueue(MockResponse().setBody("{\"docs\":[$leaderDoc,$otherDoc]}"))
+        mockWebServer.enqueue(MockResponse().setBody(otherDoc))
+        mockWebServer.enqueue(MockResponse().setBody("{\"ok\":true}"))
+        mockWebServer.enqueue(MockResponse().setBody(leaderDoc))
+        mockWebServer.enqueue(MockResponse().setBody("{\"ok\":true}"))
+
+        val membership = MembershipDocument("m1", "1-a", "t1", "org.couchdb.user:ana", "p", "local", "p", "membership", true, null)
+        val result = repository.leaveTeam(mockWebServer.url("/").toString(), StoredCredentials("ana", "pass"), null, membership)
+
+        if (!result.isSuccess) throw result.exceptionOrNull()!!
+        assertEquals("/db/teams/_find", mockWebServer.takeRequest().path)
+        assertEquals("/db/teams/m2", mockWebServer.takeRequest().path)
+        val promoted = JSONObject(mockWebServer.takeRequest().body.readUtf8())
+        assertEquals("m2", promoted.getString("_id"))
+        assertTrue(promoted.getBoolean("isLeader"))
+        assertEquals("/db/teams/m1", mockWebServer.takeRequest().path)
+        val deleted = JSONObject(mockWebServer.takeRequest().body.readUtf8())
+        assertTrue(deleted.getBoolean("_deleted"))
+        assertEquals("t1", deleted.getString("teamId"))
+        assertEquals("membership", deleted.getString("docType"))
+        assertEquals(5, mockWebServer.requestCount)
+    }
 }

@@ -21,18 +21,17 @@ internal suspend fun CreateVoiceActivity.buildImageResourceContext(credentials: 
     val androidId = preferences.getString(CreateVoiceActivity.KEY_DEVICE_ANDROID_ID, null)?.takeIf { it.isNotBlank() }
     val customDeviceName = preferences.getString(CreateVoiceActivity.KEY_DEVICE_CUSTOM_DEVICE_NAME, null)?.takeIf { it.isNotBlank() }
     val storedServerCode = preferences.getString(CreateVoiceActivity.KEY_SERVER_CODE, null)?.takeIf { it.isNotBlank() }
-    val storedParentCode = preferences.getString(CreateVoiceActivity.KEY_SERVER_PARENT_CODE, null)?.takeIf { it.isNotBlank() }
     val profile = loadCachedProfile()
     val parsedCodes = parseCodesFromProfile(profile?.rawDocument)
     val resolvedResideOn =
         serverCode?.takeIf { it.isNotBlank() }
             ?: storedServerCode
             ?: parsedCodes?.planetCode
-    val resolvedParent = storedParentCode ?: parsedCodes?.parentCode
     return VoiceImageResourceContext(
         username = credentials.username,
+        // Planet sets both to the planet the resource was added on; Planet checks sourcePlanet to allow editing
         resideOn = resolvedResideOn,
-        sourcePlanet = resolvedParent,
+        sourcePlanet = resolvedResideOn,
         androidId = androidId,
         deviceName = DeviceUtils.getDeviceName(),
         customDeviceName = customDeviceName,

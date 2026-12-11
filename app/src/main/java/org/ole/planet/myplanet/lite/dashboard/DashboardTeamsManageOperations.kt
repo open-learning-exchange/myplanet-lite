@@ -148,7 +148,8 @@ internal class DashboardTeamsManageOperations(private val client: OkHttpClient) 
 
     private fun deleteCommunityLink(couch: CouchRequests, communityId: String, route: String) {
         val selector = JSONObject().put("teamId", communityId).put("docType", "link").put("route", route)
-        val links = couch.find("teams", selector, JSONArray().put("_id").put("_rev"), 100)
+        // Whole documents, so the deleted link keeps its fields and replicates like Planet's
+        val links = couch.find("teams", selector, null, 100)
         if (links.length() == 0) return
         val docs = JSONArray()
         for (index in 0 until links.length()) docs.put(links.getJSONObject(index).put("_deleted", true))

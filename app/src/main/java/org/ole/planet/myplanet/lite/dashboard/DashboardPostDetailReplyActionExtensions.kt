@@ -21,7 +21,6 @@ import org.ole.planet.myplanet.lite.R
 import org.ole.planet.myplanet.lite.dashboard.DashboardPostDetailActivity.Companion.KEY_DEVICE_ANDROID_ID
 import org.ole.planet.myplanet.lite.dashboard.DashboardPostDetailActivity.Companion.KEY_DEVICE_CUSTOM_DEVICE_NAME
 import org.ole.planet.myplanet.lite.dashboard.DashboardPostDetailActivity.Companion.KEY_SERVER_CODE
-import org.ole.planet.myplanet.lite.dashboard.DashboardPostDetailActivity.Companion.KEY_SERVER_PARENT_CODE
 import org.ole.planet.myplanet.lite.profile.StoredCredentials
 import org.ole.planet.myplanet.lite.util.SecurePreferencesProvider
 import java.util.LinkedHashMap
@@ -293,18 +292,17 @@ internal suspend fun DashboardPostDetailActivity.buildReplyImageResourceContext(
     val androidId = preferences.getString(KEY_DEVICE_ANDROID_ID, null)?.takeIf { it.isNotBlank() }
     val customDeviceName = preferences.getString(KEY_DEVICE_CUSTOM_DEVICE_NAME, null)?.takeIf { it.isNotBlank() }
     val storedServerCode = preferences.getString(KEY_SERVER_CODE, null)?.takeIf { it.isNotBlank() }
-    val storedParentCode = preferences.getString(KEY_SERVER_PARENT_CODE, null)?.takeIf { it.isNotBlank() }
     val profile = withContext(Dispatchers.IO) { loadCachedProfile() }
     val parsedCodes = parseCodesFromProfile(profile?.rawDocument)
     val resolvedResideOn =
         serverCode?.takeIf { it.isNotBlank() }
             ?: storedServerCode
             ?: parsedCodes?.planetCode
-    val resolvedParent = storedParentCode ?: parsedCodes?.parentCode
     return VoiceImageResourceContext(
         username = credentials.username,
+        // Planet sets both to the planet the resource was added on; Planet checks sourcePlanet to allow editing
         resideOn = resolvedResideOn,
-        sourcePlanet = resolvedParent,
+        sourcePlanet = resolvedResideOn,
         androidId = androidId,
         deviceName =
             org.ole.planet.myplanet.lite.util.DeviceUtils

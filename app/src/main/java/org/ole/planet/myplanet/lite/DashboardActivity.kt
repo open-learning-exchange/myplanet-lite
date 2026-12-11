@@ -263,6 +263,12 @@ class DashboardActivity : BaseActivity() {
                     true
                 }
 
+                R.id.menu_feedback -> {
+                    drawerLayout.closeDrawer(GravityCompat.START)
+                    showFeedbackDialog(currentSection.name.lowercase())
+                    true
+                }
+
                 R.id.menu_privacy_policy -> {
                     drawerLayout.closeDrawer(GravityCompat.START)
                     drawerLayout.post {

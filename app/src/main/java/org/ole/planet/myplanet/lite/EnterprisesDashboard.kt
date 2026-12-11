@@ -121,6 +121,11 @@ class EnterprisesDashboard : BaseActivity(), CreateTeamDialogFragment.Listener {
                     drawerLayout.closeDrawer(GravityCompat.START)
                     true
                 }
+                R.id.menu_feedback -> {
+                    drawerLayout.closeDrawer(GravityCompat.START)
+                    showFeedbackDialog("enterprises")
+                    true
+                }
                 R.id.menu_privacy_policy -> navigateTo(PrivacyPolicyActivity::class.java)
                 R.id.menu_logout -> {
                     drawerLayout.closeDrawer(GravityCompat.START)
@@ -325,6 +330,13 @@ class EnterprisesDashboard : BaseActivity(), CreateTeamDialogFragment.Listener {
                     this@EnterprisesDashboard,
                     baseUrl ?: BuildConfig.PLANET_BASE_URL,
                 )
+                runCatching {
+                    org.ole.planet.myplanet.lite.dashboard.LoginActivitySession.close(
+                        applicationContext,
+                        authService,
+                        org.ole.planet.myplanet.lite.dashboard.ServerConnectivityRepository(AuthDependencies.client, AuthDependencies.moshi),
+                    )
+                }
                 runCatching { authService.logout() }
                 runCatching { UserProfileDatabase.getInstance(applicationContext).clearProfile() }
             }

@@ -903,4 +903,16 @@ If you do not agree, you must select "Cancel" and stop using the application.</s
     <string name="delete_team_message">“%1$s” and its calendar events, its own surveys with their responses, its voices and its resources will be deleted, and all members will be removed. Adopted surveys are kept.</string>
     <string name="delete_team_success">Team deleted.</string>
     <string name="delete_team_error">We couldn\'t delete the team. Try again.</string>
+    <string name="dashboard_profile_menu_feedback">Feedback</string>
+    <string name="feedback_dialog_title">Feedback</string>
+    <string name="feedback_type_label">Type</string>
+    <string name="feedback_type_question">Question</string>
+    <string name="feedback_type_bug">Bug</string>
+    <string name="feedback_type_suggestion">Suggestion</string>
+    <string name="feedback_urgent_label">Is it urgent?</string>
+    <string name="feedback_message_hint">Message</string>
+    <string name="feedback_message_required">Write a message</string>
+    <string name="feedback_send">Send</string>
+    <string name="feedback_sent">Thank you, your feedback is submitted!</string>
+    <string name="feedback_send_failed">Feedback could not be sent. Try again.</string>
 </resources>

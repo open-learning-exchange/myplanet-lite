@@ -19,7 +19,8 @@ import org.json.JSONObject
  * - voices posted in the team; a voice that was also shared elsewhere only loses the team,
  * - resources uploaded privately for the team.
  * Memberships, join requests and resource links are removed by [removeTeamRecords] once the team
- * itself is archived, so a failure halfway leaves the leader able to retry.
+ * itself is archived, so a failure halfway leaves the leader able to retry. Deleted documents keep
+ * their fields so the deletions replicate like Planet's.
  */
 internal class TeamDeletionCleanup(private val couch: CouchRequests) {
     fun removeContent(teamId: String) {
@@ -82,7 +83,7 @@ internal class TeamDeletionCleanup(private val couch: CouchRequests) {
     private fun repeatUntilEmpty(
         db: String,
         selector: JSONObject,
-        fields: JSONArray? = JSONArray().put("_id").put("_rev"),
+        fields: JSONArray? = null,
         handle: (JSONArray) -> Unit,
     ) {
         repeat(MAX_ROUNDS) {
@@ -97,8 +98,11 @@ internal class TeamDeletionCleanup(private val couch: CouchRequests) {
         for (index in 0 until length()) out.put(getJSONObject(index).deletion())
     }
 
-    private fun JSONObject.deletion() =
-        JSONObject().put("_id", getString("_id")).put("_rev", getString("_rev")).put("_deleted", true)
+    /**
+     * Keeps the document's fields, as Planet does, so the deletion still matches the replication
+     * selectors (teamId, docType, link, sync…) and reaches the parent or child planet.
+     */
+    private fun JSONObject.deletion() = JSONObject(toString()).put("_deleted", true)
 
     private companion object {
         const val PAGE_SIZE = 500

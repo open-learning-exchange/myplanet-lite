@@ -50,7 +50,6 @@ internal suspend fun postCourseActivity(
     }
     val authService = AuthDependencies.provideAuthService(context, baseUrl)
     val sessionCookie = withContext(Dispatchers.IO) { authService.getStoredToken() } ?: return
-    payload.put("session", sessionCookie)
     repository.recordCourseActivity(requestUrl, payload, sessionCookie)
 }
 

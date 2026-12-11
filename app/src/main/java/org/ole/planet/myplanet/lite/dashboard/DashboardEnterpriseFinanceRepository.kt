@@ -93,6 +93,10 @@ class DashboardEnterpriseFinanceRepository(
                 .put("teamId", snapshot.enterpriseId)
                 .put("teamType", snapshot.enterpriseType)
                 .put("teamPlanetCode", snapshot.enterprisePlanetCode)
+            // Planet's updateAdditionalDocs stamps both dates on finance documents
+            val now = System.currentTimeMillis()
+            if (!document.has("createdDate")) document.put("createdDate", now)
+            document.put("updatedDate", now)
             val saved = postJson(baseUrl, "teams", document, credentials, sessionCookie)
             val id = saved.getString("id")
             var revision = saved.getString("rev")
@@ -118,7 +122,7 @@ class DashboardEnterpriseFinanceRepository(
     ): Result<Unit> = withContext(dispatcher) {
         runCatching {
             val current = getJson(baseUrl, "teams/${transaction.id}", credentials, sessionCookie)
-            current.put("status", "archived")
+            current.put("status", "archived").put("updatedDate", System.currentTimeMillis())
             postJson(baseUrl, "teams", current, credentials, sessionCookie)
             Unit
         }

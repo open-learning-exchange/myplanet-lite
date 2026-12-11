@@ -232,8 +232,10 @@ internal fun SurveyWizardFragment.buildSurveySubmission(params: SurveySubmission
     val rawProfile = parseProfileRawDocument(profile?.rawDocument)
     val fallbackUserId = username?.let { "org.couchdb.user:$it" }
     val resolvedUserId = rawProfile?.optString("_id").takeIf { !it.isNullOrBlank() } ?: fallbackUserId
+    // user.name is the account name in Planet; the full name is only for anonymous respondents
     val resolvedUserName =
         rawProfile?.optString("name").takeIf { !it.isNullOrBlank() }
+            ?: username?.takeIf { it.isNotBlank() }
             ?: listOfNotNull(respondent.firstName, respondent.middleName, respondent.lastName)
                 .joinToString(" ")
                 .trim()

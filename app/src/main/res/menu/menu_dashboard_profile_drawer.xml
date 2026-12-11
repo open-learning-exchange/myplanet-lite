@@ -21,6 +21,11 @@
         android:icon="@drawable/ic_enterprises_24"
         android:title="@string/enterprises_title" />
     <item
+        android:id="@+id/menu_feedback"
+        android:checkable="false"
+        android:icon="@drawable/ic_comment_24"
+        android:title="@string/dashboard_profile_menu_feedback" />
+    <item
         android:id="@+id/menu_privacy_policy"
         android:checkable="false"
         android:icon="@drawable/ic_privacy_policy_24"

@@ -62,7 +62,8 @@ internal class TeamEventEditorRepository(client: OkHttpClient = AuthDependencies
         catching {
             val latest = checkedDocument(base, credentials, cookie, teamId, eventId, forDeletion = true)
             if (latest.meetup.revision != revision) throw CalendarEditConflictException(latest)
-            val tombstone = JSONObject().put("_id", eventId).put("_rev", revision).put("_deleted", true)
+            // The deleted event keeps its fields (link, sync…) so the deletion replicates like Planet's
+            val tombstone = JSONObject(latest.raw).put("_rev", revision).put("_deleted", true)
             val response = try {
                 transport.requestArray(root(base) + "meetups/_bulk_docs",
                     JSONObject().put("docs", JSONArray().put(tombstone)), credentials, cookie)

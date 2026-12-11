@@ -253,6 +253,16 @@ class DashboardTeamsRepository(
             operations.cancelJoinRequest(baseUrl, credentials, sessionCookie, documentId, revision)
         }
 
+    suspend fun leaveTeam(
+        baseUrl: String,
+        credentials: StoredCredentials?,
+        sessionCookie: String?,
+        membership: MembershipDocument,
+    ): Result<Unit> =
+        runInDispatcher {
+            operations.leaveTeam(baseUrl, credentials, sessionCookie, membership)
+        }
+
     suspend fun cancelMembership(
         baseUrl: String,
         credentials: StoredCredentials?,
