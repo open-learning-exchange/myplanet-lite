@@ -155,6 +155,16 @@ class DashboardTeamsRepository(
             manageOperations.archiveTeam(baseUrl, credentials, sessionCookie, teamId, communityId)
         }
 
+    suspend fun hasAdminRights(
+        baseUrl: String,
+        credentials: StoredCredentials?,
+        sessionCookie: String?,
+        username: String,
+    ): Result<Boolean> =
+        runInDispatcher {
+            manageOperations.hasAdminRights(baseUrl, credentials, sessionCookie, username)
+        }
+
     suspend fun fetchJoinRequests(
         baseUrl: String,
         credentials: StoredCredentials?,

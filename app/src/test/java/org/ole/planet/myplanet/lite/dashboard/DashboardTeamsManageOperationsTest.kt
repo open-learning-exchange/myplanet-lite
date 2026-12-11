@@ -133,8 +133,31 @@ class DashboardTeamsManageOperationsTest {
     }
 
     @Test
-    fun permissions_belongToTheTeamLeader() {
-        assertEquals(TeamManagePermissions(canEdit = true, canDelete = true), TeamManagePermissions.resolve(true))
-        assertEquals(TeamManagePermissions(canEdit = false, canDelete = false), TeamManagePermissions.resolve(false))
+    fun permissions_leaderEditsAndDeletes_superAdminDeletesAnyTeam() {
+        assertEquals(TeamManagePermissions(canEdit = true, canDelete = true), TeamManagePermissions.resolve(true, false))
+        assertEquals(TeamManagePermissions(canEdit = false, canDelete = true), TeamManagePermissions.resolve(false, true))
+        assertFalse(TeamManagePermissions.resolve(false, false).hasActions)
+    }
+
+    @Test
+    fun hasAdminRights_readsSessionRoles() = runTest {
+        server.enqueue(MockResponse().setBody("""{"ok":true,"userCtx":{"name":"admin","roles":["_admin"]}}"""))
+        assertTrue(repository.hasAdminRights(server.url("/").toString(), credentials, null, "admin").getOrThrow())
+        assertEquals("/db/_session", server.takeRequest().path)
+    }
+
+    @Test
+    fun hasAdminRights_readsUserDocument() = runTest {
+        server.enqueue(MockResponse().setBody("""{"ok":true,"userCtx":{"name":"ana","roles":[]}}"""))
+        server.enqueue(MockResponse().setBody("""{"_id":"org.couchdb.user:ana","isUserAdmin":true}"""))
+        assertTrue(repository.hasAdminRights(server.url("/").toString(), credentials, null, "ana").getOrThrow())
+    }
+
+    @Test
+    fun hasAdminRights_falseForLearner() = runTest {
+        server.enqueue(MockResponse().setBody("""{"ok":true,"userCtx":{"name":"ana","roles":[]}}"""))
+        server.enqueue(MockResponse().setBody("""{"_id":"org.couchdb.user:ana","roles":["learner"]}"""))
+        server.enqueue(MockResponse().setBody("""{"docs":[{"roles":["learner"]}]}"""))
+        assertFalse(repository.hasAdminRights(server.url("/").toString(), credentials, null, "ana").getOrThrow())
     }
 }

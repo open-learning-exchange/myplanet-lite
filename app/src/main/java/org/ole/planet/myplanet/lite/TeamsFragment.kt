@@ -67,6 +67,7 @@ class TeamsFragment : Fragment(R.layout.fragment_dashboard_teams) {
     internal var baseUrl: String? = null
     internal var sessionCookie: String? = null
     internal var currentUsername: String? = null
+    internal var isCurrentUserAdmin = false
     internal var communityId: String? = null
     internal var isLoading = false
     internal var isPaging = false
@@ -114,6 +115,7 @@ class TeamsFragment : Fragment(R.layout.fragment_dashboard_teams) {
         viewLifecycleOwner.lifecycleScope.launch {
             initializeSession()
             loadTeams()
+            refreshAdminRights()
         }
     }
 

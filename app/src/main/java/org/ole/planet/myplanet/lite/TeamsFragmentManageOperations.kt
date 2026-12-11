@@ -21,13 +21,32 @@ import org.ole.planet.myplanet.lite.dashboard.TeamDocument
 import org.ole.planet.myplanet.lite.profile.ProfileCredentialsStore
 
 /**
- * Team management is decided per team: whoever leads (owns) the team can edit and delete it.
- * Planet web also lets any server administrator delete; this app keeps it to the team's own leader.
+ * Who may manage a team: its leader (owner) edits and deletes it, and a super admin can delete
+ * any team, even one they do not belong to. Like Planet web, editing stays with the leader.
  */
 internal data class TeamManagePermissions(val canEdit: Boolean, val canDelete: Boolean) {
+    val hasActions get() = canEdit || canDelete
+
     companion object {
-        fun resolve(isLeader: Boolean) = TeamManagePermissions(canEdit = isLeader, canDelete = isLeader)
+        fun resolve(isLeader: Boolean, isSuperAdmin: Boolean) =
+            TeamManagePermissions(canEdit = isLeader, canDelete = isLeader || isSuperAdmin)
     }
+}
+
+/**
+ * Super admin rights are read from the server (session roles and the user document), because the
+ * profile stored on the device can be outdated. The cards are redrawn when the answer arrives.
+ */
+internal suspend fun TeamsFragment.refreshAdminRights() {
+    val base = baseUrl ?: return
+    val username = currentUsername?.takeIf(String::isNotBlank) ?: return
+    val credentials = ProfileCredentialsStore.getStoredCredentials(requireContext()) ?: return
+    val isAdmin = runCatching {
+        repository.hasAdminRights(base, credentials, sessionCookie, username).getOrThrow()
+    }.getOrDefault(false)
+    if (!isAdmin || view == null) return
+    isCurrentUserAdmin = true
+    if (!isLoading && searchQuery.isEmpty()) renderTeams(memberTeams, availableTeams, memberCounts)
 }
 
 internal fun TeamsFragment.registerTeamManageResults() {
@@ -43,14 +62,15 @@ internal fun TeamsFragment.registerTeamManageResults() {
 @SuppressLint("RestrictedApi")
 internal fun TeamsFragment.bindTeamManageAction(card: View, team: TeamDocument, isLeader: Boolean) {
     val manageButton: ImageButton = card.findViewById(R.id.teamManage)
-    val permissions = TeamManagePermissions.resolve(isLeader)
-    manageButton.isVisible = team.id != null && permissions.canEdit
+    val permissions = TeamManagePermissions.resolve(isLeader, isCurrentUserAdmin)
+    manageButton.isVisible = team.id != null && permissions.hasActions
     if (!manageButton.isVisible) return
     manageButton.setOnClickListener {
         // Same look as the voices menu: themed popup with the shared edit/delete icons.
         val themedContext = ContextThemeWrapper(requireContext(), R.style.Widget_MyPlanet_PopupMenu)
         PopupMenu(themedContext, manageButton).apply {
             menuInflater.inflate(R.menu.menu_team_manage, menu)
+            menu.findItem(R.id.action_team_edit).isVisible = permissions.canEdit
             menu.findItem(R.id.action_team_delete).isVisible = permissions.canDelete
             (menu as? MenuBuilder)?.setOptionalIconsVisible(true)
             setOnMenuItemClickListener { item ->

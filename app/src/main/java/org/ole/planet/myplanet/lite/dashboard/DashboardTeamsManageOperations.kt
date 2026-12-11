@@ -81,6 +81,38 @@ internal class DashboardTeamsManageOperations(private val client: OkHttpClient) 
         }
     }
 
+    /**
+     * Planet's super admin rule: `isUserAdmin` on the user document, or the `_admin` / `manager`
+     * role on that document or on the CouchDB session (server admins only carry `_admin` there).
+     * Each source is tried on its own because a server may refuse one of them.
+     */
+    fun hasAdminRights(baseUrl: String, credentials: StoredCredentials?, sessionCookie: String?, username: String): Boolean {
+        val base = normalize(baseUrl)
+        val userId = "org.couchdb.user:$username"
+        val checks = listOf(
+            { JSONObject(execute(Request.Builder().url("$base/db/_session").get(), credentials, sessionCookie))
+                .optJSONObject("userCtx")?.optJSONArray("roles").hasAdminRole() },
+            { JSONObject(execute(Request.Builder().url("$base/db/_users/${encode(userId)}").get(), credentials, sessionCookie))
+                .isAdminUser() },
+            { couch(base, credentials, sessionCookie).find("_users", JSONObject().put("_id", userId), null, 1)
+                .optJSONObject(0)?.isAdminUser() == true },
+        )
+        var lastError: Throwable? = null
+        var answered = false
+        for (check in checks) {
+            val result = runCatching(check)
+            if (result.getOrNull() == true) return true
+            result.exceptionOrNull()?.let { lastError = it } ?: run { answered = true }
+        }
+        if (!answered) throw lastError ?: IOException("Admin rights could not be checked")
+        return false
+    }
+
+    private fun JSONObject.isAdminUser(): Boolean = optBoolean("isUserAdmin") || optJSONArray("roles").hasAdminRole()
+
+    private fun JSONArray?.hasAdminRole(): Boolean =
+        this != null && (0 until length()).any { optString(it) in ADMIN_ROLES }
+
     private fun fetchTeam(
         base: String,
         credentials: StoredCredentials?,
@@ -176,6 +208,7 @@ internal class DashboardTeamsManageOperations(private val client: OkHttpClient) 
 
     private companion object {
         const val ARCHIVED_STATUS = "archived"
+        val ADMIN_ROLES = setOf("_admin", "manager")
         val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
     }
 }
