@@ -11,9 +11,11 @@
     <ImageView
         android:id="@+id/createTeamCover"
         android:layout_width="match_parent"
-        android:layout_height="120dp"
+        android:layout_height="160dp"
+        android:layout_marginTop="8dp"
+        android:adjustViewBounds="true"
         android:contentDescription="@string/create_team_cover_description"
-        android:scaleType="centerCrop"
+        android:scaleType="fitCenter"
         android:visibility="gone" />
 
     <com.google.android.material.button.MaterialButton
