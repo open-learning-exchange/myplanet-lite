@@ -835,4 +835,16 @@
     <string name="calendar_overlap_google">यो समय Google Calendar कार्यक्रमसँग जुध्छ।</string>
     <string name="calendar_overlap_check_failed">जडान गरिएका Google पात्रो जाँच गर्न सकिएन। जडान र अनुमतिहरू जाँच गरी फेरि प्रयास गर्नुहोस्।</string>
     <string name="calendar_add_anyway">तैपनि थप्नुहोस्</string>
+    <string name="team_manage_actions">टोली विकल्पहरू</string>
+    <string name="team_manage_edit">सम्पादन गर्नुहोस्</string>
+    <string name="team_manage_delete">मेटाउनुहोस्</string>
+    <string name="edit_team_title">टोली सम्पादन गर्नुहोस्</string>
+    <string name="edit_enterprise_title">उद्यम सम्पादन गर्नुहोस्</string>
+    <string name="edit_team_action">सुरक्षित गर्नुहोस्</string>
+    <string name="edit_team_success">परिवर्तनहरू सुरक्षित गरियो।</string>
+    <string name="edit_team_error">परिवर्तनहरू सुरक्षित गर्न सकिएन। फेरि प्रयास गर्नुहोस्।</string>
+    <string name="delete_team_title">टोली मेटाउने?</string>
+    <string name="delete_team_message">“%1$s”, यसका क्यालेन्डर कार्यक्रमहरू, यसका आफ्नै सर्वेक्षण र तिनका जवाफहरू, आवाजहरू र स्रोतहरू मेटाइनेछन्, र सबै सदस्यहरू हटाइनेछन्। अपनाइएका सर्वेक्षणहरू राखिनेछन्।</string>
+    <string name="delete_team_success">टोली मेटाइयो।</string>
+    <string name="delete_team_error">टोली मेटाउन सकिएन। फेरि प्रयास गर्नुहोस्।</string>
 </resources>

@@ -27,6 +27,7 @@ class DashboardTeamsRepository(
     private val operations = DashboardTeamsOperations(client, moshi, teamMemberDetailsCache)
     private val searchOperations = DashboardTeamsSearchOperations(client, moshi)
     private val createOperations = DashboardTeamsCreateOperations(client)
+    private val manageOperations = DashboardTeamsManageOperations(client)
     private val profileImageReplication = ProfileImageReplication(client)
 
     suspend fun addTeamMember(
@@ -130,6 +131,28 @@ class DashboardTeamsRepository(
     ): Result<CreatedTeam> =
         runInDispatcher {
             createOperations.retryLeaderMembership(baseUrl, credentials, sessionCookie, teamId, request)
+        }
+
+    suspend fun updateTeam(
+        baseUrl: String,
+        credentials: StoredCredentials?,
+        sessionCookie: String?,
+        teamId: String,
+        update: TeamUpdate,
+    ): Result<Unit> =
+        runInDispatcher {
+            manageOperations.updateTeam(baseUrl, credentials, sessionCookie, teamId, update)
+        }
+
+    suspend fun archiveTeam(
+        baseUrl: String,
+        credentials: StoredCredentials?,
+        sessionCookie: String?,
+        teamId: String,
+        communityId: String?,
+    ): Result<Unit> =
+        runInDispatcher {
+            manageOperations.archiveTeam(baseUrl, credentials, sessionCookie, teamId, communityId)
         }
 
     suspend fun fetchJoinRequests(

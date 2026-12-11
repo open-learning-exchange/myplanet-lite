@@ -834,4 +834,16 @@ Si vous n\'êtes pas d\'accord, vous devez sélectionner « Annuler » et cess
     <string name="calendar_overlap_google">Cet horaire chevauche un événement Google Calendar.</string>
     <string name="calendar_overlap_check_failed">Impossible de vérifier les calendriers Google connectés. Vérifiez la connexion et les autorisations, puis réessayez.</string>
     <string name="calendar_add_anyway">Ajouter quand même</string>
+    <string name="team_manage_actions">Options de l\'équipe</string>
+    <string name="team_manage_edit">Modifier</string>
+    <string name="team_manage_delete">Supprimer</string>
+    <string name="edit_team_title">Modifier l\'équipe</string>
+    <string name="edit_enterprise_title">Modifier l\'entreprise</string>
+    <string name="edit_team_action">Enregistrer</string>
+    <string name="edit_team_success">Modifications enregistrées.</string>
+    <string name="edit_team_error">Impossible d\'enregistrer les modifications. Réessayez.</string>
+    <string name="delete_team_title">Supprimer l\'équipe ?</string>
+    <string name="delete_team_message">« %1$s », ses événements du calendrier, ses propres sondages avec leurs réponses, ses voix et ses ressources seront supprimés, et tous ses membres seront retirés. Les sondages adoptés sont conservés.</string>
+    <string name="delete_team_success">Équipe supprimée.</string>
+    <string name="delete_team_error">Impossible de supprimer l\'équipe. Réessayez.</string>
 </resources>

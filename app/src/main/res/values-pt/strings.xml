@@ -867,4 +867,16 @@ Se você não concordar, deve selecionar "Cancelar" e parar de usar o aplicativo
     <string name="calendar_overlap_google">Este horário se sobrepõe a um evento do Google Calendar.</string>
     <string name="calendar_overlap_check_failed">Não foi possível verificar os calendários Google conectados. Verifique a conexão e as permissões e tente novamente.</string>
     <string name="calendar_add_anyway">Adicionar mesmo assim</string>
+    <string name="team_manage_actions">Opções da equipe</string>
+    <string name="team_manage_edit">Editar</string>
+    <string name="team_manage_delete">Excluir</string>
+    <string name="edit_team_title">Editar equipe</string>
+    <string name="edit_enterprise_title">Editar empresa</string>
+    <string name="edit_team_action">Salvar</string>
+    <string name="edit_team_success">Alterações salvas.</string>
+    <string name="edit_team_error">Não foi possível salvar as alterações. Tente novamente.</string>
+    <string name="delete_team_title">Excluir equipe?</string>
+    <string name="delete_team_message">“%1$s”, seus eventos do calendário, suas pesquisas próprias com as respostas, suas vozes e seus recursos serão excluídos, e todos os membros serão removidos. As pesquisas adotadas são mantidas.</string>
+    <string name="delete_team_success">Equipe excluída.</string>
+    <string name="delete_team_error">Não foi possível excluir a equipe. Tente novamente.</string>
 </resources>

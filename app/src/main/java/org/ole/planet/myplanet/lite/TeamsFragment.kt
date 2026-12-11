@@ -67,6 +67,7 @@ class TeamsFragment : Fragment(R.layout.fragment_dashboard_teams) {
     internal var baseUrl: String? = null
     internal var sessionCookie: String? = null
     internal var currentUsername: String? = null
+    internal var communityId: String? = null
     internal var isLoading = false
     internal var isPaging = false
     internal var selectedTeamId: String? = null
@@ -108,6 +109,7 @@ class TeamsFragment : Fragment(R.layout.fragment_dashboard_teams) {
         }
 
         selectedTeamId = getSelectedItemId()
+        registerTeamManageResults()
 
         viewLifecycleOwner.lifecycleScope.launch {
             initializeSession()
@@ -133,9 +135,11 @@ class TeamsFragment : Fragment(R.layout.fragment_dashboard_teams) {
         val context = requireContext().applicationContext
         baseUrl = DashboardServerPreferences.getServerBaseUrl(context)
         val credentials = ProfileCredentialsStore.getStoredCredentials(context)
-        currentUsername = withContext(Dispatchers.IO) {
-            UserProfileDatabase.getInstance(context).getProfile()?.username
-        } ?: credentials?.username
+        val profile = withContext(Dispatchers.IO) { UserProfileDatabase.getInstance(context).getProfile() }
+        currentUsername = profile?.username ?: credentials?.username
+        val code = DashboardServerPreferences.getServerCode(context)
+        val parentCode = DashboardServerPreferences.getServerParentCode(context)
+        communityId = if (code.isNullOrBlank() || parentCode.isNullOrBlank()) null else "$code@$parentCode"
         baseUrl?.let { base ->
             val authService = AuthDependencies.provideAuthService(context, base)
             sessionCookie = authService.getStoredToken()

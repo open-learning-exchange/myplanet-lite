@@ -835,4 +835,16 @@ Haddii aadan oggolayn, waa inaad doorataa "Jooji" oo aad joojisaa isticmaalka ba
     <string name="calendar_overlap_google">Waqtigani wuxuu isku beegmayaa dhacdo Google Calendar ah.</string>
     <string name="calendar_overlap_check_failed">Lama hubin karin jadwallada Google ee ku xiran. Hubi xiriirka iyo oggolaanshaha oo isku day mar kale.</string>
     <string name="calendar_add_anyway">Ku dar si kastaba</string>
+    <string name="team_manage_actions">Doorashooyinka kooxda</string>
+    <string name="team_manage_edit">Wax ka beddel</string>
+    <string name="team_manage_delete">Tirtir</string>
+    <string name="edit_team_title">Wax ka beddel kooxda</string>
+    <string name="edit_enterprise_title">Wax ka beddel ganacsiga</string>
+    <string name="edit_team_action">Kaydi</string>
+    <string name="edit_team_success">Isbeddellada waa la kaydiyay.</string>
+    <string name="edit_team_error">Lama kaydin karin isbeddellada. Isku day mar kale.</string>
+    <string name="delete_team_title">Tirtir kooxda?</string>
+    <string name="delete_team_message">“%1$s”, dhacdooyinkeeda jadwalka, sahannadeeda gaarka ah iyo jawaabahooda, codadkeeda iyo kheyraadkeeda waa la tirtiri doonaa, xubnaha oo dhanna waa laga saari doonaa. Sahannada la qaatay waa la hayaa.</string>
+    <string name="delete_team_success">Kooxda waa la tirtiray.</string>
+    <string name="delete_team_error">Lama tirtiri karin kooxda. Isku day mar kale.</string>
 </resources>

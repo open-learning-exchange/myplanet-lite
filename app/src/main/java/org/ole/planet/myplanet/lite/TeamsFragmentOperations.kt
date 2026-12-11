@@ -8,7 +8,6 @@ package org.ole.planet.myplanet.lite
 
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
-import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.ImageButton
@@ -18,29 +17,19 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.isVisible
-import androidx.core.widget.NestedScrollView
-import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
-import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import org.ole.planet.myplanet.lite.auth.AuthDependencies
 import org.ole.planet.myplanet.lite.dashboard.DashboardServerPreferences
-import org.ole.planet.myplanet.lite.dashboard.DashboardTeamSelectionPreferences
-import org.ole.planet.myplanet.lite.dashboard.DashboardTeamsDependencies
-import org.ole.planet.myplanet.lite.dashboard.DashboardTeamsRepository
 import org.ole.planet.myplanet.lite.dashboard.JoinRequestDocument
 import org.ole.planet.myplanet.lite.dashboard.JoinTeamRequest
 import org.ole.planet.myplanet.lite.dashboard.MembershipDocument
 import org.ole.planet.myplanet.lite.dashboard.TeamDocument
 import org.ole.planet.myplanet.lite.profile.ProfileCredentialsStore
 import org.ole.planet.myplanet.lite.profile.StoredCredentials
-import org.ole.planet.myplanet.lite.profile.UserProfileDatabase
 
 internal typealias AvailableTeamsData = TeamsFragment.AvailableTeamsData
 internal typealias TeamsLoadResult = TeamsFragment.TeamsLoadResult
@@ -288,6 +277,7 @@ internal fun TeamsFragment.buildTeamCard(
         val isPendingJoin = !isMember && teamId != null && pendingJoinRequests.contains(teamId)
 
         leaderBadge.isVisible = isMember && isLeader
+        bindTeamManageAction(card, team, isMember && isLeader)
         actionButton.isVisible = !isMember || !isLeader
 
         if (isMember) {

@@ -891,4 +891,16 @@ If you do not agree, you must select "Cancel" and stop using the application.</s
     <string name="calendar_overlap_google">This time overlaps a Google Calendar event.</string>
     <string name="calendar_overlap_check_failed">Could not check the connected Google calendars. Check your connection and permissions, then try again.</string>
     <string name="calendar_add_anyway">Add anyway</string>
+    <string name="team_manage_actions">Team options</string>
+    <string name="team_manage_edit">Edit</string>
+    <string name="team_manage_delete">Delete</string>
+    <string name="edit_team_title">Edit team</string>
+    <string name="edit_enterprise_title">Edit enterprise</string>
+    <string name="edit_team_action">Save</string>
+    <string name="edit_team_success">Changes saved.</string>
+    <string name="edit_team_error">We couldn\'t save the changes. Try again.</string>
+    <string name="delete_team_title">Delete team?</string>
+    <string name="delete_team_message">“%1$s” and its calendar events, its own surveys with their responses, its voices and its resources will be deleted, and all members will be removed. Adopted surveys are kept.</string>
+    <string name="delete_team_success">Team deleted.</string>
+    <string name="delete_team_error">We couldn\'t delete the team. Try again.</string>
 </resources>

@@ -838,4 +838,16 @@
     <string name="calendar_overlap_google">يتداخل هذا الموعد مع حدث في تقويم Google.</string>
     <string name="calendar_overlap_check_failed">تعذر التحقق من تقاويم Google المتصلة. تحقق من الاتصال والأذونات وحاول مجددًا.</string>
     <string name="calendar_add_anyway">الإضافة على أي حال</string>
+    <string name="team_manage_actions">خيارات الفريق</string>
+    <string name="team_manage_edit">تعديل</string>
+    <string name="team_manage_delete">حذف</string>
+    <string name="edit_team_title">تعديل الفريق</string>
+    <string name="edit_enterprise_title">تعديل المؤسسة</string>
+    <string name="edit_team_action">حفظ</string>
+    <string name="edit_team_success">تم حفظ التغييرات.</string>
+    <string name="edit_team_error">تعذّر حفظ التغييرات. حاول مرة أخرى.</string>
+    <string name="delete_team_title">حذف الفريق؟</string>
+    <string name="delete_team_message">سيتم حذف “%1$s” وأحداث التقويم والاستبيانات الخاصة به مع إجاباتها والأصوات والموارد، وسيُزال جميع الأعضاء. يتم الاحتفاظ بالاستبيانات المعتمدة.</string>
+    <string name="delete_team_success">تم حذف الفريق.</string>
+    <string name="delete_team_error">تعذّر حذف الفريق. حاول مرة أخرى.</string>
 </resources>
