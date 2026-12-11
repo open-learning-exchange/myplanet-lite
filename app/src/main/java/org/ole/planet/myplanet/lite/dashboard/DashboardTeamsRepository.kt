@@ -27,6 +27,7 @@ class DashboardTeamsRepository(
     private val operations = DashboardTeamsOperations(client, moshi, teamMemberDetailsCache)
     private val searchOperations = DashboardTeamsSearchOperations(client, moshi)
     private val createOperations = DashboardTeamsCreateOperations(client)
+    private val profileImageReplication = ProfileImageReplication(client)
 
     suspend fun addTeamMember(
         baseUrl: String,
@@ -192,6 +193,10 @@ class DashboardTeamsRepository(
     ): Result<Unit> =
         runInDispatcher {
             operations.requestTeamMembership(baseUrl, credentials, sessionCookie, request)
+            if (request.teamType == "sync") {
+                // Best effort, like Planet: the request is already saved even if the image copy fails.
+                runCatching { profileImageReplication.replicate(baseUrl, credentials, sessionCookie, request.userId) }
+            }
         }
 
     suspend fun fetchTeamMemberProfileDetails(

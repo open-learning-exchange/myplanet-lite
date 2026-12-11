@@ -402,6 +402,10 @@ Si vous n\'êtes pas d\'accord, vous devez sélectionner « Annuler » et cess
     <string name="create_team_name_label">Nom de l’équipe</string>
     <string name="create_team_description_label">Description (facultative)</string>
     <string name="create_team_public_label">Équipe publique</string>
+    <string name="create_team_cover_add">Ajouter une image de couverture</string>
+    <string name="create_team_cover_change">Changer l\'image de couverture</string>
+    <string name="create_team_cover_description">Image de couverture de l\'équipe</string>
+    <string name="create_team_cover_error">Impossible de traiter l\'image</string>
     <string name="create_team_action">Créer</string>
     <string name="create_team_name_required">Saisissez un nom d’équipe.</string>
     <string name="create_team_duplicate_name">Une équipe active portant ce nom existe déjà.</string>

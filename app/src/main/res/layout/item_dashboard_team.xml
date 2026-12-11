@@ -18,15 +18,29 @@
         android:background="@color/white"
         android:padding="@dimen/dashboard_card_inner_padding">
 
-        <TextView
-            android:id="@+id/teamInitials"
+        <FrameLayout
             android:layout_width="@dimen/dashboard_team_badge_size"
-            android:layout_height="@dimen/dashboard_team_badge_size"
-            android:background="@drawable/dashboard_team_badge_background"
-            android:gravity="center"
-            android:textColor="?attr/colorOnPrimary"
-            android:textStyle="bold"
-            tools:text="EQ" />
+            android:layout_height="@dimen/dashboard_team_badge_size">
+
+            <TextView
+                android:id="@+id/teamInitials"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/dashboard_team_badge_background"
+                android:gravity="center"
+                android:textColor="?attr/colorOnPrimary"
+                android:textStyle="bold"
+                tools:text="EQ" />
+
+            <ImageView
+                android:id="@+id/teamCover"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/dashboard_team_cover_background"
+                android:contentDescription="@string/create_team_cover_description"
+                android:scaleType="centerCrop"
+                android:visibility="gone" />
+        </FrameLayout>
 
         <LinearLayout
             android:layout_width="0dp"

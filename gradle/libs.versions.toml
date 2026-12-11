@@ -39,7 +39,7 @@ markwon-tasklist = { module = "io.noties.markwon:ext-tasklist", version = "4.6.2
 material = { group = "com.google.android.material", name = "material", version = "1.14.0" }
 mockito-core = { module = "org.mockito:mockito-core", version = "5.25.0" }
 mockito-kotlin = { module = "org.mockito.kotlin:mockito-kotlin", version = "6.4.0" }
-mockk = { module = "io.mockk:mockk", version = "1.14.12" }
+mockk = { module = "io.mockk:mockk", version = "1.14.13" }
 mockwebserver = { module = "com.squareup.okhttp3:mockwebserver", version = "5.5.1" }
 moshi-kotlin = { module = "com.squareup.moshi:moshi-kotlin", version = "1.15.2" }
 photoview = { module = "com.github.chrisbanes:PhotoView", version = "2.3.0" }
@@ -50,4 +50,4 @@ worldcountrydata = { module = "com.github.blongho:worldCountryData", version = "
 
 [plugins]
 android-application = { id = "com.android.application", version = "9.5.3" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version = "2.4.21" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version = "2.5.0" }

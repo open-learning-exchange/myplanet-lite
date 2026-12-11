@@ -353,6 +353,10 @@
     <string name="create_team_name_label">टोलीको नाम</string>
     <string name="create_team_description_label">विवरण (वैकल्पिक)</string>
     <string name="create_team_public_label">सार्वजनिक टोली</string>
+    <string name="create_team_cover_add">आवरण तस्बिर थप्नुहोस्</string>
+    <string name="create_team_cover_change">आवरण तस्बिर परिवर्तन गर्नुहोस्</string>
+    <string name="create_team_cover_description">टोलीको आवरण तस्बिर</string>
+    <string name="create_team_cover_error">तस्बिर प्रशोधन गर्न सकिएन</string>
     <string name="create_team_action">सिर्जना गर्नुहोस्</string>
     <string name="create_team_name_required">टोलीको नाम प्रविष्ट गर्नुहोस्।</string>
     <string name="create_team_duplicate_name">यो नामको सक्रिय टोली पहिले नै छ।</string>

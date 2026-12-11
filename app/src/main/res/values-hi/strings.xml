@@ -423,6 +423,10 @@ Applications: Planet, myPlanet, और myPlanetLite</string>
     <string name="create_team_name_label">टीम का नाम</string>
     <string name="create_team_description_label">विवरण (वैकल्पिक)</string>
     <string name="create_team_public_label">सार्वजनिक टीम</string>
+    <string name="create_team_cover_add">कवर छवि जोड़ें</string>
+    <string name="create_team_cover_change">कवर छवि बदलें</string>
+    <string name="create_team_cover_description">टीम की कवर छवि</string>
+    <string name="create_team_cover_error">छवि संसाधित नहीं की जा सकी</string>
     <string name="create_team_action">बनाएँ</string>
     <string name="create_team_name_required">टीम का नाम दर्ज करें।</string>
     <string name="create_team_duplicate_name">इस नाम की सक्रिय टीम पहले से मौजूद है।</string>

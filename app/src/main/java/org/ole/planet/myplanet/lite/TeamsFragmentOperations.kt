@@ -279,6 +279,7 @@ internal fun TeamsFragment.buildTeamCard(
         val displayName = resolveTeamName(team)
         card.tag = TeamViewHolder(teamId, bookmarkButton)
         initialsView.text = buildInitials(displayName)
+        bindTeamCover(card.findViewById(R.id.teamCover), initialsView, team)
         nameView.text = displayName
         membersView.text = resolveMembersLabel(team, memberCounts)
 

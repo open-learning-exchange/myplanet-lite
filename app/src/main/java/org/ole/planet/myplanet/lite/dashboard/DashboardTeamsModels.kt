@@ -197,6 +197,7 @@ data class TeamDocument(
     @param:Json(name = "memberCount") val memberCount: Int?,
     @param:Json(name = "membersCount") val membersCount: Int?,
     val members: List<Any>?,
+    val coverFileName: String? = null,
 )
 
 @JsonClass(generateAdapter = true)

@@ -310,6 +310,7 @@ class DashboardTeamsRepositoryTest {
     fun requestTeamMembership_success() = runTest {
         val putResponse = "{\"ok\": true, \"id\": \"req1\", \"rev\": \"1-abc\"}"
         mockWebServer.enqueue(MockResponse().setBody(putResponse).setResponseCode(201))
+        mockWebServer.enqueue(MockResponse().setBody("{\"_id\": \"user1\", \"planetCode\": \"planet2\"}").setResponseCode(200))
 
         val baseUrl = mockWebServer.url("/").toString()
         val result = repository.requestTeamMembership(
@@ -333,6 +334,32 @@ class DashboardTeamsRepositoryTest {
         val body = JSONObject(request.body.readUtf8())
         assertEquals("sync", body.getString("teamType"))
         assertTrue(body.getLong("createdDate") > 0)
+
+        // Sync team: the profile is checked for an image to replicate (none here, so nothing is written)
+        val userLookup = mockWebServer.takeRequest()
+        assertEquals("/db/_users/user1?attachments=true", userLookup.path)
+        assertEquals(2, mockWebServer.requestCount)
+    }
+
+    @Test
+    fun requestTeamMembership_localTeam_skipsImageReplication() = runTest {
+        mockWebServer.enqueue(MockResponse().setBody("{\"ok\": true, \"id\": \"req1\", \"rev\": \"1-abc\"}").setResponseCode(201))
+
+        val result = repository.requestTeamMembership(
+            baseUrl = mockWebServer.url("/").toString(),
+            credentials = StoredCredentials("testuser", "pass"),
+            sessionCookie = null,
+            request = JoinTeamRequest(
+                teamId = "team1",
+                teamType = "local",
+                teamPlanetCode = "planet1",
+                userId = "user1",
+                userPlanetCode = "planet1"
+            )
+        )
+
+        assertTrue(result.isSuccess)
+        assertEquals(1, mockWebServer.requestCount)
     }
 
 

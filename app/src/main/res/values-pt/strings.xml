@@ -436,6 +436,10 @@ Se você não concordar, deve selecionar "Cancelar" e parar de usar o aplicativo
     <string name="create_team_name_label">Nome da equipe</string>
     <string name="create_team_description_label">Descrição (opcional)</string>
     <string name="create_team_public_label">Equipe pública</string>
+    <string name="create_team_cover_add">Adicionar imagem de capa</string>
+    <string name="create_team_cover_change">Alterar imagem de capa</string>
+    <string name="create_team_cover_description">Imagem de capa da equipe</string>
+    <string name="create_team_cover_error">Não foi possível processar a imagem</string>
     <string name="create_team_action">Criar</string>
     <string name="create_team_name_required">Digite o nome da equipe.</string>
     <string name="create_team_duplicate_name">Já existe uma equipe ativa com esse nome.</string>

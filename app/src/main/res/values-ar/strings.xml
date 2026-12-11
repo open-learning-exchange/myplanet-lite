@@ -406,6 +406,10 @@
     <string name="create_team_name_label">اسم الفريق</string>
     <string name="create_team_description_label">الوصف (اختياري)</string>
     <string name="create_team_public_label">فريق عام</string>
+    <string name="create_team_cover_add">إضافة صورة غلاف</string>
+    <string name="create_team_cover_change">تغيير صورة الغلاف</string>
+    <string name="create_team_cover_description">صورة غلاف الفريق</string>
+    <string name="create_team_cover_error">تعذرت معالجة الصورة</string>
     <string name="create_team_action">إنشاء</string>
     <string name="create_team_name_required">أدخل اسم الفريق.</string>
     <string name="create_team_duplicate_name">يوجد بالفعل فريق نشط بهذا الاسم.</string>

@@ -138,6 +138,23 @@ internal class DashboardResourcePersistence(
                     password = request.credentials?.password,
                     payload = linkPayload
                 ).getOrThrow()
+
+                // Like Planet's linkResourcesToTeam, queue the resource for the team's planet.
+                if (!request.planetCode.isNullOrBlank() && team.first != request.planetCode) {
+                    val sendItem = JSONObject()
+                        .put("db", "resources")
+                        .put("sendTo", team.first)
+                        .put("item", JSONObject().put("_id", resourceId).put("doc", JSONObject(updatePayload.toString()).put("_rev", updateRevision)))
+                        .put("time", System.currentTimeMillis())
+                    createDatabaseDocument(
+                        baseUrl = request.baseUrl,
+                        dbName = "send_items",
+                        sessionCookie = request.sessionCookie,
+                        username = request.credentials?.username,
+                        password = request.credentials?.password,
+                        payload = sendItem
+                    ) // Not fatal: the resource and its link are already saved.
+                }
             }
         }
     }

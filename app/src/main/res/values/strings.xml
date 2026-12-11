@@ -455,6 +455,10 @@ If you do not agree, you must select "Cancel" and stop using the application.</s
     <string name="create_team_name_label">Team name</string>
     <string name="create_team_description_label">Description (optional)</string>
     <string name="create_team_public_label">Public team</string>
+    <string name="create_team_cover_add">Add cover image</string>
+    <string name="create_team_cover_change">Change cover image</string>
+    <string name="create_team_cover_description">Team cover image</string>
+    <string name="create_team_cover_error">The image could not be processed</string>
     <string name="create_team_action">Create</string>
     <string name="create_team_name_required">Enter a team name.</string>
     <string name="create_team_duplicate_name">An active team with this name already exists.</string>

@@ -421,6 +421,10 @@ Si no está de acuerdo, debe seleccionar "Cancelar" y dejar de usar la aplicaci�
     <string name="create_team_name_label">Nombre del equipo</string>
     <string name="create_team_description_label">Descripción (opcional)</string>
     <string name="create_team_public_label">Equipo público</string>
+    <string name="create_team_cover_add">Agregar imagen de portada</string>
+    <string name="create_team_cover_change">Cambiar imagen de portada</string>
+    <string name="create_team_cover_description">Imagen de portada del equipo</string>
+    <string name="create_team_cover_error">No se pudo procesar la imagen</string>
     <string name="create_team_action">Crear</string>
     <string name="create_team_name_required">Ingresa el nombre del equipo.</string>
     <string name="create_team_duplicate_name">Ya existe un equipo activo con este nombre.</string>

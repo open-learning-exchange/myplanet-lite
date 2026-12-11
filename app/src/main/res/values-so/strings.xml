@@ -353,6 +353,10 @@ Haddii aadan oggolayn, waa inaad doorataa "Jooji" oo aad joojisaa isticmaalka ba
     <string name="create_team_name_label">Magaca kooxda</string>
     <string name="create_team_description_label">Sharaxaad (ikhtiyaari)</string>
     <string name="create_team_public_label">Koox dadweyne</string>
+    <string name="create_team_cover_add">Ku dar sawir dabool</string>
+    <string name="create_team_cover_change">Beddel sawirka daboolka</string>
+    <string name="create_team_cover_description">Sawirka daboolka kooxda</string>
+    <string name="create_team_cover_error">Sawirka lama habayn karin</string>
     <string name="create_team_action">Abuur</string>
     <string name="create_team_name_required">Geli magaca kooxda.</string>
     <string name="create_team_duplicate_name">Koox firfircoon oo magacan leh ayaa jirta.</string>

@@ -41,6 +41,7 @@ class CreateTeamDialogFragment : DialogFragment() {
     private lateinit var progress: ProgressBar
     private var incompleteTeamId: String? = null
     private var incompleteRequestData: RequestData? = null
+    private val coverPicker = CreateTeamCoverPicker(this)
     private val enterpriseMode get() = arguments?.getBoolean(ARG_ENTERPRISE_MODE) == true
 
     override fun onAttach(context: Context) {
@@ -51,6 +52,11 @@ class CreateTeamDialogFragment : DialogFragment() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         content = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_create_team, null)
         bindViews()
+        coverPicker.bind(
+            content.findViewById(R.id.createTeamCover),
+            content.findViewById(R.id.createTeamCoverButton),
+            savedInstanceState,
+        )
         return MaterialAlertDialogBuilder(requireContext())
             .setTitle(if (enterpriseMode) R.string.create_enterprise_title else R.string.create_team_title)
             .setView(content)
@@ -62,6 +68,11 @@ class CreateTeamDialogFragment : DialogFragment() {
                     dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { submit(dialog) }
                 }
             }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        coverPicker.saveState(outState)
     }
 
     override fun onDetach() {
@@ -185,6 +196,7 @@ class CreateTeamDialogFragment : DialogFragment() {
             userId = userId,
             entityType = if (enterpriseMode) "enterprise" else "team",
             teamType = if (enterpriseMode) "sync" else "local",
+            cover = coverPicker.cover,
         )
         return RequestData(baseUrl, credentials, sessionCookie, request)
     }
@@ -203,6 +215,7 @@ class CreateTeamDialogFragment : DialogFragment() {
         servicesInput.isEnabled = enabled
         rulesInput.isEnabled = enabled
         publicSwitch.isEnabled = enabled
+        coverPicker.setEnabled(enabled)
     }
 
     private data class RequestData(
