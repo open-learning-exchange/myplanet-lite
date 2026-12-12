@@ -85,7 +85,7 @@ class DashboardEnterpriseTasksRepository(
             input.assignees.filter {
                 it.userId != input.currentUserId && (it.userId to it.userPlanetCode) !in previousAssigneeKeys
             }.forEach { assignee ->
-                runCatching {
+                val _ = runCatching {
                     notifyAssignee(baseUrl, credentials, sessionCookie, input.enterpriseId, assignee)
                 }
             }

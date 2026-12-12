@@ -370,7 +370,7 @@ suspend fun DashboardCoursesRepository.downloadCourseResourcesImpl(
                             requestBuilder.header("Authorization", authHeader)
                         }
                         val request = requestBuilder.build()
-                        runCatching {
+                        val _ = runCatching {
                             client.newCall(request).await().use { response ->
                                 if (!response.isSuccessful) return@use false
                                 response.body.byteStream().use { input ->

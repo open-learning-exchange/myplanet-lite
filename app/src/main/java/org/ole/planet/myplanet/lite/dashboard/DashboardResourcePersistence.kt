@@ -106,7 +106,7 @@ internal class DashboardResourcePersistence(
             ).getOrThrow()
             val updateRevision = updateResponse.optString("rev").orEmpty().ifBlank { creationRevision }
 
-            uploadResourceAttachment(
+            val _ = uploadResourceAttachment(
                 DashboardResourcesRepository.UploadAttachmentRequest(
                     baseUrl = request.baseUrl,
                     sessionCookie = request.sessionCookie,
@@ -130,7 +130,7 @@ internal class DashboardResourcePersistence(
                     .put("teamType", team.second)
                     .put("docType", "resourceLink")
 
-                createDatabaseDocument(
+                val _ = createDatabaseDocument(
                     baseUrl = request.baseUrl,
                     dbName = "teams",
                     sessionCookie = request.sessionCookie,

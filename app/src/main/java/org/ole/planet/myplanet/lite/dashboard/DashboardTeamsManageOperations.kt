@@ -77,7 +77,7 @@ internal class DashboardTeamsManageOperations(private val client: OkHttpClient) 
         if (!communityId.isNullOrBlank()) {
             val route = "/${document.optString("type").ifBlank { "team" }}s/view/$teamId"
             // Best effort, like Planet: the team is already archived even if the link stays.
-            runCatching { deleteCommunityLink(couch, communityId, route) }
+            val _ = runCatching { deleteCommunityLink(couch, communityId, route) }
         }
     }
 

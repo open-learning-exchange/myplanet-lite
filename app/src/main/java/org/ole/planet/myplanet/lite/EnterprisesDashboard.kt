@@ -330,14 +330,14 @@ class EnterprisesDashboard : BaseActivity(), CreateTeamDialogFragment.Listener {
                     this@EnterprisesDashboard,
                     baseUrl ?: BuildConfig.PLANET_BASE_URL,
                 )
-                runCatching {
+                val _ = runCatching {
                     org.ole.planet.myplanet.lite.dashboard.LoginActivitySession.close(
                         applicationContext,
                         authService,
                         org.ole.planet.myplanet.lite.dashboard.ServerConnectivityRepository(AuthDependencies.client, AuthDependencies.moshi),
                     )
                 }
-                runCatching { authService.logout() }
+                val _ = runCatching { authService.logout() }
                 runCatching { UserProfileDatabase.getInstance(applicationContext).clearProfile() }
             }
             startActivity(

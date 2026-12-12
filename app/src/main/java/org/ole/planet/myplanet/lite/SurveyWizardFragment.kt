@@ -154,7 +154,7 @@ class SurveyWizardFragment : Fragment(R.layout.fragment_survey_wizard) {
 
     override fun onPause() {
         if (!isSubmitting) {
-            activeCollector?.invoke()
+            val _ = activeCollector?.invoke()
             saveDraft()
         }
         super.onPause()

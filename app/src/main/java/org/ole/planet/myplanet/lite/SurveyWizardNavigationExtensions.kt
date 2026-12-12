@@ -22,7 +22,7 @@ import java.util.Locale
 
 internal fun SurveyWizardFragment.setupNavigationButtons() {
     previousButton.setOnClickListener {
-        activeCollector?.invoke()
+        val _ = activeCollector?.invoke()
         if (currentIndex > 0) {
             currentIndex -= 1
             saveDraft()

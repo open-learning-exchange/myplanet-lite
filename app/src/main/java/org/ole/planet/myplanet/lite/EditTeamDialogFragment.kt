@@ -15,7 +15,6 @@ import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
-import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
@@ -155,7 +154,13 @@ class EditTeamDialogFragment : DialogFragment() {
             setLoading(dialog, false)
             result.onSuccess {
                 Toast.makeText(context, R.string.edit_team_success, Toast.LENGTH_SHORT).show()
-                parentFragmentManager.setFragmentResult(RESULT_KEY, bundleOf(RESULT_TEAM_ID to teamId, RESULT_NAME to name))
+                parentFragmentManager.setFragmentResult(
+                    RESULT_KEY,
+                    Bundle().apply {
+                        putString(RESULT_TEAM_ID, teamId)
+                        putString(RESULT_NAME, name)
+                    },
+                )
                 dismiss()
             }.onFailure { error ->
                 if (error is DuplicateTeamNameException) {
@@ -194,17 +199,17 @@ class EditTeamDialogFragment : DialogFragment() {
         private const val ARG_ENTERPRISE_MODE = "enterprise_mode"
 
         fun newInstance(team: TeamDocument, displayName: String, enterpriseMode: Boolean) = EditTeamDialogFragment().apply {
-            arguments = bundleOf(
-                ARG_TEAM_ID to team.id,
-                ARG_NAME to (team.name ?: displayName),
-                ARG_DESCRIPTION to team.description,
-                ARG_SERVICES to team.services,
-                ARG_RULES to team.rules,
-                ARG_PUBLIC to (team.isPublic == true),
-                ARG_HAS_COVER to !team.coverFileName.isNullOrBlank(),
-                ARG_COVER_PATH to team.coverImagePath(),
-                ARG_ENTERPRISE_MODE to enterpriseMode,
-            )
+            arguments = Bundle().apply {
+                putString(ARG_TEAM_ID, team.id)
+                putString(ARG_NAME, team.name ?: displayName)
+                putString(ARG_DESCRIPTION, team.description)
+                putString(ARG_SERVICES, team.services)
+                putString(ARG_RULES, team.rules)
+                putBoolean(ARG_PUBLIC, team.isPublic == true)
+                putBoolean(ARG_HAS_COVER, !team.coverFileName.isNullOrBlank())
+                putString(ARG_COVER_PATH, team.coverImagePath())
+                putBoolean(ARG_ENTERPRISE_MODE, enterpriseMode)
+            }
         }
     }
 }

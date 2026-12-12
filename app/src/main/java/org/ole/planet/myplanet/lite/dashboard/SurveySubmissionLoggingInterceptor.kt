@@ -16,7 +16,7 @@ internal class SurveySubmissionLoggingInterceptor(
         val id = nextId.incrementAndGet()
         fun log(message: String) {
             // Diagnostics must never prevent a submission from being sent.
-            runCatching { write("[$id] $message") }
+            val _ = runCatching { write("[$id] $message") }
         }
         val safeUrl = request.url.newBuilder().username("").password("").build()
         log("REQUEST ${request.method} $safeUrl")

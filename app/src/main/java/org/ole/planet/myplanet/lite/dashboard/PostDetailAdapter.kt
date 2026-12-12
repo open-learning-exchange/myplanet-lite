@@ -34,6 +34,7 @@ class PostDetailAdapter(
         return when (getItem(position)) {
             is PostDetailItem.Header -> VIEW_TYPE_HEADER
             is PostDetailItem.Comment -> VIEW_TYPE_COMMENT
+            null -> error("Missing post detail item at position $position")
         }
     }
 

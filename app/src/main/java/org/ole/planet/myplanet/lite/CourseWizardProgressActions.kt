@@ -28,7 +28,6 @@ private suspend fun CourseWizardActivity.resolveProgressStepIndex(fallbackIndex:
     val normalizedBase = baseUrl?.trim()?.trimEnd('/')?.takeIf { it.isNotEmpty() } ?: return fallbackIndex
     val creds = credentials ?: return fallbackIndex
     val id = courseId?.takeIf { it.isNotBlank() } ?: return fallbackIndex
-    getPendingProgress(id).maxOrNull()
     val progressDocuments = coursesRepository.fetchCoursesProgressDocuments(
         normalizedBase,
         creds,
@@ -115,7 +114,7 @@ fun CourseWizardActivity.maybeAutoCompleteFirstStep() {
     if (hasAutoCompletedFirstStep || currentIndex != 0) return
     hasAutoCompletedFirstStep = true
     lifecycleScope.launch {
-        runCatching { updateCourseProgressIfNeeded(1) }
+        val _ = runCatching { updateCourseProgressIfNeeded(1) }
     }
 }
 
@@ -123,7 +122,7 @@ fun CourseWizardActivity.advanceToNextStep() {
     val targetIndex = (currentIndex + 1).coerceAtMost(steps.lastIndex)
     val targetStepNumber = targetIndex + 1
     lifecycleScope.launch {
-        runCatching { updateCourseProgressIfNeeded(targetStepNumber) }
+        val _ = runCatching { updateCourseProgressIfNeeded(targetStepNumber) }
     }
     currentIndex = targetIndex
     bindStep()
@@ -138,7 +137,7 @@ suspend fun CourseWizardActivity.updateCourseProgressIfNeeded(targetStepNumber: 
 }
 
 suspend fun CourseWizardActivity.finishCourse() {
-    runCatching { updateCourseProgressIfNeeded(steps.size) }
+    val _ = runCatching { updateCourseProgressIfNeeded(steps.size) }
     setResult(
         Activity.RESULT_OK,
         Intent().apply {

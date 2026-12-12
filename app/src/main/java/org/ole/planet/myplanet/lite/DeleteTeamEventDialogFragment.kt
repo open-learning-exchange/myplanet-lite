@@ -66,7 +66,7 @@ internal class TeamEventDeletionViewModel(application: Application) : AndroidVie
                     android.content.pm.PackageManager.PERMISSION_GRANTED) {
                     throw GoogleSyncPermissionRequired(arrayOf(android.Manifest.permission.WRITE_CALENDAR))
                 }
-                TeamEventEditorRepository().delete(base, credentials, cookie, team, id,
+                val _ = TeamEventEditorRepository().delete(base, credentials, cookie, team, id,
                     state.value.revision ?: revision).getOrThrow()
                 var warning = false
                 try {

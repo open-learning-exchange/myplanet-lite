@@ -108,7 +108,7 @@ class DashboardResourcesPageFragment : Fragment(R.layout.fragment_dashboard_reso
             return@registerForActivityResult
         }
         val resolver = requireContext().contentResolver
-        runCatching {
+        val _ = runCatching {
             resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         showPdfMetadataPopup(uri)
@@ -136,7 +136,7 @@ class DashboardResourcesPageFragment : Fragment(R.layout.fragment_dashboard_reso
             return@registerForActivityResult
         }
         val resolver = requireContext().contentResolver
-        runCatching {
+        val _ = runCatching {
             resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         showAudioMetadataPopup(uri)
@@ -188,7 +188,7 @@ class DashboardResourcesPageFragment : Fragment(R.layout.fragment_dashboard_reso
     override fun onDestroyView() {
         super.onDestroyView()
         stopFabMenuSpin()
-        runCatching {
+        val _ = runCatching {
             mediaRecorder?.stop()
         }
         mediaRecorder?.release()

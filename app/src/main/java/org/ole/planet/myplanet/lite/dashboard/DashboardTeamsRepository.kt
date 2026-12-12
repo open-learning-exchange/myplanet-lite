@@ -228,7 +228,7 @@ class DashboardTeamsRepository(
             operations.requestTeamMembership(baseUrl, credentials, sessionCookie, request)
             if (request.teamType == "sync") {
                 // Best effort, like Planet: the request is already saved even if the image copy fails.
-                runCatching { profileImageReplication.replicate(baseUrl, credentials, sessionCookie, request.userId) }
+                val _ = runCatching { profileImageReplication.replicate(baseUrl, credentials, sessionCookie, request.userId) }
             }
         }
 

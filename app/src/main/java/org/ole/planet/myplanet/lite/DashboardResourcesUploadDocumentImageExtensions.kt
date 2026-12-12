@@ -139,7 +139,7 @@ internal fun DashboardResourcesPageFragment.showPdfMetadataPopup(uri: Uri) {
             dialog.setOnDismissListener {
                 if (uri.scheme == "content" && uri.authority == "${context.packageName}.fileprovider") {
                     lifecycleScope.launch(Dispatchers.IO) {
-                        runCatching {
+                        val _ = runCatching {
                             context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
                                 val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
                                 if (nameIndex >= 0 && cursor.moveToFirst()) {
@@ -169,7 +169,7 @@ internal fun DashboardResourcesPageFragment.showImageMetadataPopup(uri: Uri) {
     val isTemporaryFileProviderUri = uri.authority == "${context.packageName}.fileprovider"
     val deleteTemporaryResourceFile = {
         if (isTemporaryFileProviderUri) {
-            runCatching {
+            val _ = runCatching {
                 File(context.cacheDir, "shared_images/${uri.lastPathSegment}").delete()
             }
         }
