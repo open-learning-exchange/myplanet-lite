@@ -323,6 +323,8 @@ Se você não concordar, deve selecionar "Cancelar" e parar de usar o aplicativo
     <string name="dashboard_settings_survey_translation_disabled">Tradução de pesquisas desativada</string>
     <string name="dashboard_survey_translation_notice">Este app usa inteligência artificial para traduzir conteúdo. Ao continuar, você concorda com nossa Política de Privacidade.</string>
     <string name="dashboard_survey_translation_applied_notice">Este conteúdo de pesquisa foi traduzido usando inteligência artificial.</string>
+    <string name="survey_language_label">Idioma da pesquisa</string>
+    <string name="survey_language_original">Original</string>
     <string name="dashboard_survey_translation_consent_accept">Aceitar</string>
     <string name="dashboard_survey_translation_consent_cancel">Cancelar</string>
     <string name="dashboard_settings_voice_batch_size_title">Escolha quantas vozes carregar de uma vez</string>

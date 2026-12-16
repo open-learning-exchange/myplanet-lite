@@ -310,6 +310,8 @@ Applications: Planet, myPlanet, और myPlanetLite</string>
     <string name="dashboard_settings_survey_translation_disabled">सर्वे अनुवाद अक्षम</string>
     <string name="dashboard_survey_translation_notice">यह ऐप सामग्री अनुवाद के लिए कृत्रिम बुद्धिमत्ता का उपयोग करता है। आगे बढ़कर, आप हमारी गोपनीयता नीति से सहमत होते हैं।</string>
     <string name="dashboard_survey_translation_applied_notice">इस सर्वे सामग्री का अनुवाद कृत्रिम बुद्धिमत्ता द्वारा किया गया है।</string>
+    <string name="survey_language_label">सर्वेक्षण की भाषा</string>
+    <string name="survey_language_original">मूल</string>
     <string name="dashboard_survey_translation_consent_accept">स्वीकार करें</string>
     <string name="dashboard_survey_translation_consent_cancel">रद्द करें</string>
     <string name="dashboard_settings_voice_batch_size_title">एक बार में कितनी आवाज़ें लोड करनी हैं चुनें</string>

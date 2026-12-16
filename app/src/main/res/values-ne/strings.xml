@@ -241,6 +241,8 @@
     <string name="dashboard_settings_survey_translation_disabled">सर्वेक्षण अनुवाद अक्षम भयो</string>
     <string name="dashboard_survey_translation_notice">यो एपले सामग्री अनुवाद गर्न कृत्रिम बुद्धिमत्ता प्रयोग गर्छ। जारी राख्दै, तपाईं हाम्रो गोपनीयता नीतिसँग सहमत हुनुहुन्छ।</string>
     <string name="dashboard_survey_translation_applied_notice">यो सर्वेक्षण कृत्रिम बुद्धिमत्ताले अनुवाद गरिएको हो।</string>
+    <string name="survey_language_label">सर्वेक्षणको भाषा</string>
+    <string name="survey_language_original">मूल</string>
     <string name="dashboard_survey_translation_consent_accept">स्वीकार गर्नुहोस्</string>
     <string name="dashboard_survey_translation_consent_cancel">रद्द गर्नुहोस्</string>
     <string name="dashboard_settings_voice_batch_size_title">एकै पटक कति आवाजहरू लोड गर्ने छनोट गर्नुहोस्</string>

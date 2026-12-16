@@ -290,6 +290,8 @@
     <string name="dashboard_settings_survey_translation_disabled">تم إيقاف ترجمة الاستبيانات</string>
     <string name="dashboard_survey_translation_notice">يستخدم هذا التطبيق الذكاء الاصطناعي لترجمة المحتوى. بمتابعتك، فإنك توافق على سياسة الخصوصية الخاصة بنا.</string>
     <string name="dashboard_survey_translation_applied_notice">تمت ترجمة هذا الاستبيان باستخدام الذكاء الاصطناعي.</string>
+    <string name="survey_language_label">لغة الاستبيان</string>
+    <string name="survey_language_original">الأصلية</string>
     <string name="dashboard_survey_translation_consent_accept">موافقة</string>
     <string name="dashboard_survey_translation_consent_cancel">إلغاء</string>
     <string name="dashboard_settings_voice_batch_size_title">اختر عدد الأصوات للتحميل في المرة الواحدة</string>

@@ -326,6 +326,8 @@ If you do not agree, you must select "Cancel" and stop using the application.</s
     <string name="dashboard_settings_survey_translation_disabled">Survey translation disabled</string>
     <string name="dashboard_survey_translation_notice">This app uses artificial intelligence to translate content. By continuing, you agree to our Privacy Policy.</string>
     <string name="dashboard_survey_translation_applied_notice">This survey content was translated using artificial intelligence.</string>
+    <string name="survey_language_label">Survey language</string>
+    <string name="survey_language_original">Original</string>
     <string name="dashboard_survey_translation_consent_accept">Accept</string>
     <string name="dashboard_survey_translation_consent_cancel">Cancel</string>
     <string name="dashboard_settings_voice_batch_size_title">Choose how many voices to load at once</string>

@@ -41,6 +41,32 @@
                     android:textAppearance="?attr/textAppearanceBody2"
                     android:textColor="?attr/colorOnSurface" />
 
+                <!-- Languages this survey was translated to on this device; only changes what is shown. -->
+                <LinearLayout
+                    android:id="@+id/surveyWizardLanguageRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/survey_language_label"
+                        android:textAppearance="?attr/textAppearanceBody2"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textStyle="bold" />
+
+                    <Spinner
+                        android:id="@+id/surveyWizardLanguageSpinner"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1" />
+                </LinearLayout>
+
                 <TextView
                     android:id="@+id/surveyWizardTranslationNotice"
                     android:layout_width="match_parent"

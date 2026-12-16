@@ -241,6 +241,8 @@ Haddii aadan oggolayn, waa inaad doorataa "Jooji" oo aad joojisaa isticmaalka ba
     <string name="dashboard_settings_survey_translation_disabled">Turjumaadda sahannada waa la damiyay</string>
     <string name="dashboard_survey_translation_notice">App-kan waxa uu adeegsadaa sirdoon macmal ah si uu u turjumo nuxurka. Haddii aad sii waddo, waxaad oggolaanaysaa Siyaasaddeena Qarsoodiga.</string>
     <string name="dashboard_survey_translation_applied_notice">Sahan-kan waxaa lagu turjumay sirdoon macmal ah.</string>
+    <string name="survey_language_label">Luqadda sahanka</string>
+    <string name="survey_language_original">Asalka</string>
     <string name="dashboard_survey_translation_consent_accept">Aqbal</string>
     <string name="dashboard_survey_translation_consent_cancel">Jooji</string>
     <string name="dashboard_settings_voice_batch_size_title">Dooro inta cod ee mar la soo rarayo</string>

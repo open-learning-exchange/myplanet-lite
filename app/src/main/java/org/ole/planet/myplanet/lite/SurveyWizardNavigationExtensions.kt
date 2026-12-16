@@ -74,6 +74,8 @@ internal fun SurveyWizardFragment.bindViews(view: View) {
     translationOverlay = view.findViewById(R.id.surveyWizardTranslationOverlay)
     translationProgressBar = view.findViewById(R.id.surveyWizardTranslationProgress)
     translationNoticeView = view.findViewById(R.id.surveyWizardTranslationNotice)
+    languageRow = view.findViewById(R.id.surveyWizardLanguageRow)
+    languageSpinner = view.findViewById(R.id.surveyWizardLanguageSpinner)
     questionBodyView = view.findViewById(R.id.surveyWizardQuestionBody)
     questionScrollView = view.findViewById(R.id.surveyWizardQuestionScrollView)
     questionContainer = view.findViewById(R.id.surveyWizardQuestionContainer)
@@ -243,6 +245,7 @@ internal fun SurveyWizardFragment.updateNavigationEnabled() {
 
 internal fun SurveyWizardFragment.updateDescriptionVisibility(stepIndex: Int) {
     descriptionView.isVisible = stepIndex == 0 && descriptionView.text.isNotBlank()
+    languageRow.isVisible = stepIndex == 0 && surveyLanguageCodes.size > 1
 }
 
 internal fun SurveyWizardFragment.renderStep(step: WizardStep): Pair<View, () -> Boolean> =

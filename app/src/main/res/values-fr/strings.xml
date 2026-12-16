@@ -290,6 +290,8 @@ Si vous n\'êtes pas d\'accord, vous devez sélectionner « Annuler » et cess
     <string name="dashboard_settings_survey_translation_disabled">Traduction des sondages désactivée</string>
     <string name="dashboard_survey_translation_notice">Cette application utilise l\'intelligence artificielle pour traduire le contenu. En continuant, vous acceptez notre Politique de confidentialité.</string>
     <string name="dashboard_survey_translation_applied_notice">Ce questionnaire a été traduit à l\'aide de l\'intelligence artificielle.</string>
+    <string name="survey_language_label">Langue de l\'enquête</string>
+    <string name="survey_language_original">Original</string>
     <string name="dashboard_survey_translation_consent_accept">Accepter</string>
     <string name="dashboard_survey_translation_consent_cancel">Annuler</string>
     <string name="dashboard_settings_voice_batch_size_title">Choisissez combien de voix charger à la fois</string>
