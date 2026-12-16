@@ -84,8 +84,11 @@ class CreateTeamEventDialogFragment : DialogFragment() {
             return input
         }
         field("title", R.string.dashboard_resources_pdf_field_title)
-        field("description", R.string.calendar_description_markdown,
-            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE).minLines = 3
+        val description = field("description", R.string.calendar_description_markdown,
+            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
+        description.minLines = 3
+        // Same Markdown buttons as Voices, right under the description.
+        body.addView(MarkdownEditorToolbar.create(description))
         dates = MaterialButton(context).apply { tag = "eventDates" }
         updateDates()
         dates.setOnClickListener {
