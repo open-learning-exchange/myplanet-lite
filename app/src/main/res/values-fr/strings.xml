@@ -672,6 +672,7 @@ Si vous n\'êtes pas d\'accord, vous devez sélectionner « Annuler » et cess
     <string name="dashboard_resources_sort_order_asc">Ascendant</string>
     <string name="dashboard_resources_sort_order_desc">Descendant</string>
     <string name="dashboard_resources_download">Télécharger</string>
+    <string name="resources_loading_percent">Chargement… %1$d %%</string>
     <string name="dashboard_resources_action_view">Voir</string>
     <string name="dashboard_resources_action_delete">Supprimer</string>
     <string name="dashboard_resources_add_content_description">Ajouter une ressource</string>

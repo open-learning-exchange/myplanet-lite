@@ -673,6 +673,7 @@ Haddii aadan oggolayn, waa inaad doorataa "Jooji" oo aad joojisaa isticmaalka ba
     <string name="dashboard_resources_sort_order_asc">Kordhaya</string>
     <string name="dashboard_resources_sort_order_desc">Hoos u dhacaya</string>
     <string name="dashboard_resources_download">Soo dejiso</string>
+    <string name="resources_loading_percent">Waa la soo rarayaa… %1$d%%</string>
     <string name="dashboard_resources_action_view">Daawo</string>
     <string name="dashboard_resources_action_delete">Tirtir</string>
     <string name="dashboard_resources_add_content_description">Ku dar kheyraad</string>

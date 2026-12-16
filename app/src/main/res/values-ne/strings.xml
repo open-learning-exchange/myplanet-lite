@@ -672,6 +672,7 @@
     <string name="dashboard_resources_sort_order_asc">आरोही</string>
     <string name="dashboard_resources_sort_order_desc">अवरोही</string>
     <string name="dashboard_resources_download">डाउनलोड</string>
+    <string name="resources_loading_percent">लोड हुँदैछ… %1$d%%</string>
     <string name="dashboard_resources_action_view">हेर्नुहोस्</string>
     <string name="dashboard_resources_action_delete">मेटाउनुहोस्</string>
     <string name="dashboard_resources_add_content_description">स्रोत थप्नुहोस्</string>

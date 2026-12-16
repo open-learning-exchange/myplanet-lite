@@ -38,14 +38,14 @@ private fun DashboardResourcesPageFragment.refreshTeamResources(
         content.isVisible = true
         empty.isVisible = false
         showDownloadedResourcesOnly(list)
-        swipeRefreshLayout?.isRefreshing = false
+        finishResourcesLoading()
         return
     }
     if (!hasSelectedTeam()) {
         content.isVisible = false
         empty.text = getString(R.string.dashboard_teams_select_team_hint)
         empty.isVisible = true
-        swipeRefreshLayout?.isRefreshing = false
+        finishResourcesLoading()
         return
     }
 
@@ -61,7 +61,7 @@ private fun DashboardResourcesPageFragment.refreshTeamResources(
     } else {
         currentAdapter.replaceResources(teamResourcesItems)
     }
-    swipeRefreshLayout?.isRefreshing = false
+    finishResourcesLoading()
 }
 
 private fun DashboardResourcesPageFragment.refreshMainResources(
@@ -75,7 +75,7 @@ private fun DashboardResourcesPageFragment.refreshMainResources(
     empty.isVisible = false
     if (offlineMode) {
         showDownloadedResourcesOnly(list)
-        swipeRefreshLayout?.isRefreshing = false
+        finishResourcesLoading()
         return
     }
     if (forceRefresh || !hasLoadedMainResources) {
@@ -88,7 +88,7 @@ private fun DashboardResourcesPageFragment.refreshMainResources(
     } else {
         currentAdapter.replaceResources(mainResourcesItems)
     }
-    swipeRefreshLayout?.isRefreshing = false
+    finishResourcesLoading()
 }
 
 internal fun DashboardResourcesPageFragment.showDownloadedResourcesOnly(list: RecyclerView) {
@@ -125,7 +125,7 @@ internal fun DashboardResourcesPageFragment.loadMoreMainResources() {
         val resolvedBaseUrl = DashboardServerPreferences.getServerBaseUrl(context)
         if (resolvedBaseUrl.isNullOrBlank()) {
             list.adapter = DashboardResourcesPageFragment.ResourceExplorerAdapter(mainResourcesItems.toList(), resourceDownloadProgress, ::openResource, ::onSecondaryAction)
-            swipeRefreshLayout?.isRefreshing = false
+            finishResourcesLoading()
             return
         }
         baseUrl = resolvedBaseUrl
@@ -147,18 +147,18 @@ internal fun DashboardResourcesPageFragment.loadMoreMainResources() {
                 limit = DashboardResourcesPageFragment.MAIN_RESOURCES_PAGE_SIZE,
                 existingKeys = mainResourcesItems.map { it.resourceIdentityKey() }.toSet()
             )
-            val items = fetchResult.page
             isLoadingMainResources = false
             if (isAdded) {
-                processMainResourcesResult(list, items)
+                processMainResourcesResult(list, fetchResult)
             }
         }
     }
 
 private fun DashboardResourcesPageFragment.processMainResourcesResult(
     list: RecyclerView,
-    items: List<ResourceUi>
+    fetchResult: MainResourcesFetchResult
 ) {
+    val items = fetchResult.page
     mainResourcesItems.addAll(items)
     ResourceSearchEngine.sortResources(mainResourcesItems, selectedSortBy, isSortDescending)
     val currentAdapter = list.adapter as? DashboardResourcesPageFragment.ResourceExplorerAdapter
@@ -172,10 +172,12 @@ private fun DashboardResourcesPageFragment.processMainResourcesResult(
     } else {
         currentAdapter.replaceResources(mainResourcesItems)
     }
-    mainResourcesSkip += items.size
-    hasMoreMainResources = items.size >= DashboardResourcesPageFragment.MAIN_RESOURCES_PAGE_SIZE
+    // Page by what the server returned: downloaded resources already in the list are
+    // dropped from `items`, and counting only those stopped paging too early.
+    mainResourcesSkip += fetchResult.serverCount
+    hasMoreMainResources = fetchResult.serverCount >= DashboardResourcesPageFragment.MAIN_RESOURCES_PAGE_SIZE
     hasLoadedMainResources = true
-    swipeRefreshLayout?.isRefreshing = false
+    finishResourcesLoading()
 }
 
 internal fun DashboardResourcesPageFragment.loadTeamResources() {
@@ -190,7 +192,7 @@ internal fun DashboardResourcesPageFragment.loadTeamResources() {
         if (teamId.isBlank() || resolvedBaseUrl.isNullOrBlank()) {
             teamResourcesItems.clear()
             list.adapter = DashboardResourcesPageFragment.ResourceExplorerAdapter(emptyList<ResourceUi>(), resourceDownloadProgress, ::openResource, ::onSecondaryAction)
-            swipeRefreshLayout?.isRefreshing = false
+            finishResourcesLoading()
             return
         }
         baseUrl = resolvedBaseUrl
@@ -219,7 +221,7 @@ internal fun DashboardResourcesPageFragment.loadTeamResources() {
                 searchQuery = searchQuery,
                 mediaTypeFilter = selectedMediaType,
                 isSortDescending = isSortDescending,
-                limit = DashboardResourcesPageFragment.MAIN_RESOURCES_PAGE_SIZE,
+                limit = DashboardResourcesPageFragment.TEAM_RESOURCES_LIMIT,
                 downloadedResources = loadDownloadedResourcesFiltered()
             )
             isLoadingTeamResources = false
@@ -243,5 +245,11 @@ private fun DashboardResourcesPageFragment.processTeamResourcesResult(
         ::openResource,
         ::onSecondaryAction
     )
+    finishResourcesLoading()
+}
+
+/** Stops the pull-to-refresh spinner and the search progress bar once results are shown. */
+internal fun DashboardResourcesPageFragment.finishResourcesLoading() {
     swipeRefreshLayout?.isRefreshing = false
+    searchProgressView?.isVisible = false
 }

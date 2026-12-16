@@ -676,6 +676,7 @@
     <string name="dashboard_resources_sort_order_asc">تصاعدي</string>
     <string name="dashboard_resources_sort_order_desc">تنازلي</string>
     <string name="dashboard_resources_download">تنزيل</string>
+    <string name="resources_loading_percent">جارٍ التحميل… %1$d%%</string>
     <string name="dashboard_resources_action_view">عرض</string>
     <string name="dashboard_resources_action_delete">حذف</string>
     <string name="dashboard_resources_add_content_description">إضافة مورد</string>

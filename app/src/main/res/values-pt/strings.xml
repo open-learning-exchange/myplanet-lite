@@ -708,6 +708,7 @@ Se você não concordar, deve selecionar "Cancelar" e parar de usar o aplicativo
     <string name="dashboard_resources_sort_order_asc">Ascendente</string>
     <string name="dashboard_resources_sort_order_desc">Descendente</string>
     <string name="dashboard_resources_download">Baixar</string>
+    <string name="resources_loading_percent">Carregando… %1$d%%</string>
     <string name="dashboard_resources_action_view">Ver</string>
     <string name="dashboard_resources_action_delete">Excluir</string>
     <string name="dashboard_resources_add_content_description">Adicionar recurso</string>

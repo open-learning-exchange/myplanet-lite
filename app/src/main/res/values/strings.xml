@@ -727,6 +727,7 @@ If you do not agree, you must select "Cancel" and stop using the application.</s
     <string name="dashboard_resources_sort_order_asc">Ascending</string>
     <string name="dashboard_resources_sort_order_desc">Descending</string>
     <string name="dashboard_resources_download">Download</string>
+    <string name="resources_loading_percent">Loading… %1$d%%</string>
     <string name="dashboard_resources_action_view">View</string>
     <string name="dashboard_resources_action_delete">Delete</string>
     <string name="dashboard_resources_add_content_description">Add resource</string>

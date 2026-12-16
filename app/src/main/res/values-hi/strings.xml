@@ -692,6 +692,7 @@ Applications: Planet, myPlanet, और myPlanetLite</string>
     <string name="dashboard_resources_sort_order_asc">आरोही</string>
     <string name="dashboard_resources_sort_order_desc">अवरोही</string>
     <string name="dashboard_resources_download">डाउनलोड</string>
+    <string name="resources_loading_percent">लोड हो रहा है… %1$d%%</string>
     <string name="dashboard_resources_action_view">देखें</string>
     <string name="dashboard_resources_action_delete">हटाएँ</string>
     <string name="dashboard_resources_add_content_description">संसाधन जोड़ें</string>
