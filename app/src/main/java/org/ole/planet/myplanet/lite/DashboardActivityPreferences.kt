@@ -149,7 +149,7 @@ internal fun DashboardActivity.notifyVoicePageSizeChanged() {
 
 internal fun DashboardActivity.registerConnectivityCallback() {
         connectivityManager?.let { manager ->
-            runCatching { manager.registerDefaultNetworkCallback(networkCallback) }
+            val _ = runCatching { manager.registerDefaultNetworkCallback(networkCallback) }
         }
     }
 

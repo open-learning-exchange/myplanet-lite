@@ -122,18 +122,15 @@ class DashboardCoursesRepositoryTest {
     }
 
     @Test
-    fun joinCourse_success_withCachedShelf() = runTest {
-        // First pre-cache shelf document
-        val shelfJson = "{\"docs\": [{\"_id\": \"org.couchdb.user:testuser\", \"_rev\": \"1-abc\", \"courseIds\": [\"c1\"]}]}"
+    fun joinCourse_keepsOtherShelfFields() = runTest {
+        // The shelf is always read again, so fields Planet keeps there survive the update
+        val shelfJson = "{\"_id\": \"org.couchdb.user:testuser\", \"_rev\": \"1-abc\", \"courseIds\": [\"c1\"], " +
+            "\"resourceIds\": [\"r1\"], \"meetupIds\": [\"m1\"], \"myTeamIds\": [\"t1\"]}"
         mockWebServer.enqueue(MockResponse().setBody(shelfJson).setResponseCode(200))
-        val baseUrl = mockWebServer.url("/").toString()
-        repository.fetchUserCourseIds(baseUrl, StoredCredentials("testuser", "pass"))
-        mockWebServer.takeRequest() // Clear queue
-
-        // Now mock the join course response
         val putResponse = "{\"ok\": true, \"id\": \"org.couchdb.user:testuser\", \"rev\": \"2-def\"}"
         mockWebServer.enqueue(MockResponse().setBody(putResponse).setResponseCode(200))
 
+        val baseUrl = mockWebServer.url("/").toString()
         val result = repository.joinCourse(
             baseUrl = baseUrl,
             credentials = StoredCredentials("testuser", "pass"),
@@ -141,12 +138,52 @@ class DashboardCoursesRepositoryTest {
         )
 
         assertTrue(result.isSuccess)
-
+        assertEquals("GET", mockWebServer.takeRequest().method)
         val request = mockWebServer.takeRequest()
         assertEquals("/db/shelf/org.couchdb.user:testuser", request.path)
         assertEquals("PUT", request.method)
         val requestBody = request.body.readUtf8()
         assertTrue(requestBody.contains("\"courseIds\":[\"c1\",\"c2\"]"))
+        assertTrue(requestBody.contains("\"resourceIds\":[\"r1\"]"))
+        assertTrue(requestBody.contains("\"meetupIds\":[\"m1\"]"))
+        assertTrue(requestBody.contains("\"myTeamIds\":[\"t1\"]"))
+        assertTrue(requestBody.contains("\"_rev\":\"1-abc\""))
+    }
+
+    @Test
+    fun syncCourseStepProgress_writesOneDocumentPerStep() = runTest {
+        val existing = "{\"docs\": [" +
+            "{\"_id\": \"p1\", \"_rev\": \"1-a\", \"courseId\": \"c1\", \"stepNum\": 1, \"passed\": true}," +
+            "{\"_id\": \"p2\", \"_rev\": \"1-b\", \"courseId\": \"c1\", \"stepNum\": 2, \"passed\": false}," +
+            "{\"_id\": \"p2b\", \"_rev\": \"1-c\", \"courseId\": \"c1\", \"stepNum\": 2, \"passed\": false}]}"
+        mockWebServer.enqueue(MockResponse().setBody(existing).setResponseCode(200))
+        mockWebServer.enqueue(MockResponse().setBody("[{\"ok\":true},{\"ok\":true},{\"ok\":true}]").setResponseCode(201))
+
+        val result = repository.syncCourseStepProgress(
+            baseUrl = mockWebServer.url("/").toString(),
+            credentials = StoredCredentials("testuser", "pass"),
+            request = CourseStepProgressRequest(courseId = "c1", completedThrough = 2, openedStep = 3, openedStepPassed = false),
+        )
+
+        assertTrue(result.isSuccess)
+        assertEquals("/db/courses_progress/_find", mockWebServer.takeRequest().path)
+        val bulk = mockWebServer.takeRequest()
+        assertEquals("/db/courses_progress/_bulk_docs", bulk.path)
+        val docs = org.json.JSONObject(bulk.body.readUtf8()).getJSONArray("docs")
+        // Step 1 already matches; step 2 is merged and passed, its duplicate deleted; step 3 is new
+        assertEquals(3, docs.length())
+        val merged = docs.getJSONObject(0)
+        assertEquals("p2", merged.getString("_id"))
+        assertEquals(true, merged.getBoolean("passed"))
+        assertEquals(2, merged.getInt("stepNum"))
+        val duplicate = docs.getJSONObject(1)
+        assertEquals("p2b", duplicate.getString("_id"))
+        assertEquals(true, duplicate.getBoolean("_deleted"))
+        assertEquals("c1", duplicate.getString("courseId"))
+        val opened = docs.getJSONObject(2)
+        assertEquals(3, opened.getInt("stepNum"))
+        assertEquals(false, opened.getBoolean("passed"))
+        assertEquals("org.couchdb.user:testuser", opened.getString("userId"))
     }
 
     @Test

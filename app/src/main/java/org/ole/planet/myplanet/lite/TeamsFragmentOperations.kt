@@ -8,7 +8,6 @@ package org.ole.planet.myplanet.lite
 
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
-import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.ImageButton
@@ -18,29 +17,20 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.isVisible
-import androidx.core.widget.NestedScrollView
-import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
-import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.ole.planet.myplanet.lite.auth.AuthDependencies
 import org.ole.planet.myplanet.lite.dashboard.DashboardServerPreferences
-import org.ole.planet.myplanet.lite.dashboard.DashboardTeamSelectionPreferences
-import org.ole.planet.myplanet.lite.dashboard.DashboardTeamsDependencies
-import org.ole.planet.myplanet.lite.dashboard.DashboardTeamsRepository
 import org.ole.planet.myplanet.lite.dashboard.JoinRequestDocument
 import org.ole.planet.myplanet.lite.dashboard.JoinTeamRequest
 import org.ole.planet.myplanet.lite.dashboard.MembershipDocument
 import org.ole.planet.myplanet.lite.dashboard.TeamDocument
 import org.ole.planet.myplanet.lite.profile.ProfileCredentialsStore
 import org.ole.planet.myplanet.lite.profile.StoredCredentials
-import org.ole.planet.myplanet.lite.profile.UserProfileDatabase
 
 internal typealias AvailableTeamsData = TeamsFragment.AvailableTeamsData
 internal typealias TeamsLoadResult = TeamsFragment.TeamsLoadResult
@@ -279,6 +269,7 @@ internal fun TeamsFragment.buildTeamCard(
         val displayName = resolveTeamName(team)
         card.tag = TeamViewHolder(teamId, bookmarkButton)
         initialsView.text = buildInitials(displayName)
+        bindTeamCover(card.findViewById(R.id.teamCover), initialsView, team)
         nameView.text = displayName
         membersView.text = resolveMembersLabel(team, memberCounts)
 
@@ -287,6 +278,7 @@ internal fun TeamsFragment.buildTeamCard(
         val isPendingJoin = !isMember && teamId != null && pendingJoinRequests.contains(teamId)
 
         leaderBadge.isVisible = isMember && isLeader
+        bindTeamManageAction(card, team, isMember && isLeader)
         actionButton.isVisible = !isMember || !isLeader
 
         if (isMember) {
@@ -307,6 +299,7 @@ internal fun TeamsFragment.buildTeamCard(
                 selectedTeamId = newSelection
                 setSelectedItem(newSelection, newSelectionName, if (newSelection == null) null else team)
                 updateBookmarkSelection()
+                if (newSelection != null) recordTeamVisit(team)
             }
         } else {
             bookmarkButton.isVisible = false
@@ -343,11 +336,18 @@ internal fun TeamsFragment.configureJoinAction(
                 ProfileCredentialsStore.getStoredCredentials(requireContext())
                     ?: return@setOnClickListener
             val serverCode = DashboardServerPreferences.getServerCode(requireContext())
+            val teamType = team.teamType?.takeIf { it.isNotBlank() }
+            val teamPlanetCode = team.teamPlanetCode?.takeIf { it.isNotBlank() }
+                ?: team.planetCode?.takeIf { it.isNotBlank() }
+            if (teamType == null || teamPlanetCode == null) {
+                android.widget.Toast.makeText(requireContext(), R.string.dashboard_teams_error_loading, android.widget.Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
             val request =
                 JoinTeamRequest(
                     teamId = idToJoin,
-                    teamType = if (isEnterpriseMode) "sync" else "local",
-                    teamPlanetCode = team.teamPlanetCode ?: team.planetCode ?: serverCode,
+                    teamType = teamType,
+                    teamPlanetCode = teamPlanetCode,
                     userId = userId,
                     userPlanetCode = serverCode,
                 )
@@ -412,8 +412,7 @@ internal fun TeamsFragment.leaveTeam(
         team: TeamDocument,
         membership: MembershipDocument,
     ) {
-        val membershipId = membership.id ?: return
-        val revision = membership.revision ?: return
+        if (membership.id.isNullOrBlank() || membership.revision.isNullOrBlank()) return
         val credentials = ProfileCredentialsStore.getStoredCredentials(requireContext()) ?: return
         val base = baseUrl ?: return
         actionButton.isEnabled = false
@@ -421,12 +420,11 @@ internal fun TeamsFragment.leaveTeam(
 
         viewLifecycleOwner.lifecycleScope.launch {
             val result =
-                repository.cancelMembership(
+                repository.leaveTeam(
                     base,
                     credentials,
                     sessionCookie,
-                    membershipId,
-                    revision,
+                    membership,
                 )
 
             if (result.isSuccess) {
@@ -489,3 +487,24 @@ internal fun TeamsFragment.cancelJoinRequest(
             }
         }
     }
+
+/** Logs a visit in `team_activities` when the user opens a team or enterprise, as Planet does. */
+internal fun TeamsFragment.recordTeamVisit(team: TeamDocument) {
+    val teamId = team.id?.takeIf { it.isNotBlank() } ?: return
+    val base = baseUrl?.takeIf { it.isNotBlank() } ?: return
+    val context = context?.applicationContext ?: return
+    val credentials = ProfileCredentialsStore.getStoredCredentials(context) ?: return
+    val visit = org.ole.planet.myplanet.lite.dashboard.TeamVisit(
+        teamId = teamId,
+        teamName = team.name,
+        teamType = team.teamType,
+        teamPlanetCode = team.teamPlanetCode,
+        planetCode = DashboardServerPreferences.getServerCode(context),
+        parentCode = DashboardServerPreferences.getServerParentCode(context),
+    )
+    val cookie = sessionCookie
+    viewLifecycleOwner.lifecycleScope.launch {
+        org.ole.planet.myplanet.lite.dashboard.TeamActivityLogger(AuthDependencies.client)
+            .recordVisit(base, credentials, cookie, visit)
+    }
+}

@@ -1,6 +1,7 @@
 package org.ole.planet.myplanet.lite.dashboard
 
 import java.io.IOException
+import java.util.Base64
 import okhttp3.Credentials
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -21,6 +22,7 @@ data class CreateTeamRequest(
     val userId: String,
     val entityType: String = "team",
     val teamType: String = TEAM_TYPE_LOCAL_VALUE,
+    val cover: TeamCoverImage? = null,
 )
 
 private const val TEAM_TYPE_LOCAL_VALUE = "local"
@@ -105,9 +107,18 @@ internal class DashboardTeamsCreateOperations(private val client: OkHttpClient) 
             .put("parentCode", request.parentCode)
             .put("createdBy", request.userId)
             .put("type", request.entityType)
+        request.cover?.let { cover -> payload.putCover(cover) }
         val response = executeJson(baseUrl, "teams", credentials, sessionCookie, payload)
         val id = response.optString("id").takeIf(String::isNotBlank) ?: throw IOException("Missing created team id")
         return CreatedTeam(id, response.optString("rev").takeIf(String::isNotBlank))
+    }
+
+    private fun JSONObject.putCover(cover: TeamCoverImage) {
+        val attachment = JSONObject()
+            .put("content_type", cover.contentType)
+            .put("data", Base64.getEncoder().encodeToString(cover.bytes))
+        put("coverFileName", cover.fileName)
+        put("_attachments", JSONObject().put(cover.fileName, attachment))
     }
 
     private fun ensureLeaderMembership(

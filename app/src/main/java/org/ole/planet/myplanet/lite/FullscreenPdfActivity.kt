@@ -15,6 +15,7 @@ import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import android.view.View
 import android.widget.ImageButton
+import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -56,6 +57,8 @@ class FullscreenPdfActivity : AppCompatActivity() {
         hideSystemBars()
 
         val progressView: View = findViewById(R.id.fullscreenPdfLoading)
+        val progressBar: ProgressBar = findViewById(R.id.fullscreenPdfProgress)
+        val progressText: TextView = findViewById(R.id.fullscreenPdfProgressText)
         val pager: ViewPager2 = findViewById(R.id.fullscreenPdfPager)
         val pageIndicator: TextView = findViewById(R.id.fullscreenPdfPageIndicator)
         findViewById<ImageButton>(R.id.fullscreenPdfExitButton).setOnClickListener {
@@ -72,7 +75,17 @@ class FullscreenPdfActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             progressView.visibility = View.VISIBLE
-            val file = repository.downloadPdfToCache(pdfUrl, authHeader, cacheDir)
+            // Shows how much of the file has arrived; heavy PDFs can take a while.
+            val file = repository.downloadPdfToCache(pdfUrl, authHeader, cacheDir) { progress ->
+                lifecycleScope.launch(Dispatchers.Main.immediate) {
+                    progressBar.isIndeterminate = progress == null
+                    progressText.visibility = if (progress == null) View.GONE else View.VISIBLE
+                    if (progress != null) {
+                        progressBar.progress = progress
+                        progressText.text = getString(R.string.resources_loading_percent, progress)
+                    }
+                }
+            }
             if (file == null) {
                 Toast
                     .makeText(

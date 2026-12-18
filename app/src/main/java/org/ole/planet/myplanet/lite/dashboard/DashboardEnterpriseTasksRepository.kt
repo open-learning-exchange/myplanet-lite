@@ -46,7 +46,7 @@ class DashboardEnterpriseTasksRepository(
                     .put(JSONObject().put("status", JSONObject().put("$" + "ne", "archived"))))
             val docs = find(baseUrl, "tasks", taskSelector, 1000, credentials, sessionCookie)
             val tasks = (0 until docs.length()).mapNotNull { docs.optJSONObject(it)?.toTaskDocument() }
-                .sortedWith(compareBy<EnterpriseTaskDocument> { it.completed }.thenBy { it.deadline })
+                .sortedWith(compareBy<EnterpriseTaskDocument> { it.completed }.thenByDescending { it.deadline })
             EnterpriseTasksSnapshot.Success(
                 enterpriseId = enterpriseId,
                 enterpriseType = enterprise.optString("teamType").ifBlank { "sync" },
@@ -75,6 +75,8 @@ class DashboardEnterpriseTasksRepository(
                 .put("assignees", JSONArray(input.assignees.map { it.toJson() }))
                 .put("link", JSONObject().put("teams", input.enterpriseId))
                 .put("sync", JSONObject().put("type", input.enterpriseType).put("planetCode", input.enterprisePlanetCode))
+            // Planet's addDialogSubmit always stores the task status (to_do / in_progress / completed)
+            json.put("status", effectiveTaskStatus(json))
             val saved = postDocument(baseUrl, "tasks", json, credentials, sessionCookie)
             json.put("_id", saved.getString("id")).put("_rev", saved.getString("rev"))
             val previousAssigneeKeys = input.original?.assignees.orEmpty().mapTo(mutableSetOf()) {
@@ -83,7 +85,7 @@ class DashboardEnterpriseTasksRepository(
             input.assignees.filter {
                 it.userId != input.currentUserId && (it.userId to it.userPlanetCode) !in previousAssigneeKeys
             }.forEach { assignee ->
-                runCatching {
+                val _ = runCatching {
                     notifyAssignee(baseUrl, credentials, sessionCookie, input.enterpriseId, assignee)
                 }
             }
@@ -110,7 +112,7 @@ class DashboardEnterpriseTasksRepository(
         task: EnterpriseTaskDocument,
         completed: Boolean,
     ): Result<EnterpriseTaskDocument> = updateTask(baseUrl, credentials, sessionCookie, task) { json ->
-        json.put("completed", completed)
+        json.put("completed", completed).put("status", if (completed) "completed" else "to_do")
         if (completed) json.put("completedTime", System.currentTimeMillis()) else json.remove("completedTime")
     }
 
@@ -337,3 +339,11 @@ data class SaveEnterpriseTask(
     val currentUserId: String,
     val original: EnterpriseTaskDocument? = null,
 )
+
+/** Same rule as Planet's `effectiveTaskStatus`. */
+internal fun effectiveTaskStatus(task: JSONObject): String = when {
+    task.optString("status") == "archived" -> "archived"
+    task.optBoolean("completed") -> "completed"
+    task.optString("status") == "in_progress" -> "in_progress"
+    else -> "to_do"
+}

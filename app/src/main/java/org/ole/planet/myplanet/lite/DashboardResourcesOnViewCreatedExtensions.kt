@@ -3,8 +3,11 @@ package org.ole.planet.myplanet.lite
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
+import androidx.core.content.ContextCompat
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.ImageButton
@@ -35,6 +38,7 @@ internal fun DashboardResourcesPageFragment.setupResourcesView(view: View) {
     resourcesList = list
     swipeRefreshLayout = swipeRefresh
     uploadLoadingView = view.findViewById(R.id.resourcesUploadLoading)
+    searchProgressView = view.findViewById(R.id.resourcesSearchProgress)
 
     setupSearchInput(searchInput)
     setupTypeSpinner(typeSpinner)
@@ -47,6 +51,7 @@ internal fun DashboardResourcesPageFragment.setupResourcesView(view: View) {
     refreshContent()
 }
 
+/** Searches only when the user presses the keyboard's Search key. */
 private fun DashboardResourcesPageFragment.setupSearchInput(searchInput: TextInputEditText) {
     searchInput.hint = getString(R.string.dashboard_resources_filter_name_hint)
     searchInput.setOnEditorActionListener { _, actionId, event ->
@@ -54,18 +59,26 @@ private fun DashboardResourcesPageFragment.setupSearchInput(searchInput: TextInp
         val isEnterKey =
             event?.keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_DOWN
         if (isSearchAction || isEnterKey) {
-            val query = searchInput.text?.toString().orEmpty().trim()
-            if (query != searchQuery) {
-                searchQuery = query
-                hasLoadedMainResources = false
-                hasLoadedTeamResources = false
-            }
-            refreshContent(forceRefresh = true)
+            submitSearch(searchInput)
             true
         } else {
             false
         }
     }
+}
+
+private fun DashboardResourcesPageFragment.submitSearch(searchInput: TextInputEditText) {
+    val query = searchInput.text?.toString().orEmpty().trim()
+    if (query != searchQuery) {
+        searchQuery = query
+        hasLoadedMainResources = false
+        hasLoadedTeamResources = false
+    }
+    ContextCompat.getSystemService(requireContext(), InputMethodManager::class.java)
+        ?.hideSoftInputFromWindow(searchInput.windowToken, 0)
+    searchInput.clearFocus()
+    searchProgressView?.isVisible = true
+    refreshContent(forceRefresh = true)
 }
 
 private fun DashboardResourcesPageFragment.setupTypeSpinner(typeSpinner: Spinner) {

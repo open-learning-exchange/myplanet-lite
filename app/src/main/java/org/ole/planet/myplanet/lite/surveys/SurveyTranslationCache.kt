@@ -115,6 +115,25 @@ class SurveyTranslationCache private constructor(
         }
     }
 
+    /** The languages this survey has saved translations for. */
+    suspend fun getCachedLanguages(surveyId: String): List<String> =
+        withContext(Dispatchers.IO) {
+            readableDatabase
+                .query(
+                    true,
+                    TABLE_TRANSLATIONS,
+                    arrayOf(COLUMN_TARGET_LANGUAGE),
+                    "$COLUMN_SURVEY_ID = ?",
+                    arrayOf(surveyId),
+                    null,
+                    null,
+                    COLUMN_TARGET_LANGUAGE,
+                    null,
+                ).use { c ->
+                    buildList { while (c.moveToNext()) add(c.getString(0)) }
+                }
+        }
+
     suspend fun saveTranslations(
         surveyId: String,
         targetLanguage: String,

@@ -5,7 +5,9 @@ import org.ole.planet.myplanet.lite.dashboard.DashboardResourcesRepository
 import org.ole.planet.myplanet.lite.util.DateUtils
 
 internal data class MainResourcesFetchResult(
-    val page: List<ResourceUi>
+    val page: List<ResourceUi>,
+    /** Documents the server returned, before dropping the ones already listed. */
+    val serverCount: Int = page.size
 )
 
 internal class ResourceSyncService(
@@ -43,7 +45,7 @@ internal class ResourceSyncService(
                 true
             }
         }
-        return MainResourcesFetchResult(items)
+        return MainResourcesFetchResult(items, serverCount = page.size)
     }
 
     suspend fun fetchTeamResources(

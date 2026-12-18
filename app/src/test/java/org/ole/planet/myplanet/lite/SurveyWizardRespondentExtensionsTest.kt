@@ -221,7 +221,7 @@ class SurveyWizardRespondentExtensionsTest {
         val (label, group) = fragment.createGenderGroup(activity)
 
         assertEquals(activity.getString(org.ole.planet.myplanet.lite.R.string.dashboard_survey_wizard_gender_label), label.text.toString())
-        assertEquals(2, group.childCount)
+        assertEquals(3, group.childCount)
 
         val maleButton = group.getChildAt(0) as RadioButton
         val femaleButton = group.getChildAt(1) as RadioButton
@@ -231,5 +231,11 @@ class SurveyWizardRespondentExtensionsTest {
 
         assertFalse(maleButton.isChecked)
         assertTrue(femaleButton.isChecked)
+
+        fragment.respondent.gender = "other"
+        val (_, otherGroup) = fragment.createGenderGroup(activity)
+        val otherButton = otherGroup.getChildAt(2) as RadioButton
+        assertEquals("other", otherButton.tag)
+        assertTrue(otherButton.isChecked)
     }
 }

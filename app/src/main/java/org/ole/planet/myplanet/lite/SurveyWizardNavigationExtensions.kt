@@ -22,7 +22,7 @@ import java.util.Locale
 
 internal fun SurveyWizardFragment.setupNavigationButtons() {
     previousButton.setOnClickListener {
-        activeCollector?.invoke()
+        val _ = activeCollector?.invoke()
         if (currentIndex > 0) {
             currentIndex -= 1
             saveDraft()
@@ -74,6 +74,8 @@ internal fun SurveyWizardFragment.bindViews(view: View) {
     translationOverlay = view.findViewById(R.id.surveyWizardTranslationOverlay)
     translationProgressBar = view.findViewById(R.id.surveyWizardTranslationProgress)
     translationNoticeView = view.findViewById(R.id.surveyWizardTranslationNotice)
+    languageRow = view.findViewById(R.id.surveyWizardLanguageRow)
+    languageSpinner = view.findViewById(R.id.surveyWizardLanguageSpinner)
     questionBodyView = view.findViewById(R.id.surveyWizardQuestionBody)
     questionScrollView = view.findViewById(R.id.surveyWizardQuestionScrollView)
     questionContainer = view.findViewById(R.id.surveyWizardQuestionContainer)
@@ -243,6 +245,7 @@ internal fun SurveyWizardFragment.updateNavigationEnabled() {
 
 internal fun SurveyWizardFragment.updateDescriptionVisibility(stepIndex: Int) {
     descriptionView.isVisible = stepIndex == 0 && descriptionView.text.isNotBlank()
+    languageRow.isVisible = stepIndex == 0 && surveyLanguageCodes.size > 1
 }
 
 internal fun SurveyWizardFragment.renderStep(step: WizardStep): Pair<View, () -> Boolean> =
@@ -290,8 +293,11 @@ internal fun SurveyWizardFragment.buildSteps(includeDetails: Boolean): List<Wiza
         }
     }
 
-internal fun SurveyWizardFragment.finishWithResult() {
-    requireActivity().setResult(Activity.RESULT_OK)
+internal fun SurveyWizardFragment.finishWithResult(examPassed: Boolean = false) {
+    requireActivity().setResult(
+        Activity.RESULT_OK,
+        Intent().putExtra(SurveyWizardActivity.EXTRA_RESULT_EXAM_PASSED, examPassed),
+    )
     requireActivity().finish()
 }
 

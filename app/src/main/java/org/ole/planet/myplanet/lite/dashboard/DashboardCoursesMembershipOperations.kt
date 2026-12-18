@@ -131,159 +131,79 @@ suspend fun DashboardCoursesRepository.joinCourseImpl(
     baseUrl: String,
     credentials: StoredCredentials,
     courseId: String,
-): Result<Unit> {
-    return withContext(dispatcher) {
-        runCatching {
-            val normalizedBase = baseUrl.trim().trimEnd('/')
-            if (normalizedBase.isEmpty()) {
-                throw IOException("Missing server base URL")
-            }
-            val sanitizedCourseId =
-                courseId.takeIf { it.isNotBlank() }
-                    ?: throw IOException("Missing course id")
-
-            var shelfDocument =
-                shelfCache ?: fetchShelfDocument(baseUrl, credentials)
-                    .getOrElse { throw it }
-
-            repeat(2) { attempt ->
-                val shelfId =
-                    shelfDocument.id
-                        ?: "org.couchdb.user:${credentials.username}"
-
-                val updatedCourseIds =
-                    (shelfDocument.courseIds + sanitizedCourseId)
-                        .filter { it.isNotBlank() }
-                        .distinct()
-
-                val updatedDocument =
-                    shelfDocument.copy(
-                        id = shelfId,
-                        rev = shelfDocument.rev,
-                        courseIds = updatedCourseIds,
-                    )
-
-                val requestUrl = "$normalizedBase/db/shelf/$shelfId"
-                val payload = shelfDocumentAdapter.toJson(updatedDocument)
-                val mediaType = "application/json; charset=utf-8".toMediaType()
-                val request =
-                    Request
-                        .Builder()
-                        .url(requestUrl)
-                        .put(payload.toRequestBody(mediaType))
-                        .addHeader("Authorization", Credentials.basic(credentials.username, credentials.password))
-                        .build()
-
-                client.newCall(request).await().use { response ->
-                    val responseBody = response.body.string()
-                    if (response.isSuccessful) {
-                        val updatedRev =
-                            runCatching {
-                                org.json
-                                    .JSONObject(responseBody)
-                                    .optString("rev")
-                                    .takeIf { it.isNotBlank() }
-                            }.getOrNull()
-
-                        val cached = updatedDocument.copy(rev = updatedRev ?: shelfDocument.rev)
-                        shelfCache = cached
-                        return@runCatching
-                    }
-
-                    if (response.code == 409 && attempt == 0) {
-                        shelfDocument =
-                            fetchShelfDocument(baseUrl, credentials)
-                                .getOrElse { throw it }
-                        return@use
-                    }
-
-                    throw IOException("Unexpected response ${response.code}")
-                }
-            }
-        }
-    }
-}
-
+): Result<Unit> = updateShelfCourseIds(baseUrl, credentials, courseId) { ids -> (ids + courseId).distinct() }
 
 suspend fun DashboardCoursesRepository.leaveCourseImpl(
     baseUrl: String,
     credentials: StoredCredentials,
     courseId: String,
-): Result<Unit> {
-    return withContext(dispatcher) {
+): Result<Unit> = updateShelfCourseIds(baseUrl, credentials, courseId) { ids -> ids.filter { it != courseId } }
+
+/**
+ * Changes only `courseIds` on the user's shelf. The whole document is read and written back, so
+ * `resourceIds`, `meetupIds`, `myTeamIds` and any other field Planet keeps there survive.
+ */
+private suspend fun DashboardCoursesRepository.updateShelfCourseIds(
+    baseUrl: String,
+    credentials: StoredCredentials,
+    courseId: String,
+    transform: (List<String>) -> List<String>,
+): Result<Unit> =
+    withContext(dispatcher) {
         runCatching {
             val normalizedBase = baseUrl.trim().trimEnd('/')
             if (normalizedBase.isEmpty()) {
                 throw IOException("Missing server base URL")
             }
-            val sanitizedCourseId =
-                courseId.takeIf { it.isNotBlank() }
-                    ?: throw IOException("Missing course id")
-
-            var shelfDocument =
-                shelfCache ?: fetchShelfDocument(baseUrl, credentials)
-                    .getOrElse { throw it }
-
+            if (courseId.isBlank()) {
+                throw IOException("Missing course id")
+            }
+            val shelfId = "org.couchdb.user:${credentials.username}"
+            val requestUrl = "$normalizedBase/db/shelf/$shelfId"
+            val authorization = Credentials.basic(credentials.username, credentials.password)
+            val mediaType = "application/json; charset=utf-8".toMediaType()
             repeat(2) { attempt ->
-                val shelfId =
-                    shelfDocument.id
-                        ?: "org.couchdb.user:${credentials.username}"
-                val shelfRev =
-                    shelfDocument.rev
-                        ?: throw IOException("Missing shelf revision")
-
-                val updatedCourseIds =
-                    shelfDocument.courseIds
-                        .filter { it.isNotBlank() && it != sanitizedCourseId }
-
-                val updatedDocument =
-                    shelfDocument.copy(
-                        id = shelfId,
-                        rev = shelfRev,
-                        courseIds = updatedCourseIds,
-                    )
-
-                val requestUrl = "$normalizedBase/db/shelf/$shelfId"
-                val payload = shelfDocumentAdapter.toJson(updatedDocument)
-                val mediaType = "application/json; charset=utf-8".toMediaType()
+                val document = fetchRawShelf(requestUrl, authorization) ?: org.json.JSONObject().put("_id", shelfId)
+                val currentIds = document.optJSONArray("courseIds").toStringList()
+                val updatedIds = transform(currentIds).filter { it.isNotBlank() }
+                document.put("courseIds", org.json.JSONArray(updatedIds))
                 val request =
                     Request
                         .Builder()
                         .url(requestUrl)
-                        .put(payload.toRequestBody(mediaType))
-                        .addHeader("Authorization", Credentials.basic(credentials.username, credentials.password))
+                        .put(document.toString().toRequestBody(mediaType))
+                        .addHeader("Authorization", authorization)
                         .build()
-
                 client.newCall(request).await().use { response ->
                     val responseBody = response.body.string()
                     if (response.isSuccessful) {
-                        val updatedRev =
-                            runCatching {
-                                org.json
-                                    .JSONObject(responseBody)
-                                    .optString("rev")
-                                    .takeIf { it.isNotBlank() }
-                            }.getOrNull()
-
-                        val cached = updatedDocument.copy(rev = updatedRev ?: shelfRev)
-                        shelfCache = cached
+                        val rev = runCatching { org.json.JSONObject(responseBody).optString("rev") }
+                            .getOrNull()?.takeIf { it.isNotBlank() }
+                        shelfCache = ShelfDocument(id = shelfId, rev = rev, courseIds = updatedIds)
                         return@runCatching
                     }
-
-                    if (response.code == 409 && attempt == 0) {
-                        shelfDocument =
-                            fetchShelfDocument(baseUrl, credentials)
-                                .getOrElse { throw it }
-                        return@use
+                    if (response.code != 409 || attempt > 0) {
+                        throw IOException("Unexpected response ${response.code}")
                     }
-
-                    throw IOException("Unexpected response ${response.code}")
                 }
             }
         }
     }
+
+private suspend fun DashboardCoursesRepository.fetchRawShelf(
+    requestUrl: String,
+    authorization: String,
+): org.json.JSONObject? {
+    val request = Request.Builder().url(requestUrl).get().addHeader("Authorization", authorization).build()
+    return client.newCall(request).await().use { response ->
+        val body = response.body.string()
+        when {
+            response.isSuccessful -> org.json.JSONObject(body)
+            response.code == 404 -> null
+            else -> throw IOException("Unexpected response ${response.code}")
+        }
+    }
 }
 
-
-
-
+private fun org.json.JSONArray?.toStringList(): List<String> =
+    if (this == null) emptyList() else (0 until length()).mapNotNull { index -> optString(index).takeIf { it.isNotBlank() } }

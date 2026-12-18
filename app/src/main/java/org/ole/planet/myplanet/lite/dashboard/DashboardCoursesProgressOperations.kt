@@ -27,6 +27,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.ole.planet.myplanet.lite.dashboard.DashboardSurveysRepository.SurveyDocument
 import org.ole.planet.myplanet.lite.profile.StoredCredentials
 import org.ole.planet.myplanet.lite.util.MarkdownUtils
+import org.ole.planet.myplanet.lite.util.PlanetAppIdentity
 import java.io.File
 import java.io.IOException
 
@@ -221,6 +222,60 @@ suspend fun DashboardCoursesRepository.fetchCoursesProgressDocumentsImpl(
 }
 
 
+suspend fun DashboardCoursesRepository.fetchCoursesPassedStepsImpl(
+    baseUrl: String,
+    credentials: StoredCredentials,
+    courseIds: List<String>,
+): Result<Map<String, Set<Int>>> {
+    return withContext(dispatcher) {
+        runCatching {
+            val normalizedBase = baseUrl.trim().trimEnd('/')
+            if (normalizedBase.isEmpty()) {
+                throw IOException("Missing server base URL")
+            }
+            val sanitizedIds = courseIds.filter { it.isNotBlank() }
+            if (sanitizedIds.isEmpty()) return@runCatching emptyMap()
+
+            val requestUrl = "$normalizedBase/db/courses_progress/_find"
+            val payload =
+                coursesProgressRequestAdapter.toJson(
+                    CoursesProgressFindRequest(
+                        selector =
+                            CoursesProgressSelector(
+                                userId = "org.couchdb.user:${credentials.username}",
+                                courseId = CourseInSelector(included = sanitizedIds),
+                                passed = true,
+                            ),
+                        limit = 50000,
+                    ),
+                )
+            val mediaType = "application/json; charset=utf-8".toMediaType()
+            val request =
+                Request
+                    .Builder()
+                    .url(requestUrl)
+                    .post(payload.toRequestBody(mediaType))
+                    .addHeader("Authorization", Credentials.basic(credentials.username, credentials.password))
+                    .build()
+
+            client.newCall(request).await().use { response ->
+                if (!response.isSuccessful) {
+                    response.body.string()
+                    throw IOException("Unexpected response ${response.code}")
+                }
+                val parsed =
+                    coursesProgressResponseAdapter.fromJson(response.body.string())
+                        ?: throw IOException("Invalid response body")
+                parsed.docs
+                    .filter { !it.courseId.isNullOrBlank() && it.stepNum != null && it.passed == true }
+                    .groupBy { it.courseId!! }
+                    .mapValues { entry -> entry.value.mapNotNullTo(mutableSetOf()) { it.stepNum } }
+            }
+        }
+    }
+}
+
+
 suspend fun DashboardCoursesRepository.saveCourseProgressImpl(
     baseUrl: String,
     credentials: StoredCredentials,
@@ -318,3 +373,92 @@ suspend fun DashboardCoursesRepository.fetchCoursesByParentImpl(
 
 
 
+
+/**
+ * Writes course progress the way Planet does: one `courses_progress` document per step
+ * (`userId` + `courseId` + `stepNum`). Steps up to [completedThrough] are passed; [openedStep], when
+ * given, gets a document passed only if it has no test. A pass is never taken back, and duplicates
+ * of a step are merged into one and the rest deleted with their fields kept, as in Planet's
+ * `newProgressDocs`. Nothing is written when every step already matches.
+ */
+suspend fun DashboardCoursesRepository.syncCourseStepProgressImpl(
+    baseUrl: String,
+    credentials: StoredCredentials,
+    request: CourseStepProgressRequest,
+): Result<Unit> =
+    withContext(dispatcher) {
+        runCatching {
+            val normalizedBase = baseUrl.trim().trimEnd('/')
+            if (normalizedBase.isEmpty()) throw IOException("Missing server base URL")
+            if (request.courseId.isBlank()) throw IOException("Missing course id")
+            val userId = "org.couchdb.user:${credentials.username}"
+            val authorization = Credentials.basic(credentials.username, credentials.password)
+            val mediaType = "application/json; charset=utf-8".toMediaType()
+
+            val wanted = linkedMapOf<Int, Boolean>()
+            for (step in 1..request.completedThrough) wanted[step] = true
+            request.openedStep?.takeIf { it > request.completedThrough }?.let { wanted[it] = request.openedStepPassed }
+            if (wanted.isEmpty()) return@runCatching
+
+            val selector = org.json.JSONObject().put("userId", userId).put("courseId", request.courseId)
+            val findBody = org.json.JSONObject().put("selector", selector).put("limit", 1000).toString()
+            val findRequest = Request.Builder()
+                .url("$normalizedBase/db/courses_progress/_find")
+                .post(findBody.toRequestBody(mediaType))
+                .addHeader("Authorization", authorization)
+                .build()
+            val existing = client.newCall(findRequest).await().use { response ->
+                val body = response.body.string()
+                if (!response.isSuccessful) throw IOException("Unexpected response ${response.code}")
+                val docs = org.json.JSONObject(body).optJSONArray("docs") ?: org.json.JSONArray()
+                (0 until docs.length()).mapNotNull { docs.optJSONObject(it) }
+            }.groupBy { it.optInt("stepNum", -1) }
+
+            val now = System.currentTimeMillis()
+            val writes = org.json.JSONArray()
+            wanted.forEach { (stepNum, passedWanted) ->
+                val stepDocs = existing[stepNum].orEmpty()
+                val passed = passedWanted || stepDocs.any { it.optBoolean("passed") }
+                if (stepDocs.size == 1 && stepDocs[0].optBoolean("passed") == passed) return@forEach
+                val first = stepDocs.firstOrNull() ?: org.json.JSONObject()
+                    .put("createdDate", now)
+                    .put(PlanetAppIdentity.FIELD_NAME, PlanetAppIdentity.APP_ID)
+                first.put("userId", userId)
+                    .put("courseId", request.courseId)
+                    .put("stepNum", stepNum)
+                    .put("passed", passed)
+                    .put("updatedDate", now)
+                if (!first.has("createdDate")) first.put("createdDate", now)
+                if (first.optString("createdOn").isBlank()) first.putOpt("createdOn", request.planetCode)
+                if (first.optString("parentCode").isBlank()) first.putOpt("parentCode", request.parentCode)
+                writes.put(first)
+                stepDocs.drop(1).forEach { duplicate -> writes.put(duplicate.put("_deleted", true)) }
+            }
+            if (writes.length() == 0) return@runCatching
+
+            val bulkBody = org.json.JSONObject().put("docs", writes).toString()
+            val bulkRequest = Request.Builder()
+                .url("$normalizedBase/db/courses_progress/_bulk_docs")
+                .post(bulkBody.toRequestBody(mediaType))
+                .addHeader("Authorization", authorization)
+                .build()
+            client.newCall(bulkRequest).await().use { response ->
+                val body = response.body.string()
+                if (!response.isSuccessful) throw IOException("Unexpected response ${response.code}")
+                val results = org.json.JSONArray(body)
+                for (index in 0 until results.length()) {
+                    val row = results.optJSONObject(index) ?: continue
+                    if (row.has("error")) throw IOException("Progress not saved: ${row.optString("error")}")
+                }
+            }
+        }
+    }
+
+data class CourseStepProgressRequest(
+    val courseId: String,
+    val completedThrough: Int,
+    val openedStep: Int? = null,
+    val openedStepPassed: Boolean = true,
+    val planetCode: String? = null,
+    val parentCode: String? = null,
+)

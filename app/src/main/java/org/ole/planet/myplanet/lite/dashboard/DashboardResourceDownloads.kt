@@ -39,7 +39,13 @@ internal class DashboardResourceDownloads(
         }
     }
 
-    suspend fun downloadPdfToCache(url: String, authHeader: String?, cacheDir: File): File? {
+    /** [onProgress] gets 0-100, or null while the server hasn't sent the file size. */
+    suspend fun downloadPdfToCache(
+        url: String,
+        authHeader: String?,
+        cacheDir: File,
+        onProgress: ((Int?) -> Unit)? = null
+    ): File? {
         return withContext(ioDispatcher) {
             runCatching {
                 val parsedUri = android.net.Uri.parse(url)
@@ -58,7 +64,7 @@ internal class DashboardResourceDownloads(
                     .build()
                 client.newCall(request).execute().use { response ->
                     if (!response.isSuccessful) return@withContext null
-                    saveToTempFile(response, cacheDir)
+                    saveToTempFile(response, cacheDir, onProgress)
                 }
             }.getOrNull()
         }
@@ -89,10 +95,29 @@ internal class DashboardResourceDownloads(
         return sink.readByteArray()
     }
 
-    private fun saveToTempFile(response: Response, cacheDir: File): File {
+    private fun saveToTempFile(response: Response, cacheDir: File, onProgress: ((Int?) -> Unit)?): File {
         val file = File.createTempFile("course_resource_", ".pdf", cacheDir)
+        val totalBytes = response.body.contentLength()
+        var downloadedBytes = 0L
+        var lastProgress: Int? = null
+        onProgress?.invoke(if (totalBytes > 0L) 0 else null)
         response.body.byteStream().use { input ->
-            file.outputStream().use { output -> input.copyTo(output) }
+            file.outputStream().use { output ->
+                val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read == -1) break
+                    output.write(buffer, 0, read)
+                    downloadedBytes += read
+                    if (totalBytes > 0L) {
+                        val progress = ((downloadedBytes * 100L) / totalBytes).toInt().coerceIn(0, 100)
+                        if (progress != lastProgress) {
+                            lastProgress = progress
+                            onProgress?.invoke(progress)
+                        }
+                    }
+                }
+            }
         }
         return file
     }

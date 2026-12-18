@@ -93,7 +93,8 @@ internal fun MyPlanetLite.recordLoginActivity(
     val payload = buildLoginActivityPayload(username) ?: return
 
     lifecycleScope.launch {
-        serverConnectivityRepository.recordLoginActivity(requestUrl, payload, sessionCookie)
+        val documentUrl = serverConnectivityRepository.recordLoginActivity(requestUrl, payload, sessionCookie)
+        org.ole.planet.myplanet.lite.dashboard.LoginActivitySession.remember(applicationContext, documentUrl)
     }
 }
 

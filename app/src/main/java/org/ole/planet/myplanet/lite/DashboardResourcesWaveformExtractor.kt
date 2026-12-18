@@ -128,9 +128,9 @@ internal object DashboardResourcesWaveformExtractor {
             } catch (_: Exception) {
                 floatArrayOf()
             } finally {
-                runCatching { retriever.release() }
-                runCatching { extractor.release() }
-                runCatching { codec?.stop(); codec?.release() }
+                val _ = runCatching { retriever.release() }
+                val _ = runCatching { extractor.release() }
+                val _ = runCatching { codec?.stop(); codec?.release() }
             }
         }
     }

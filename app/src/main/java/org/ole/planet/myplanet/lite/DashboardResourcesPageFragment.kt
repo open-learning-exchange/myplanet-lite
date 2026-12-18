@@ -35,7 +35,10 @@ import org.ole.planet.myplanet.lite.databinding.ItemDashboardResourceExplorerBin
 class DashboardResourcesPageFragment : Fragment(R.layout.fragment_dashboard_resources_page) {
     companion object {
         private const val ARG_IS_TEAM_RESOURCES = "arg_is_team_resources"
-        internal const val MAIN_RESOURCES_PAGE_SIZE = 1000
+        // Pages of 50, like iOS: asking for 1000 full documents at once made the
+        // community list slow and could time out, which left it empty.
+        internal const val MAIN_RESOURCES_PAGE_SIZE = 50
+        internal const val TEAM_RESOURCES_LIMIT = 1000
         private const val DOUBLE_TAP_WINDOW_MS = 350L
         private const val DOWNLOADED_PREFS = "dashboard_resources_downloads"
         private const val KEY_DOWNLOADED_RESOURCES = "downloaded_resources_json"
@@ -55,6 +58,7 @@ class DashboardResourcesPageFragment : Fragment(R.layout.fragment_dashboard_reso
     internal var resourcesList: RecyclerView? = null
     internal var swipeRefreshLayout: SwipeRefreshLayout? = null
     internal var uploadLoadingView: View? = null
+    internal var searchProgressView: View? = null
     internal var addResourceFab: FloatingActionButton? = null
     internal val repository = DashboardResourcesRepository()
     internal val downloadService by lazy {
@@ -108,7 +112,7 @@ class DashboardResourcesPageFragment : Fragment(R.layout.fragment_dashboard_reso
             return@registerForActivityResult
         }
         val resolver = requireContext().contentResolver
-        runCatching {
+        val _ = runCatching {
             resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         showPdfMetadataPopup(uri)
@@ -136,7 +140,7 @@ class DashboardResourcesPageFragment : Fragment(R.layout.fragment_dashboard_reso
             return@registerForActivityResult
         }
         val resolver = requireContext().contentResolver
-        runCatching {
+        val _ = runCatching {
             resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         showAudioMetadataPopup(uri)
@@ -188,7 +192,7 @@ class DashboardResourcesPageFragment : Fragment(R.layout.fragment_dashboard_reso
     override fun onDestroyView() {
         super.onDestroyView()
         stopFabMenuSpin()
-        runCatching {
+        val _ = runCatching {
             mediaRecorder?.stop()
         }
         mediaRecorder?.release()
@@ -199,6 +203,7 @@ class DashboardResourcesPageFragment : Fragment(R.layout.fragment_dashboard_reso
         resourcesList = null
         swipeRefreshLayout = null
         uploadLoadingView = null
+        searchProgressView = null
         addResourceFab = null
     }
 

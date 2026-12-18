@@ -61,6 +61,7 @@ class DashboardTeamsRepositoryTest {
         assertEquals("POST", request.method)
         assertTrue(request.getHeader("Authorization")?.startsWith("Basic") == true)
         assertEquals("cookie", request.getHeader("Cookie"))
+        assertTrue(!JSONObject(request.body.readUtf8()).getJSONObject("selector").has("teamType"))
     }
 
     @Test
@@ -114,6 +115,7 @@ class DashboardTeamsRepositoryTest {
         val request = mockWebServer.takeRequest()
         assertEquals("/db/teams/_find", request.path)
         assertEquals("POST", request.method)
+        assertTrue(!JSONObject(request.body.readUtf8()).getJSONObject("selector").has("teamType"))
     }
 
     @Test
@@ -280,12 +282,35 @@ class DashboardTeamsRepositoryTest {
         val request = mockWebServer.takeRequest()
         assertEquals("/db/teams/_find", request.path)
         assertEquals("POST", request.method)
+        assertTrue(!JSONObject(request.body.readUtf8()).getJSONObject("selector").has("teamType"))
+    }
+
+    @Test
+    fun existingSyncRequestIsFoundWithoutTeamTypeFilter() = runTest {
+        mockWebServer.enqueue(MockResponse().setBody("""{"docs":[{"_id":"request1","teamId":"team1","teamType":"sync","userId":"user1"}]}"""))
+        val result = repository.hasExistingJoinRequest(mockWebServer.url("/").toString(), null, null, "team1", "user1")
+        assertEquals(true, result.getOrThrow())
+        val selector = JSONObject(mockWebServer.takeRequest().body.readUtf8()).getJSONObject("selector")
+        assertEquals("team1", selector.getString("teamId"))
+        assertEquals("user1", selector.getString("userId"))
+        assertEquals("request", selector.getString("docType"))
+        assertTrue(!selector.has("teamType"))
+    }
+
+    @Test
+    fun membershipsIncludeSyncTeams() = runTest {
+        mockWebServer.enqueue(MockResponse().setBody("""{"docs":[{"teamId":"team1","teamType":"sync"}]}"""))
+        val result = repository.fetchMemberships(mockWebServer.url("/").toString(), null, null, "user1")
+        assertEquals("sync", result.getOrThrow().single().teamType)
+        val selector = JSONObject(mockWebServer.takeRequest().body.readUtf8()).getJSONObject("selector")
+        assertTrue(!selector.has("teamType"))
     }
 
     @Test
     fun requestTeamMembership_success() = runTest {
         val putResponse = "{\"ok\": true, \"id\": \"req1\", \"rev\": \"1-abc\"}"
         mockWebServer.enqueue(MockResponse().setBody(putResponse).setResponseCode(201))
+        mockWebServer.enqueue(MockResponse().setBody("{\"_id\": \"user1\", \"planetCode\": \"planet2\"}").setResponseCode(200))
 
         val baseUrl = mockWebServer.url("/").toString()
         val result = repository.requestTeamMembership(
@@ -294,6 +319,7 @@ class DashboardTeamsRepositoryTest {
             sessionCookie = null,
             request = JoinTeamRequest(
                 teamId = "team1",
+                teamType = "sync",
                 teamPlanetCode = "planet1",
                 userId = "user1",
                 userPlanetCode = "planet2"
@@ -305,6 +331,35 @@ class DashboardTeamsRepositoryTest {
         val request = mockWebServer.takeRequest()
         assertTrue(request.path?.startsWith("/db/teams") == true)
         assertEquals("POST", request.method)
+        val body = JSONObject(request.body.readUtf8())
+        assertEquals("sync", body.getString("teamType"))
+        assertTrue(body.getLong("createdDate") > 0)
+
+        // Sync team: the profile is checked for an image to replicate (none here, so nothing is written)
+        val userLookup = mockWebServer.takeRequest()
+        assertEquals("/db/_users/user1?attachments=true", userLookup.path)
+        assertEquals(2, mockWebServer.requestCount)
+    }
+
+    @Test
+    fun requestTeamMembership_localTeam_skipsImageReplication() = runTest {
+        mockWebServer.enqueue(MockResponse().setBody("{\"ok\": true, \"id\": \"req1\", \"rev\": \"1-abc\"}").setResponseCode(201))
+
+        val result = repository.requestTeamMembership(
+            baseUrl = mockWebServer.url("/").toString(),
+            credentials = StoredCredentials("testuser", "pass"),
+            sessionCookie = null,
+            request = JoinTeamRequest(
+                teamId = "team1",
+                teamType = "local",
+                teamPlanetCode = "planet1",
+                userId = "user1",
+                userPlanetCode = "planet1"
+            )
+        )
+
+        assertTrue(result.isSuccess)
+        assertEquals(1, mockWebServer.requestCount)
     }
 
 
@@ -351,5 +406,33 @@ class DashboardTeamsRepositoryTest {
 
         assertTrue(result.isFailure)
         assertTrue(result.exceptionOrNull() is java.io.IOException)
+    }
+    @Test
+    fun leaveTeam_leaderHandsOverLeadershipAndKeepsMembershipFields() = runTest {
+        val leaderDoc = "{\"_id\":\"m1\",\"_rev\":\"1-a\",\"teamId\":\"t1\",\"userId\":\"org.couchdb.user:ana\"," +
+            "\"teamPlanetCode\":\"p\",\"userPlanetCode\":\"p\",\"teamType\":\"local\",\"docType\":\"membership\",\"isLeader\":true}"
+        val otherDoc = "{\"_id\":\"m2\",\"_rev\":\"1-b\",\"teamId\":\"t1\",\"userId\":\"org.couchdb.user:bob\"," +
+            "\"teamPlanetCode\":\"p\",\"userPlanetCode\":\"p\",\"teamType\":\"local\",\"docType\":\"membership\",\"isLeader\":false}"
+        mockWebServer.enqueue(MockResponse().setBody("{\"docs\":[$leaderDoc,$otherDoc]}"))
+        mockWebServer.enqueue(MockResponse().setBody(otherDoc))
+        mockWebServer.enqueue(MockResponse().setBody("{\"ok\":true}"))
+        mockWebServer.enqueue(MockResponse().setBody(leaderDoc))
+        mockWebServer.enqueue(MockResponse().setBody("{\"ok\":true}"))
+
+        val membership = MembershipDocument("m1", "1-a", "t1", "org.couchdb.user:ana", "p", "local", "p", "membership", true, null)
+        val result = repository.leaveTeam(mockWebServer.url("/").toString(), StoredCredentials("ana", "pass"), null, membership)
+
+        if (!result.isSuccess) throw result.exceptionOrNull()!!
+        assertEquals("/db/teams/_find", mockWebServer.takeRequest().path)
+        assertEquals("/db/teams/m2", mockWebServer.takeRequest().path)
+        val promoted = JSONObject(mockWebServer.takeRequest().body.readUtf8())
+        assertEquals("m2", promoted.getString("_id"))
+        assertTrue(promoted.getBoolean("isLeader"))
+        assertEquals("/db/teams/m1", mockWebServer.takeRequest().path)
+        val deleted = JSONObject(mockWebServer.takeRequest().body.readUtf8())
+        assertTrue(deleted.getBoolean("_deleted"))
+        assertEquals("t1", deleted.getString("teamId"))
+        assertEquals("membership", deleted.getString("docType"))
+        assertEquals(5, mockWebServer.requestCount)
     }
 }

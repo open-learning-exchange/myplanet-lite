@@ -23,6 +23,7 @@ import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import org.ole.planet.myplanet.lite.profile.GENDER_FEMALE
 import org.ole.planet.myplanet.lite.profile.GENDER_MALE
+import org.ole.planet.myplanet.lite.profile.GENDER_OTHER
 import org.ole.planet.myplanet.lite.profile.LearningLevelTranslator
 import org.ole.planet.myplanet.lite.profile.UserProfileDatabase
 import org.ole.planet.myplanet.lite.util.BirthDateConstraints
@@ -108,11 +109,19 @@ internal fun SurveyWizardFragment.createGenderGroup(context: android.content.Con
             tag = GENDER_FEMALE
             id = View.generateViewId()
         }
+    val otherButton =
+        RadioButton(context).apply {
+            text = getString(R.string.signup_gender_option_other)
+            tag = GENDER_OTHER
+            id = View.generateViewId()
+        }
     genderGroup.addView(maleButton)
     genderGroup.addView(femaleButton)
+    genderGroup.addView(otherButton)
     when (respondent.gender) {
         GENDER_MALE -> maleButton.isChecked = true
         GENDER_FEMALE -> femaleButton.isChecked = true
+        GENDER_OTHER -> otherButton.isChecked = true
     }
     return genderLabel to genderGroup
 }
