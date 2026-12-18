@@ -73,11 +73,13 @@ class DashboardVoicesFragment : Fragment(R.layout.fragment_dashboard_voices) {
             }
         }
 
-    private val repository =
+    private val repository by lazy {
         DashboardNewsRepository(
             client = SharedBitmapDependencies.client,
             moshi = AuthDependencies.moshi,
+            cacheDir = requireContext().applicationContext.cacheDir,
         )
+    }
     private val actionsRepository = DashboardNewsActionsRepository(AuthDependencies.client, AuthDependencies.moshi, Dispatchers.IO)
     private val itemMapper by lazy { DashboardNewsItemMapper(requireContext()) }
     private val navigator by lazy { DashboardVoicesNavigator(this, createVoiceLauncher, postDetailLauncher) }
@@ -105,6 +107,7 @@ class DashboardVoicesFragment : Fragment(R.layout.fragment_dashboard_voices) {
     private var initJob: kotlinx.coroutines.Job? = null
     private var fetchJob: kotlinx.coroutines.Job? = null
     private var isLoading = false
+    private var showingCachedPage = false
     private var hasMore = true
     private var nextSkip = 0
     private var nextBookmark: String? = null
@@ -162,35 +165,30 @@ class DashboardVoicesFragment : Fragment(R.layout.fragment_dashboard_voices) {
 
     private fun setupObserversAndLoadInitial() {
         initJob?.cancel()
-        initJob =
-            viewLifecycleOwner.lifecycleScope.launch {
-                initializeSession()
-                val profile = loadCurrentUserProfile()
-                currentUsername = profile?.username
-                isUserAdmin = profile?.isUserAdmin == true
-                val currentBaseUrl = baseUrl
-                if (currentBaseUrl.isNullOrEmpty()) {
-                    showEmptyState(R.string.dashboard_voices_no_server)
-                    updateLoadingVisibility()
-                    return@launch
-                }
-                avatarLoader = DashboardAvatarLoader(currentBaseUrl, sessionCookie, credentials, viewLifecycleOwner.lifecycleScope)
-                avatarUpdateListener =
-                    AvatarUpdateNotifier.register(
-                        AvatarUpdateNotifier.Listener { username ->
-                            handleAvatarUpdated(username)
-                        },
-                    )
-                postImageLoader = DashboardPostImageLoader(currentBaseUrl, sessionCookie, viewLifecycleOwner.lifecycleScope)
-                postShareHelper =
-                    PostShareHelper(
-                        requireContext().applicationContext,
-                        { currentBaseUrl },
-                        { sessionCookie },
-                        { serverCode ?: Uri.parse(currentBaseUrl).host },
-                    )
-                loadInitial()
+        initJob = viewLifecycleOwner.lifecycleScope.launch {
+            initializeSession()
+            val profile = loadCurrentUserProfile()
+            currentUsername = profile?.username
+            isUserAdmin = profile?.isUserAdmin == true
+            val currentBaseUrl = baseUrl
+            if (currentBaseUrl.isNullOrEmpty()) {
+                showEmptyState(R.string.dashboard_voices_no_server)
+                updateLoadingVisibility()
+                return@launch
             }
+            avatarLoader = DashboardAvatarLoader(currentBaseUrl, sessionCookie, credentials, viewLifecycleOwner.lifecycleScope)
+            avatarUpdateListener = AvatarUpdateNotifier.register { username ->
+                handleAvatarUpdated(username)
+            }
+            postImageLoader = DashboardPostImageLoader(currentBaseUrl, sessionCookie, viewLifecycleOwner.lifecycleScope)
+            postShareHelper = PostShareHelper(
+                requireContext().applicationContext,
+                { currentBaseUrl },
+                { sessionCookie },
+                { serverCode ?: Uri.parse(currentBaseUrl).host },
+                )
+            loadInitial()
+        }
     }
 
     override fun onDestroyView() {
@@ -238,6 +236,7 @@ class DashboardVoicesFragment : Fragment(R.layout.fragment_dashboard_voices) {
         nextSkip = 0
         nextBookmark = null
         commentCounts.clear()
+        showingCachedPage = false
         currentEmptyMessage = R.string.dashboard_voices_empty
         loadMore(pageSize)
     }
@@ -256,6 +255,9 @@ class DashboardVoicesFragment : Fragment(R.layout.fragment_dashboard_voices) {
                 var accumulatedPosts = 0
                 var shouldContinue = true
                 val fetchLimit = maxOf(pageSize * 5, 100)
+                if (nextSkip == 0 && nextBookmark == null && items.isEmpty()) {
+                    showCachedFirstPage(base, fetchLimit)
+                }
                 while (shouldContinue) {
                     val addedPosts = fetchNextBatch(base, fetchLimit)
                     if (addedPosts < 0) {
@@ -269,24 +271,38 @@ class DashboardVoicesFragment : Fragment(R.layout.fragment_dashboard_voices) {
             }
     }
 
+    private fun buildQuery(fetchLimit: Int) = DashboardNewsRepository.NewsQuery(
+        skip = nextSkip,
+        bookmark = nextBookmark,
+        limit = fetchLimit,
+        createdOn = serverCode,
+        parentCode = serverParentCode,
+        teamName = teamName,
+        enterpriseId = enterpriseId,
+        cacheable = teamName.isNullOrBlank() && teamId.isNullOrBlank() && enterpriseId.isNullOrBlank()
+    )
+
+    private suspend fun showCachedFirstPage(base: String, fetchLimit: Int) {
+        val cached = repository.readCachedFirstPage(base, buildQuery(fetchLimit)) ?: return
+        if (items.isNotEmpty() || cached.items.isEmpty()) return
+        cached.commentCounts.forEach { (parentId, count) -> commentCounts[parentId] = count }
+        val mapped = cached.items.mapNotNull { document ->
+            val id = document.id ?: return@mapNotNull null
+            itemMapper.map(document, commentCounts[id] ?: 0, sessionCookie, currentUsername, isUserAdmin)
+        }
+        if (mapped.isEmpty()) return
+        items.addAll(mapped)
+        showingCachedPage = true
+        emptyView.isVisible = false
+        adapter.submitList(items.toList())
+        updateLoadingVisibility()
+    }
+
     private suspend fun fetchNextBatch(
         base: String,
         fetchLimit: Int,
     ): Int {
-        val result =
-            repository.fetchNews(
-                base,
-                sessionCookie,
-                DashboardNewsRepository.NewsQuery(
-                    skip = nextSkip,
-                    bookmark = nextBookmark,
-                    limit = fetchLimit,
-                    createdOn = serverCode,
-                    parentCode = serverParentCode,
-                    teamName = teamName,
-                    enterpriseId = enterpriseId,
-                ),
-            )
+        val result = repository.fetchNews(base, sessionCookie, buildQuery(fetchLimit))
         return result.fold(
             onSuccess = { page ->
                 handlePage(page)
@@ -320,10 +336,16 @@ class DashboardVoicesFragment : Fragment(R.layout.fragment_dashboard_voices) {
     }
 
     private fun handlePage(page: NewsPage): Int {
+        val replacingCachedPage = showingCachedPage
+        if (replacingCachedPage) {
+            showingCachedPage = false
+            items.clear()
+            commentCounts.clear()
+        }
         nextSkip += page.consumed
         nextBookmark = page.bookmark
         hasMore = page.hasMore && (page.consumed > 0 || !nextBookmark.isNullOrEmpty())
-        var shouldUpdateAdapter = updateCommentCounts(page)
+        var shouldUpdateAdapter = updateCommentCounts(page) || replacingCachedPage
         var newPostsCount = 0
         val mapped =
             page.items.mapNotNull { document ->
@@ -437,7 +459,7 @@ class DashboardVoicesFragment : Fragment(R.layout.fragment_dashboard_voices) {
     private suspend fun loadCurrentUserProfile(): UserProfile? {
         val context = requireContext().applicationContext
         return withContext(Dispatchers.IO) {
-            UserProfileDatabase.getInstance(context).getProfile()
+            UserProfileDatabase.getInstance(context).getProfile(includeLargeFields = false)
         }
     }
 
