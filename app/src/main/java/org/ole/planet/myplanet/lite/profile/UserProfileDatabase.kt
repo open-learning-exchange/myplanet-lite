@@ -13,6 +13,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import org.ole.planet.myplanet.lite.util.getBlobOrNull
 import org.ole.planet.myplanet.lite.util.getStringOrNull
+import androidx.core.database.sqlite.transaction
 
 private const val DATABASE_NAME = ".user_profile_data.db"
 private const val LEGACY_DATABASE_NAME = "user_profile.db"
@@ -34,6 +35,23 @@ private const val COLUMN_REVISION = "revision"
 private const val COLUMN_DERIVED_KEY = "derived_key"
 private const val COLUMN_RAW_DOCUMENT = "raw_document"
 private const val COLUMN_IS_USER_ADMIN = "is_user_admin"
+
+private val SMALL_COLUMNS = arrayOf(
+    COLUMN_ID,
+    COLUMN_USERNAME,
+    COLUMN_FIRST_NAME,
+    COLUMN_MIDDLE_NAME,
+    COLUMN_LAST_NAME,
+    COLUMN_EMAIL,
+    COLUMN_LANGUAGE,
+    COLUMN_PHONE_NUMBER,
+    COLUMN_BIRTH_DATE,
+    COLUMN_GENDER,
+    COLUMN_LEVEL,
+    COLUMN_REVISION,
+    COLUMN_DERIVED_KEY,
+    COLUMN_IS_USER_ADMIN
+)
 private const val PROFILE_ROW_ID = 1
 
 class UserProfileDatabase private constructor(
@@ -83,11 +101,10 @@ class UserProfileDatabase private constructor(
 
     fun saveProfile(profile: UserProfile) {
         val db = writableDatabase
-        db.beginTransaction()
-        try {
-            db.delete(TABLE_PROFILE, null, null)
-            val values =
-                ContentValues().apply {
+        db.transaction {
+            try {
+                delete(TABLE_PROFILE, null, null)
+                val values = ContentValues().apply {
                     put(COLUMN_ID, PROFILE_ROW_ID)
                     put(COLUMN_USERNAME, profile.username)
                     put(COLUMN_FIRST_NAME, profile.firstName)
@@ -105,33 +122,29 @@ class UserProfileDatabase private constructor(
                     put(COLUMN_RAW_DOCUMENT, profile.rawDocument)
                     put(COLUMN_IS_USER_ADMIN, if (profile.isUserAdmin) 1 else 0)
                 }
-            db.insertOrThrow(TABLE_PROFILE, null, values)
-            db.setTransactionSuccessful()
-        } finally {
-            db.endTransaction()
+                insertOrThrow(TABLE_PROFILE, null, values)
+            } finally { }
         }
     }
 
-    fun getProfile(): UserProfile? {
-        val db =
-            try {
-                readableDatabase
-            } catch (e: IllegalStateException) {
-                return null
-            }
+    fun getProfile(includeLargeFields: Boolean = true): UserProfile? {
+        val db = try {
+            readableDatabase
+        } catch (e: IllegalStateException) {
+            return null
+        }
         var cursor: Cursor? = null
         return try {
-            cursor =
-                db.query(
-                    TABLE_PROFILE,
-                    null,
-                    "$COLUMN_ID = ?",
-                    arrayOf(PROFILE_ROW_ID.toString()),
-                    null,
-                    null,
-                    null,
-                    "1",
-                )
+            cursor = db.query(
+                TABLE_PROFILE,
+                if (includeLargeFields) null else SMALL_COLUMNS,
+                "$COLUMN_ID = ?",
+                arrayOf(PROFILE_ROW_ID.toString()),
+                null,
+                null,
+                null,
+                "1"
+            )
             if (cursor.moveToFirst()) {
                 UserProfile(
                     username = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_USERNAME)),
@@ -144,10 +157,10 @@ class UserProfileDatabase private constructor(
                     birthDate = cursor.getStringOrNull(COLUMN_BIRTH_DATE),
                     gender = cursor.getStringOrNull(COLUMN_GENDER),
                     level = cursor.getStringOrNull(COLUMN_LEVEL),
-                    avatarImage = cursor.getBlobOrNull(COLUMN_AVATAR),
+                    avatarImage = if (includeLargeFields) cursor.getBlobOrNull(COLUMN_AVATAR) else null,
                     revision = cursor.getStringOrNull(COLUMN_REVISION),
                     derivedKey = cursor.getStringOrNull(COLUMN_DERIVED_KEY),
-                    rawDocument = cursor.getStringOrNull(COLUMN_RAW_DOCUMENT),
+                    rawDocument = if (includeLargeFields) cursor.getStringOrNull(COLUMN_RAW_DOCUMENT) else null,
                     isUserAdmin = cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_IS_USER_ADMIN)) != 0,
                 )
             } else {

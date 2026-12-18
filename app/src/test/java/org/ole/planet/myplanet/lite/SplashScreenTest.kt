@@ -9,8 +9,10 @@ import android.os.Looper
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.RecordedRequest
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -110,6 +112,24 @@ class SplashScreenTest {
         )
     }
 
+    private fun routeRequests(responses: Map<String, MockResponse>) {
+        mockWebServer.dispatcher =
+            object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse =
+                    responses[request.requestUrl?.encodedPath] ?: MockResponse().setResponseCode(404)
+            }
+    }
+
+    private fun profileResponse(): MockResponse =
+        MockResponse()
+            .setResponseCode(200)
+            .setBody("{\"_id\":\"org.couchdb.user:testuser\",\"name\":\"testuser\",\"roles\":[]}")
+
+    private fun takeRequestsByPath(count: Int): Map<String, RecordedRequest> =
+        (1..count)
+            .mapNotNull { mockWebServer.takeRequest(2, TimeUnit.SECONDS) }
+            .associateBy { it.requestUrl?.encodedPath.orEmpty() }
+
     private fun waitForNextIntent(scenario: ActivityScenario<SplashScreen>): Intent? {
         val maxWaitTimeMs = 5000
         val incrementMs = 100
@@ -137,7 +157,7 @@ class SplashScreenTest {
     fun `test splash screen routes to MyPlanetLite when no server URL is set`() {
         mockPrefs.edit().clear().commit()
 
-        ActivityScenario.launch<SplashScreen>(SplashScreen::class.java).use { scenario ->
+        ActivityScenario.launch(SplashScreen::class.java).use { scenario ->
             val nextIntent = waitForNextIntent(scenario)
             assertNotNull("Expected nextIntent to not be null", nextIntent)
             assertEquals(MyPlanetLite::class.java.name, nextIntent?.component?.className)
@@ -153,7 +173,7 @@ class SplashScreenTest {
         mockAuth.storedToken = null
         AuthDependencies.overrideAuthService(mockAuth)
 
-        ActivityScenario.launch<SplashScreen>(SplashScreen::class.java).use { scenario ->
+        ActivityScenario.launch(SplashScreen::class.java).use { scenario ->
             val nextIntent = waitForNextIntent(scenario)
             assertNotNull("Expected nextIntent to not be null", nextIntent)
             assertEquals(MyPlanetLite::class.java.name, nextIntent?.component?.className)
@@ -169,7 +189,7 @@ class SplashScreenTest {
         mockAuth.storedToken = "valid_token"
         AuthDependencies.overrideAuthService(mockAuth)
 
-        ActivityScenario.launch<SplashScreen>(SplashScreen::class.java).use { scenario ->
+        ActivityScenario.launch(SplashScreen::class.java).use { scenario ->
             val nextIntent = waitForNextIntent(scenario)
             assertNotNull("Expected nextIntent to not be null", nextIntent)
             assertEquals(MyPlanetLite::class.java.name, nextIntent?.component?.className)
@@ -188,7 +208,7 @@ class SplashScreenTest {
         UserProfileDatabase.getInstance(context).saveProfile(createTestUserProfile())
         setNetworkState(false)
 
-        ActivityScenario.launch<SplashScreen>(SplashScreen::class.java).use { scenario ->
+        ActivityScenario.launch(SplashScreen::class.java).use { scenario ->
             val nextIntent = waitForNextIntent(scenario)
             assertNotNull("Expected nextIntent to not be null for offline", nextIntent)
             assertEquals(TeamsDashboard::class.java.name, nextIntent?.component?.className)
@@ -209,16 +229,49 @@ class SplashScreenTest {
         UserProfileDatabase.getInstance(context).saveProfile(createTestUserProfile())
         setNetworkState(true)
 
-        mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody("{}"))
-        mockWebServer.enqueue(MockResponse()
-            .setResponseCode(200)
-            .setBody("{\"_id\":\"org.couchdb.user:testuser\",\"name\":\"testuser\",\"roles\":[]}"))
+        routeRequests(
+            mapOf(
+                "/db/_session" to MockResponse().setResponseCode(200).setBody("{\"ok\":true,\"userCtx\":{\"name\":\"testuser\",\"roles\":[]}}"),
+                "/db/_users/org.couchdb.user:testuser" to profileResponse(),
+            ),
+        )
 
-        ActivityScenario.launch<SplashScreen>(SplashScreen::class.java).use { scenario ->
+        ActivityScenario.launch(SplashScreen::class.java).use { scenario ->
             val nextIntent = waitForNextIntent(scenario)
             assertNotNull("Expected nextIntent to not be null for online", nextIntent)
             assertEquals(DashboardActivity::class.java.name, nextIntent?.component?.className)
             assertEquals(false, nextIntent?.getBooleanExtra(DashboardActivity.EXTRA_OFFLINE_MODE, false))
+
+            val requests = takeRequestsByPath(2)
+            assertEquals("valid_token", requests["/db/_session"]?.getHeader("Cookie"))
+            assertNotNull("Expected background profile refresh", requests["/db/_users/org.couchdb.user:testuser"])
+            Shadows.shadowOf(Looper.getMainLooper()).idle()
+        }
+    }
+
+    @Test
+    fun `test splash screen falls back to full profile refresh when session check is inconclusive`() {
+        val baseUrl = mockWebServer.url("/").toString()
+        mockPrefs.edit().putString("server_url", baseUrl).commit()
+        val mockAuth = MockAuthService()
+        mockAuth.storedToken = "valid_token"
+        AuthDependencies.overrideAuthService(mockAuth)
+
+        UserProfileDatabase.getInstance(context).saveProfile(createTestUserProfile())
+        setNetworkState(true)
+
+        routeRequests(
+            mapOf(
+                "/db/_session" to MockResponse().setResponseCode(200).setBody("not json"),
+                "/db/_users/org.couchdb.user:testuser" to profileResponse(),
+            ),
+        )
+
+        ActivityScenario.launch<SplashScreen>(SplashScreen::class.java).use { scenario ->
+            val nextIntent = waitForNextIntent(scenario)
+            assertNotNull("Expected nextIntent to not be null for fallback", nextIntent)
+            assertEquals(DashboardActivity::class.java.name, nextIntent?.component?.className)
+            assertEquals(false, mockAuth.isLoggedOut)
             Shadows.shadowOf(Looper.getMainLooper()).idle()
         }
     }
@@ -245,22 +298,23 @@ class SplashScreenTest {
         UserProfileDatabase.getInstance(context).saveProfile(createTestUserProfile())
         setNetworkState(true)
 
-        mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody("{}"))
-        mockWebServer.enqueue(
-            MockResponse()
-                .setResponseCode(200)
-                .setBody("{\"_id\":\"org.couchdb.user:testuser\",\"name\":\"testuser\",\"roles\":[]}")
+        routeRequests(
+            mapOf(
+                "/db/_session" to MockResponse().setResponseCode(200).setBody("{\"ok\":true,\"userCtx\":{\"name\":\"testuser\",\"roles\":[]}}"),
+                "/db/_users/org.couchdb.user:testuser" to profileResponse(),
+                "/db/login_activities" to MockResponse().setResponseCode(201).setBody("{\"ok\":true}"),
+            ),
         )
-        mockWebServer.enqueue(MockResponse().setResponseCode(201).setBody("{\"ok\":true}"))
 
         ActivityScenario.launch<SplashScreen>(SplashScreen::class.java).use { scenario ->
             val nextIntent = waitForNextIntent(scenario)
             assertNotNull("Expected nextIntent to not be null for online", nextIntent)
             assertEquals(DashboardActivity::class.java.name, nextIntent?.component?.className)
 
-            assertEquals("/db/configurations/_all_docs", mockWebServer.takeRequest(1, TimeUnit.SECONDS)?.requestUrl?.encodedPath)
-            assertEquals("/db/_users/org.couchdb.user:testuser", mockWebServer.takeRequest(1, TimeUnit.SECONDS)?.requestUrl?.encodedPath)
-            val activityRequest = mockWebServer.takeRequest(1, TimeUnit.SECONDS)
+            val requests = takeRequestsByPath(3)
+            assertNotNull(requests["/db/_session"])
+            assertNotNull(requests["/db/_users/org.couchdb.user:testuser"])
+            val activityRequest = requests["/db/login_activities"]
             assertNotNull("Expected login activity request", activityRequest)
             assertEquals("POST", activityRequest?.method)
             assertEquals("/db/login_activities", activityRequest?.requestUrl?.encodedPath)
@@ -282,7 +336,7 @@ class SplashScreenTest {
     }
 
     @Test
-    fun `test splash screen routes to MyPlanetLite when profile refresh fails`() {
+    fun `test splash screen routes to MyPlanetLite when session is rejected`() {
         val baseUrl = mockWebServer.url("/").toString()
         mockPrefs.edit().putString("server_url", baseUrl).commit()
         val mockAuth = MockAuthService()
@@ -292,7 +346,6 @@ class SplashScreenTest {
         UserProfileDatabase.getInstance(context).saveProfile(createTestUserProfile())
         setNetworkState(true)
 
-        mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody("{}"))
         mockWebServer.enqueue(MockResponse().setResponseCode(401))
 
         ActivityScenario.launch<SplashScreen>(SplashScreen::class.java).use { scenario ->

@@ -19,6 +19,7 @@ import org.junit.Test
 import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
+import org.mockito.kotlin.whenever
 
 class UserProfileSyncTest {
 
@@ -293,6 +294,133 @@ class UserProfileSyncTest {
         val savedProfile = captor.firstValue
         assertEquals("avataruser_throw", savedProfile.username)
         assertNull(savedProfile.avatarImage)
+    }
+
+    @Test
+    fun `validateSession returns VALID when session belongs to the user`() = runTest {
+        mockWebServer.enqueue(
+            MockResponse().setResponseCode(200).setBody("{\"ok\":true,\"userCtx\":{\"name\":\"testuser\",\"roles\":[]}}"),
+        )
+        val baseUrl = mockWebServer.url("/").toString()
+
+        val result = userProfileSync.validateSession(baseUrl, "testuser", "my_cookie")
+
+        assertEquals(UserProfileSync.SessionStatus.VALID, result)
+        val request = mockWebServer.takeRequest()
+        assertEquals("/db/_session", request.path)
+        assertEquals("my_cookie", request.getHeader("Cookie"))
+    }
+
+    @Test
+    fun `validateSession returns INVALID when session has expired`() = runTest {
+        mockWebServer.enqueue(
+            MockResponse().setResponseCode(200).setBody("{\"ok\":true,\"userCtx\":{\"name\":null,\"roles\":[]}}"),
+        )
+        val baseUrl = mockWebServer.url("/").toString()
+
+        assertEquals(UserProfileSync.SessionStatus.INVALID, userProfileSync.validateSession(baseUrl, "testuser", "my_cookie"))
+    }
+
+    @Test
+    fun `validateSession returns INVALID when session belongs to another user`() = runTest {
+        mockWebServer.enqueue(
+            MockResponse().setResponseCode(200).setBody("{\"ok\":true,\"userCtx\":{\"name\":\"other\",\"roles\":[]}}"),
+        )
+        val baseUrl = mockWebServer.url("/").toString()
+
+        assertEquals(UserProfileSync.SessionStatus.INVALID, userProfileSync.validateSession(baseUrl, "testuser", "my_cookie"))
+    }
+
+    @Test
+    fun `validateSession returns INVALID on 401 or without a cookie`() = runTest {
+        mockWebServer.enqueue(MockResponse().setResponseCode(401))
+        val baseUrl = mockWebServer.url("/").toString()
+
+        assertEquals(UserProfileSync.SessionStatus.INVALID, userProfileSync.validateSession(baseUrl, "testuser", "my_cookie"))
+        assertEquals(UserProfileSync.SessionStatus.INVALID, userProfileSync.validateSession(baseUrl, "testuser", "  "))
+    }
+
+    @Test
+    fun `validateSession returns UNREACHABLE on server error or disconnect`() = runTest {
+        mockWebServer.enqueue(MockResponse().setResponseCode(500))
+        val baseUrl = mockWebServer.url("/").toString()
+
+        assertEquals(UserProfileSync.SessionStatus.UNREACHABLE, userProfileSync.validateSession(baseUrl, "testuser", "my_cookie"))
+        // Port 1 refuses connections, like a server that is down.
+        assertEquals(UserProfileSync.SessionStatus.UNREACHABLE, userProfileSync.validateSession("http://127.0.0.1:1/", "testuser", "my_cookie"))
+    }
+
+    @Test
+    fun `validateSession returns UNKNOWN on unreadable response`() = runTest {
+        mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody("not json"))
+        val baseUrl = mockWebServer.url("/").toString()
+
+        assertEquals(UserProfileSync.SessionStatus.UNKNOWN, userProfileSync.validateSession(baseUrl, "testuser", "my_cookie"))
+    }
+
+    private fun avatarProfileJson(digest: String) =
+        """{"name":"avataruser","_attachments":{"img":{"content_type":"image/jpeg","length":5,"digest":"$digest"}}}"""
+
+    private fun cachedProfile(rawDocument: String, avatar: ByteArray) =
+        UserProfile(
+            username = "avataruser",
+            firstName = null,
+            middleName = null,
+            lastName = null,
+            email = null,
+            language = null,
+            phoneNumber = null,
+            birthDate = null,
+            gender = null,
+            level = null,
+            avatarImage = avatar,
+            revision = null,
+            derivedKey = null,
+            rawDocument = rawDocument,
+            isUserAdmin = false,
+        )
+
+    private fun serveAvatarProfile(document: String, avatar: ByteArray) {
+        mockWebServer.dispatcher =
+            object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse =
+                    when (request.path) {
+                        "/db/_users/org.couchdb.user:avataruser" -> MockResponse().setResponseCode(200).setBody(document)
+                        "/db/_users/org.couchdb.user:avataruser/img" ->
+                            MockResponse().setResponseCode(200).setBody(okio.Buffer().write(avatar))
+                        else -> MockResponse().setResponseCode(404)
+                    }
+            }
+    }
+
+    @Test
+    fun `refreshProfile reuses cached avatar when digest is unchanged`() = runTest {
+        val cachedAvatar = byteArrayOf(9, 9, 9)
+        whenever(mockDatabase.getProfile()).thenReturn(cachedProfile(avatarProfileJson("md5-same"), cachedAvatar))
+        serveAvatarProfile(avatarProfileJson("md5-same"), byteArrayOf(1, 2, 3, 4, 5))
+
+        val result = userProfileSync.refreshProfile(mockWebServer.url("/").toString(), "avataruser", "cookie")
+
+        assertTrue(result)
+        assertEquals("Avatar should not be downloaded again", 1, mockWebServer.requestCount)
+        val captor = argumentCaptor<UserProfile>()
+        verify(mockDatabase).saveProfile(captor.capture())
+        assertTrue(captor.firstValue.avatarImage!!.contentEquals(cachedAvatar))
+    }
+
+    @Test
+    fun `refreshProfile downloads avatar when digest has changed`() = runTest {
+        val newAvatar = byteArrayOf(1, 2, 3, 4, 5)
+        whenever(mockDatabase.getProfile()).thenReturn(cachedProfile(avatarProfileJson("md5-old"), byteArrayOf(9, 9, 9)))
+        serveAvatarProfile(avatarProfileJson("md5-new"), newAvatar)
+
+        val result = userProfileSync.refreshProfile(mockWebServer.url("/").toString(), "avataruser", "cookie")
+
+        assertTrue(result)
+        assertEquals(2, mockWebServer.requestCount)
+        val captor = argumentCaptor<UserProfile>()
+        verify(mockDatabase).saveProfile(captor.capture())
+        assertTrue(captor.firstValue.avatarImage!!.contentEquals(newAvatar))
     }
 
     @Test
