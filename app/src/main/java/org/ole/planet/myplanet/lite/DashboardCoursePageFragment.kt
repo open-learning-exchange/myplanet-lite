@@ -165,7 +165,7 @@ class DashboardCoursePageFragment : Fragment(R.layout.fragment_dashboard_courses
     }
 
     private fun setupRecyclerView() {
-        val spanCount = 2
+        val spanCount = resources.getInteger(R.integer.dashboard_courses_span_count)
         val layoutManager = GridLayoutManager(requireContext(), spanCount)
         layoutManager.spanSizeLookup =
             object : GridLayoutManager.SpanSizeLookup() {
