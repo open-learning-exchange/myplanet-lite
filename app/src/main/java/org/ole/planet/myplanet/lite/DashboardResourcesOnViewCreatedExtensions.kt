@@ -172,7 +172,7 @@ private fun DashboardResourcesPageFragment.setupFab(fab: FloatingActionButton) {
 }
 
 private fun DashboardResourcesPageFragment.setupList(list: RecyclerView) {
-    val spanCount = resources.getInteger(R.integer.dashboard_resources_span_count)
+    val spanCount = list.resources.getInteger(R.integer.dashboard_resources_span_count)
     list.layoutManager = GridLayoutManager(requireContext(), spanCount)
     if (list.itemDecorationCount == 0) {
         list.addItemDecoration(VoicesGridSpacingDecoration(spanCount))
