@@ -21,10 +21,10 @@ import org.ole.planet.myplanet.lite.R
 import org.ole.planet.myplanet.lite.dashboard.DashboardPostDetailActivity.Companion.KEY_DEVICE_ANDROID_ID
 import org.ole.planet.myplanet.lite.dashboard.DashboardPostDetailActivity.Companion.KEY_DEVICE_CUSTOM_DEVICE_NAME
 import org.ole.planet.myplanet.lite.dashboard.DashboardPostDetailActivity.Companion.KEY_SERVER_CODE
-import org.ole.planet.myplanet.lite.dashboard.DashboardPostDetailActivity.Companion.KEY_SERVER_PARENT_CODE
 import org.ole.planet.myplanet.lite.profile.StoredCredentials
 import org.ole.planet.myplanet.lite.util.SecurePreferencesProvider
 import java.util.LinkedHashMap
+import java.io.IOException
 
 internal fun DashboardPostDetailActivity.attemptReply(message: String) {
     if (message.isBlank() && pendingReplyImages.isEmpty()) {
@@ -53,7 +53,13 @@ internal fun DashboardPostDetailActivity.attemptReply(message: String) {
     }
     setReplyPosting(true)
     lifecycleScope.launch {
-        val prepared = prepareReplyImagesForPosting(base, credentials, message)
+        val prepared = try {
+            prepareReplyImagesForPosting(base, credentials, message)
+        } catch (error: IOException) {
+            Toast.makeText(this@attemptReply, R.string.dashboard_post_reply_error, Toast.LENGTH_SHORT).show()
+            setReplyPosting(false)
+            return@launch
+        }
         val userPayload = buildUserPayload(credentials)
         val result =
             composerRepository.createVoice(
@@ -115,7 +121,13 @@ internal fun DashboardPostDetailActivity.attemptUpdateComment(message: String) {
     }
     setReplyPosting(true)
     lifecycleScope.launch {
-        val prepared = prepareReplyImagesForPosting(base, credentials, message)
+        val prepared = try {
+            prepareReplyImagesForPosting(base, credentials, message)
+        } catch (error: IOException) {
+            Toast.makeText(this@attemptUpdateComment, R.string.dashboard_post_reply_error, Toast.LENGTH_SHORT).show()
+            setReplyPosting(false)
+            return@launch
+        }
         val newImages =
             prepared.images.map { image ->
                 DashboardNewsRepository.NewsImage(
@@ -201,7 +213,7 @@ internal suspend fun DashboardPostDetailActivity.prepareReplyImagesForPosting(
     }
     val context = buildReplyImageResourceContext(credentials)
 
-    val uploads = pendingReplyImages.values.filter { it.resourceId == null }
+    val uploads = pendingReplyImages.values
     val uploadResults =
         coroutineScope {
             uploads
@@ -237,18 +249,12 @@ internal suspend fun DashboardPostDetailActivity.ensureReplyImageUpload(
 ): String {
     pending.uploadedMarkdown?.let { return it }
 
-    val result =
-        composerRepository.ensureReplyImageUpload(
-            baseUrl,
-            credentials,
-            context,
-            pending.fileName,
-            pending.jpegBytes,
-        )
-    pending.resourceId = result.resourceId
-    pending.resourceRevision = result.revision
-    pending.uploadedMarkdown = result.markdown
-    return result.markdown
+    val resourceId = requireNotNull(pending.resourceId)
+    val metadata = VoicesComposerRepository.ResourceMetadataRequest.fromContext(context, pending.fileName, selectedTeamId)
+    composerRepository.uploadVoiceImage(baseUrl, credentials, resourceId, metadata, pending.jpegBytes)
+    val markdown = "![](resources/$resourceId/${pending.fileName})"
+    pending.uploadedMarkdown = markdown
+    return markdown
 }
 
 internal suspend fun DashboardPostDetailActivity.loadExistingCommentImages(comment: PostDetailItem.Comment) {
@@ -286,18 +292,17 @@ internal suspend fun DashboardPostDetailActivity.buildReplyImageResourceContext(
     val androidId = preferences.getString(KEY_DEVICE_ANDROID_ID, null)?.takeIf { it.isNotBlank() }
     val customDeviceName = preferences.getString(KEY_DEVICE_CUSTOM_DEVICE_NAME, null)?.takeIf { it.isNotBlank() }
     val storedServerCode = preferences.getString(KEY_SERVER_CODE, null)?.takeIf { it.isNotBlank() }
-    val storedParentCode = preferences.getString(KEY_SERVER_PARENT_CODE, null)?.takeIf { it.isNotBlank() }
     val profile = withContext(Dispatchers.IO) { loadCachedProfile() }
     val parsedCodes = parseCodesFromProfile(profile?.rawDocument)
     val resolvedResideOn =
         serverCode?.takeIf { it.isNotBlank() }
             ?: storedServerCode
             ?: parsedCodes?.planetCode
-    val resolvedParent = storedParentCode ?: parsedCodes?.parentCode
     return VoiceImageResourceContext(
         username = credentials.username,
+        // Planet sets both to the planet the resource was added on; Planet checks sourcePlanet to allow editing
         resideOn = resolvedResideOn,
-        sourcePlanet = resolvedParent,
+        sourcePlanet = resolvedResideOn,
         androidId = androidId,
         deviceName =
             org.ole.planet.myplanet.lite.util.DeviceUtils

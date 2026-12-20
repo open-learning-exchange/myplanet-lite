@@ -8,6 +8,5 @@ data class PendingVoiceImage(
     val file: File,
     val jpegBytes: ByteArray,
     var resourceId: String? = null,
-    var resourceRevision: String? = null,
     var uploadedMarkdown: String? = null
 )

@@ -129,6 +129,7 @@ internal fun DashboardActivity.showSection(section: DashboardSection) {
             DashboardSection.HOME -> showHomeSection()
             DashboardSection.COURSES -> showCoursesSection()
             DashboardSection.RESOURCES -> showResourcesSection()
+            DashboardSection.CALENDAR -> showCalendarSection()
         }
     }
 
@@ -142,7 +143,14 @@ internal fun DashboardActivity.performLogout() {
                         this@performLogout,
                         baseUrl ?: BuildConfig.PLANET_BASE_URL,
                     )
-                runCatching { authService.logout() }
+                val _ = runCatching {
+                    org.ole.planet.myplanet.lite.dashboard.LoginActivitySession.close(
+                        applicationContext,
+                        authService,
+                        org.ole.planet.myplanet.lite.dashboard.ServerConnectivityRepository(AuthDependencies.client, AuthDependencies.moshi),
+                    )
+                }
+                val _ = runCatching { authService.logout() }
                 runCatching {
                     UserProfileDatabase.getInstance(applicationContext).clearProfile()
                 }
@@ -203,7 +211,27 @@ internal fun DashboardActivity.showResourcesSection() {
     }
 
 
+internal fun DashboardActivity.showCalendarSection() {
+    currentSection = DashboardSection.CALENDAR
+    voicesContainer.isVisible = false
+    coursesContainer.isVisible = false
+    resourcesContainer.isVisible = false
+    if (supportFragmentManager.findFragmentById(R.id.dashboardCalendarContainer) !is TeamCalendarFragment) {
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.dashboardCalendarContainer, TeamCalendarFragment.newCommunityInstance())
+            .commit()
+    }
+    updateBottomNavigationState()
+}
+
 internal fun DashboardActivity.updateBottomNavigationState() {
+        val calendarActive = currentSection == DashboardSection.CALENDAR && !isOfflineMode
+        findViewById<android.view.View>(R.id.dashboardCalendarContainer).isVisible = calendarActive
+        findViewById<android.view.View>(R.id.dashboardCalendarIcon).apply {
+            alpha = if (isOfflineMode) 0.3f else if (calendarActive) 1f else 0.5f
+            isEnabled = !isOfflineMode
+            isSelected = calendarActive
+        }
         val homeActive = currentSection == DashboardSection.HOME && !isOfflineMode
         val coursesActive = currentSection == DashboardSection.COURSES
         val resourcesActive = currentSection == DashboardSection.RESOURCES

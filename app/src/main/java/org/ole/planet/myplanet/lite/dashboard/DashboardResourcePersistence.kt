@@ -7,6 +7,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import okhttp3.Credentials
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -61,6 +62,18 @@ internal class DashboardResourcePersistence(
         request: DashboardResourcesRepository.CreateAndUploadResourceRequest
     ): Result<Unit> = withContext(ioDispatcher) {
         runCatching {
+            val team = request.teamId?.takeIf { it.isNotBlank() }?.let { teamId ->
+                val url = normalizedBaseUrl(request.baseUrl).toHttpUrl().newBuilder()
+                    .addPathSegment("db").addPathSegment("teams").addPathSegment(teamId).build()
+                val teamRequest = Request.Builder().url(url)
+                    .addAuthentication(request.credentials?.username, request.credentials?.password, request.sessionCookie)
+                    .get().build()
+                val document = client.newCall(teamRequest).execute().use(::parseJsonResponse)
+                val planet = document.optString("teamPlanetCode").ifBlank { document.optString("planetCode") }
+                val type = document.optString("teamType")
+                if (planet.isBlank() || type.isBlank()) throw IOException("Missing team planet code or team type")
+                planet to type
+            }
             val creationResponse = createDatabaseDocument(
                 baseUrl = request.baseUrl,
                 dbName = "resources",
@@ -93,7 +106,7 @@ internal class DashboardResourcePersistence(
             ).getOrThrow()
             val updateRevision = updateResponse.optString("rev").orEmpty().ifBlank { creationRevision }
 
-            uploadResourceAttachment(
+            val _ = uploadResourceAttachment(
                 DashboardResourcesRepository.UploadAttachmentRequest(
                     baseUrl = request.baseUrl,
                     sessionCookie = request.sessionCookie,
@@ -107,24 +120,41 @@ internal class DashboardResourcePersistence(
                 )
             ).getOrThrow()
 
-            if (!request.teamId.isNullOrBlank() && !request.planetCode.isNullOrBlank()) {
+            if (!request.teamId.isNullOrBlank() && team != null) {
                 val linkPayload = JSONObject()
                     .put("resourceId", resourceId)
                     .put("sourcePlanet", request.planetCode)
                     .put("title", request.payload.optString("title"))
                     .put("teamId", request.teamId)
-                    .put("teamPlanetCode", request.planetCode)
-                    .put("teamType", "local")
+                    .put("teamPlanetCode", team.first)
+                    .put("teamType", team.second)
                     .put("docType", "resourceLink")
 
-                createDatabaseDocument(
+                val _ = createDatabaseDocument(
                     baseUrl = request.baseUrl,
                     dbName = "teams",
                     sessionCookie = request.sessionCookie,
                     username = request.credentials?.username,
                     password = request.credentials?.password,
                     payload = linkPayload
-                ).getOrNull()
+                ).getOrThrow()
+
+                // Like Planet's linkResourcesToTeam, queue the resource for the team's planet.
+                if (!request.planetCode.isNullOrBlank() && team.first != request.planetCode) {
+                    val sendItem = JSONObject()
+                        .put("db", "resources")
+                        .put("sendTo", team.first)
+                        .put("item", JSONObject().put("_id", resourceId).put("doc", JSONObject(updatePayload.toString()).put("_rev", updateRevision)))
+                        .put("time", System.currentTimeMillis())
+                    createDatabaseDocument(
+                        baseUrl = request.baseUrl,
+                        dbName = "send_items",
+                        sessionCookie = request.sessionCookie,
+                        username = request.credentials?.username,
+                        password = request.credentials?.password,
+                        payload = sendItem
+                    ) // Not fatal: the resource and its link are already saved.
+                }
             }
         }
     }

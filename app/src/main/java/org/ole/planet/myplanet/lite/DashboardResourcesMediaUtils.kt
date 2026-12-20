@@ -199,7 +199,7 @@ object DashboardResourcesMediaUtils {
         } catch (_: Exception) {
             null
         } finally {
-            runCatching { retriever.release() }
+            val _ = runCatching { retriever.release() }
         }
     }
 

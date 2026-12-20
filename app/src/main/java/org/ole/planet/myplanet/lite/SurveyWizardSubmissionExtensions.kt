@@ -18,6 +18,7 @@ import org.ole.planet.myplanet.lite.dashboard.DashboardSurveySubmissionsReposito
 import org.ole.planet.myplanet.lite.dashboard.DashboardSurveySubmissionsRepository.SubmissionTeam
 import org.ole.planet.myplanet.lite.dashboard.DashboardSurveySubmissionsRepository.SurveySubmission
 import org.ole.planet.myplanet.lite.dashboard.DashboardSurveysRepository.SurveyDocument
+import org.ole.planet.myplanet.lite.dashboard.DashboardSurveysRepositoryProvider
 import org.ole.planet.myplanet.lite.survey.SubmitOutcome
 import org.ole.planet.myplanet.lite.profile.UserProfileDatabase
 import org.ole.planet.myplanet.lite.util.PlanetAppIdentity
@@ -29,7 +30,8 @@ internal fun SurveyWizardFragment.buildSubmissionPayload(): Pair<List<Submission
             val answer = answers[index] ?: throw IllegalStateException("Missing answer for question $index")
             if (isExam) {
                 val correct = isAnswerCorrect(question, answer)
-                val grade = if (correct) question.marks ?: 1 else 0
+                val written = question.type.equals("input", ignoreCase = true) || question.type.equals("textarea", ignoreCase = true)
+                val grade = if (written) null else if (correct) 1 else 0
                 val mistakes = if (correct) 0 else 1
                 val value =
                     when (answer) {
@@ -70,7 +72,7 @@ internal fun SurveyWizardFragment.buildSubmissionPayload(): Pair<List<Submission
         }
     val totalGrade =
         if (isExam) {
-            answersPayload.sumOf { it.grade }
+            questions.indices.sumOf { (questions[it].marks ?: 1) * (answersPayload[it].grade ?: 0) }
         } else {
             0
         }
@@ -135,6 +137,11 @@ internal fun SurveyWizardFragment.submitSurvey() {
     viewLifecycleOwner.lifecycleScope.launch {
         setSubmitting(true)
         val existingSubmission = fetchExistingSubmissionOrNull(base, username, parentId, survey)
+        val resolvedTeamId = teamId ?: survey.teamId
+        if (teamType == null && !offlineMode && !resolvedTeamId.isNullOrBlank() && !survey.id.isNullOrBlank()) {
+            teamType = DashboardSurveysRepositoryProvider.getRepository()
+                .fetchPublicSurvey(base, resolvedTeamId, survey.id).getOrNull()?.team?.type
+        }
         val submission =
             buildSurveySubmission(
                 SurveySubmissionParams(
@@ -198,6 +205,23 @@ internal suspend fun SurveyWizardFragment.fetchExistingSubmissionOrNull(
     if (username.isNullOrBlank()) {
         return null
     }
+    if (courseId == null) {
+        if (isExam) return null
+        // A survey sent to the user from Planet waits as a pending submission: answer that one so the
+        // sender sees it completed instead of a second, separate response
+        return submissionRepository
+            .fetchExistingSubmission(
+                base,
+                credentials,
+                sessionCookie,
+                parentId,
+                userId = "org.couchdb.user:$username",
+                userName = null,
+                parentRev = null,
+                type = "survey",
+                status = "pending",
+            ).getOrNull()
+    }
     return courseId?.let {
         submissionRepository
             .fetchExistingSubmission(
@@ -226,8 +250,10 @@ internal fun SurveyWizardFragment.buildSurveySubmission(params: SurveySubmission
     val rawProfile = parseProfileRawDocument(profile?.rawDocument)
     val fallbackUserId = username?.let { "org.couchdb.user:$it" }
     val resolvedUserId = rawProfile?.optString("_id").takeIf { !it.isNullOrBlank() } ?: fallbackUserId
+    // user.name is the account name in Planet; the full name is only for anonymous respondents
     val resolvedUserName =
         rawProfile?.optString("name").takeIf { !it.isNullOrBlank() }
+            ?: username?.takeIf { it.isNotBlank() }
             ?: listOfNotNull(respondent.firstName, respondent.middleName, respondent.lastName)
                 .joinToString(" ")
                 .trim()
@@ -273,7 +299,7 @@ internal fun SurveyWizardFragment.buildSurveySubmission(params: SurveySubmission
                 SubmissionTeam(
                     id = id,
                     name = teamName,
-                    type = "local",
+                    type = resolveSubmissionTeamType(teamType, existingSubmission?.team, id),
                 )
             },
         answers = answersPayload,
@@ -288,6 +314,7 @@ internal fun SurveyWizardFragment.buildSurveySubmission(params: SurveySubmission
                 .getDeviceName(),
         customDeviceName = resolveCustomDeviceName(),
         app = resolveSubmissionApp(existingSubmission),
+        sender = existingSubmission?.sender,
     )
 }
 
@@ -330,6 +357,7 @@ internal suspend fun SurveyWizardFragment.processSubmission(
     )
 
     setSubmitting(false)
+    val examPassed = isExamAttemptPassing(submission.status)
 
     when (outcome) {
         SubmitOutcome.SUBMITTED_ONLINE -> {
@@ -350,7 +378,7 @@ internal suspend fun SurveyWizardFragment.processSubmission(
                     ),
                     Toast.LENGTH_SHORT,
                 ).show()
-            finishWithResult()
+            finishWithResult(examPassed)
         }
         SubmitOutcome.QUEUED_OFFLINE -> {
             deleteDraft()
@@ -360,7 +388,7 @@ internal suspend fun SurveyWizardFragment.processSubmission(
                     getString(R.string.dashboard_survey_submission_saved_offline),
                     Toast.LENGTH_SHORT,
                 ).show()
-            finishWithResult()
+            finishWithResult(examPassed)
         }
         SubmitOutcome.FAILED -> {
             showValidationMessage(R.string.dashboard_survey_wizard_submission_failed)
@@ -395,3 +423,7 @@ internal fun SurveyWizardFragment.resolveCustomDeviceName(): String? {
     val prefs = SecurePreferencesProvider.getServerPreferences(requireContext().applicationContext)
     return prefs.getString(KEY_DEVICE_CUSTOM_DEVICE_NAME, null)?.trim()?.takeIf { it.isNotBlank() }
 }
+
+internal fun resolveSubmissionTeamType(type: String?, previousTeam: SubmissionTeam?, teamId: String): String? =
+    type?.takeIf { it == "team" || it == "enterprise" }
+        ?: previousTeam?.takeIf { it.id == teamId }?.type?.takeIf { it == "team" || it == "enterprise" }

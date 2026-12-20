@@ -64,8 +64,13 @@ class DashboardResourcesRepository(
                 val sortArray = JSONArray()
                 sortArray.put(JSONObject().put(sortBy, if (sortDescending) "desc" else "asc"))
 
+                // Only the fields the list uses, so each page stays small.
+                val fields = JSONArray(
+                    listOf("_id", "title", "filename", "createdDate", "mediaType", "isDownloadable", "_attachments")
+                )
                 val payload = JSONObject()
                     .put("selector", selectorJson)
+                    .put("fields", fields)
                     .put("skip", skip)
                     .put("limit", limit)
                     .put("sort", sortArray)
@@ -359,8 +364,13 @@ class DashboardResourcesRepository(
 
 
 
-    suspend fun downloadPdfToCache(url: String, authHeader: String?, cacheDir: File): File? {
-        return downloads.downloadPdfToCache(url, authHeader, cacheDir)
+    suspend fun downloadPdfToCache(
+        url: String,
+        authHeader: String?,
+        cacheDir: File,
+        onProgress: ((Int?) -> Unit)? = null
+    ): File? {
+        return downloads.downloadPdfToCache(url, authHeader, cacheDir, onProgress)
     }
 
     @JsonClass(generateAdapter = true)

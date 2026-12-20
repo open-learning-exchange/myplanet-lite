@@ -65,6 +65,7 @@ class SurveyWizardActivity : AppCompatActivity() {
                         intent.getBooleanExtra(EXTRA_INCLUDE_USER_CONTEXT, true),
                         intent.getStringExtra(EXTRA_DRAFT_KEY),
                         intent.getBooleanExtra(EXTRA_OFFLINE_MODE, false),
+                        intent.getStringExtra(EXTRA_TEAM_TYPE),
                     ),
                 ).commit()
         }
@@ -72,8 +73,10 @@ class SurveyWizardActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_DOCUMENT = "extra_document"
+        const val EXTRA_RESULT_EXAM_PASSED = "extra_result_exam_passed"
         private const val EXTRA_TEAM_ID = "extra_team_id"
         private const val EXTRA_TEAM_NAME = "extra_team_name"
+        private const val EXTRA_TEAM_TYPE = "extra_team_type"
         private const val EXTRA_COURSE_ID = "extra_course_id"
         private const val EXTRA_IS_EXAM = "extra_is_exam"
         private const val EXTRA_BASE_URL = "extra_base_url"
@@ -92,11 +95,13 @@ class SurveyWizardActivity : AppCompatActivity() {
             includeUserContext: Boolean = true,
             draftKey: String? = null,
             offlineMode: Boolean = false,
+            teamType: String? = null,
         ): Intent =
             Intent(context, SurveyWizardActivity::class.java).apply {
                 putExtra(EXTRA_DOCUMENT, document)
                 putExtra(EXTRA_TEAM_ID, teamId)
                 putExtra(EXTRA_TEAM_NAME, teamName)
+                putExtra(EXTRA_TEAM_TYPE, teamType)
                 putExtra(EXTRA_COURSE_ID, courseId)
                 putExtra(EXTRA_IS_EXAM, isExam)
                 putExtra(EXTRA_BASE_URL, baseUrl)

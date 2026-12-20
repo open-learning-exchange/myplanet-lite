@@ -114,7 +114,7 @@ object SecurePreferencesProvider {
     }
 
     private fun resetEncryptedStorage(prefsName: String) {
-        runCatching {
+        val _ = runCatching {
             val keyStore = KeyStore.getInstance("AndroidKeyStore")
             keyStore.load(null)
             keyStore.deleteEntry(masterKeyAlias(prefsName))

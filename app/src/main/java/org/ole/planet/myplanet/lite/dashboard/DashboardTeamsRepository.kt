@@ -27,6 +27,8 @@ class DashboardTeamsRepository(
     private val operations = DashboardTeamsOperations(client, moshi, teamMemberDetailsCache)
     private val searchOperations = DashboardTeamsSearchOperations(client, moshi)
     private val createOperations = DashboardTeamsCreateOperations(client)
+    private val manageOperations = DashboardTeamsManageOperations(client)
+    private val profileImageReplication = ProfileImageReplication(client)
 
     suspend fun addTeamMember(
         baseUrl: String,
@@ -131,6 +133,38 @@ class DashboardTeamsRepository(
             createOperations.retryLeaderMembership(baseUrl, credentials, sessionCookie, teamId, request)
         }
 
+    suspend fun updateTeam(
+        baseUrl: String,
+        credentials: StoredCredentials?,
+        sessionCookie: String?,
+        teamId: String,
+        update: TeamUpdate,
+    ): Result<Unit> =
+        runInDispatcher {
+            manageOperations.updateTeam(baseUrl, credentials, sessionCookie, teamId, update)
+        }
+
+    suspend fun archiveTeam(
+        baseUrl: String,
+        credentials: StoredCredentials?,
+        sessionCookie: String?,
+        teamId: String,
+        communityId: String?,
+    ): Result<Unit> =
+        runInDispatcher {
+            manageOperations.archiveTeam(baseUrl, credentials, sessionCookie, teamId, communityId)
+        }
+
+    suspend fun hasAdminRights(
+        baseUrl: String,
+        credentials: StoredCredentials?,
+        sessionCookie: String?,
+        username: String,
+    ): Result<Boolean> =
+        runInDispatcher {
+            manageOperations.hasAdminRights(baseUrl, credentials, sessionCookie, username)
+        }
+
     suspend fun fetchJoinRequests(
         baseUrl: String,
         credentials: StoredCredentials?,
@@ -192,6 +226,10 @@ class DashboardTeamsRepository(
     ): Result<Unit> =
         runInDispatcher {
             operations.requestTeamMembership(baseUrl, credentials, sessionCookie, request)
+            if (request.teamType == "sync") {
+                // Best effort, like Planet: the request is already saved even if the image copy fails.
+                val _ = runCatching { profileImageReplication.replicate(baseUrl, credentials, sessionCookie, request.userId) }
+            }
         }
 
     suspend fun fetchTeamMemberProfileDetails(
@@ -213,6 +251,16 @@ class DashboardTeamsRepository(
     ): Result<Unit> =
         runInDispatcher {
             operations.cancelJoinRequest(baseUrl, credentials, sessionCookie, documentId, revision)
+        }
+
+    suspend fun leaveTeam(
+        baseUrl: String,
+        credentials: StoredCredentials?,
+        sessionCookie: String?,
+        membership: MembershipDocument,
+    ): Result<Unit> =
+        runInDispatcher {
+            operations.leaveTeam(baseUrl, credentials, sessionCookie, membership)
         }
 
     suspend fun cancelMembership(

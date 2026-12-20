@@ -116,7 +116,7 @@ internal fun DashboardResourcesPageFragment.executeResourceMenuAction(action: Re
 }
 
 internal fun DashboardResourcesPageFragment.forceShowMenuIcons(popup: PopupMenu) {
-    runCatching {
+    val _ = runCatching {
         val popupField = PopupMenu::class.java.getDeclaredField("mPopup")
         popupField.isAccessible = true
         val menuPopupHelper = popupField.get(popup)

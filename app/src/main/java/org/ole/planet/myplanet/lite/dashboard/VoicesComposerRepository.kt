@@ -20,6 +20,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.ole.planet.myplanet.lite.profile.StoredCredentials
 import org.ole.planet.myplanet.lite.util.PlanetAppIdentity
 import java.io.IOException
+import java.util.Base64
 
 class VoicesComposerRepository(
     private val client: OkHttpClient,
@@ -29,8 +30,6 @@ class VoicesComposerRepository(
     private val requestAdapter = moshi.adapter(CreateVoiceRequest::class.java)
     private val responseAdapter = moshi.adapter(CreateVoiceResponse::class.java)
     private val resourceMetadataAdapter = moshi.adapter(ResourceMetadataRequest::class.java)
-    private val resourceCreationAdapter = moshi.adapter(ResourceCreationResponse::class.java)
-    private val resourceUploadAdapter = moshi.adapter(ResourceUploadResponse::class.java)
 
     data class CreateVoiceParams(
         val baseUrl: String,
@@ -107,104 +106,35 @@ class VoicesComposerRepository(
             }
         }
 
-    suspend fun ensureReplyImageUpload(
-        baseUrl: String,
-        credentials: StoredCredentials,
-        context: VoiceImageResourceContext,
-        fileName: String,
-        jpegBytes: ByteArray,
-    ): ReplyImageUploadResult =
-        withContext(dispatcher) {
-            val metadata = ResourceMetadataRequest.fromContext(context, fileName)
-            val creationResponse = createResourceDocument(baseUrl, credentials, metadata)
-            val uploadResponse =
-                uploadResourceBinary(
-                    baseUrl,
-                    credentials,
-                    creationResponse.id,
-                    fileName,
-                    creationResponse.revision,
-                    jpegBytes,
-                )
-            val resolvedResourceId = uploadResponse.resourceId ?: creationResponse.id
-            val resolvedFileName = uploadResponse.filename ?: fileName
-            val resolvedRevision = uploadResponse.revision ?: creationResponse.revision
-            val relativeMarkdown =
-                uploadResponse.markdown
-                    ?: "![](resources/${resolvedResourceId.trim()}/${resolvedFileName.trim()})"
-            ReplyImageUploadResult(
-                resourceId = resolvedResourceId,
-                revision = resolvedRevision,
-                markdown = relativeMarkdown,
-            )
-        }
-
-    suspend fun createResourceDocument(
-        baseUrl: String,
-        credentials: StoredCredentials,
-        metadata: ResourceMetadataRequest,
-    ): ResourceCreationResponse =
-        withContext(dispatcher) {
-            val normalizedBase = baseUrl.trim().trimEnd('/')
-            if (normalizedBase.isEmpty()) {
-                throw IOException("Missing server base URL")
-            }
-            val requestBody =
-                resourceMetadataAdapter
-                    .toJson(metadata)
-                    .toRequestBody(JSON_MEDIA_TYPE)
-            val request =
-                Request
-                    .Builder()
-                    .url("$normalizedBase/db/resources")
-                    .post(requestBody)
-                    .addHeader("Authorization", Credentials.basic(credentials.username, credentials.password))
-                    .build()
-            val creationResponse =
-                client.newCall(request).execute().use { response ->
-                    if (!response.isSuccessful) {
-                        throw IOException("Unexpected response ${response.code}")
-                    }
-                    val body = response.body.string()
-                    resourceCreationAdapter.fromJson(body)
-                        ?: throw IOException("Invalid response body")
-                }
-            creationResponse
-        }
-
-    suspend fun uploadResourceBinary(
+    suspend fun uploadVoiceImage(
         baseUrl: String,
         credentials: StoredCredentials,
         resourceId: String,
-        fileName: String,
-        revision: String,
-        bytes: ByteArray,
-    ): ResourceUploadResponse =
-        withContext(dispatcher) {
-            val normalizedBase = baseUrl.trim().trimEnd('/')
-            if (normalizedBase.isEmpty()) {
-                throw IOException("Missing server base URL")
+        metadata: ResourceMetadataRequest,
+        jpegBytes: ByteArray,
+    ) = withContext(dispatcher) {
+        val normalizedBase = baseUrl.trim().trimEnd('/')
+        if (normalizedBase.isEmpty()) throw IOException("Missing server base URL")
+        @Suppress("UNCHECKED_CAST")
+        val document = (resourceMetadataAdapter.toJsonValue(metadata) as Map<String, Any?>).toMutableMap()
+        document["_attachments"] = mapOf(
+            metadata.filename to mapOf(
+                "content_type" to "image/jpeg",
+                "data" to Base64.getEncoder().encodeToString(jpegBytes),
+            ),
+        )
+        val body = moshi.adapter(Any::class.java).toJson(document).toRequestBody(JSON_MEDIA_TYPE)
+        val request = Request.Builder()
+            .url("$normalizedBase/db/resources/$resourceId")
+            .put(body)
+            .addHeader("Authorization", Credentials.basic(credentials.username, credentials.password))
+            .build()
+        client.newCall(request).execute().use { response ->
+            if (response.code != 201 && response.code != 409) {
+                throw IOException("Unexpected response ${response.code}")
             }
-            val url = "$normalizedBase/db/resources/${resourceId.trim()}/${fileName.trim()}"
-            val request =
-                Request
-                    .Builder()
-                    .url(url)
-                    .put(bytes.toRequestBody(OCTET_STREAM_MEDIA_TYPE))
-                    .addHeader("Authorization", Credentials.basic(credentials.username, credentials.password))
-                    .addHeader("If-Match", revision)
-                    .build()
-            val uploadResponse =
-                client.newCall(request).execute().use { response ->
-                    if (!response.isSuccessful) {
-                        throw IOException("Unexpected response ${response.code}")
-                    }
-                    val body = response.body.string()
-                    resourceUploadAdapter.fromJson(body)
-                        ?: throw IOException("Invalid response body")
-                }
-            uploadResponse
         }
+    }
 
     @JsonClass(generateAdapter = true)
     data class CreateVoiceRequest(
@@ -278,29 +208,6 @@ class VoicesComposerRepository(
     }
 
     @JsonClass(generateAdapter = true)
-    data class ResourceCreationResponse(
-        val ok: Boolean?,
-        @param:Json(name = "id") val id: String,
-        @param:Json(name = "rev") val revision: String,
-    )
-
-    data class ReplyImageUploadResult(
-        val resourceId: String,
-        val revision: String,
-        val markdown: String,
-    )
-
-    @JsonClass(generateAdapter = true)
-    data class ResourceUploadResponse(
-        val ok: Boolean? = null,
-        @param:Json(name = "id") val id: String? = null,
-        @param:Json(name = "resourceId") val resourceId: String? = null,
-        val filename: String? = null,
-        val markdown: String? = null,
-        @param:Json(name = "rev") val revision: String? = null,
-    )
-
-    @JsonClass(generateAdapter = true)
     data class ImagePayload(
         val resourceId: String,
         val filename: String,
@@ -358,7 +265,6 @@ class VoicesComposerRepository(
 
     companion object {
         private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
-        private val OCTET_STREAM_MEDIA_TYPE = "application/octet-stream".toMediaType()
     }
 
     private fun buildViewInEntries(

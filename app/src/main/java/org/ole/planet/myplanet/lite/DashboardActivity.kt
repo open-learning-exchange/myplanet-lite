@@ -203,6 +203,9 @@ class DashboardActivity : BaseActivity() {
             showResourcesSection()
         }
 
+        findViewById<View>(R.id.dashboardCalendarIcon).setOnClickListener {
+            if (isOfflineMode) showOfflineModeMessage() else showCalendarSection()
+        }
         updateBottomNavigationState()
     }
 
@@ -257,6 +260,12 @@ class DashboardActivity : BaseActivity() {
                     drawerLayout.post {
                         startActivity(Intent(this, EnterprisesDashboard::class.java))
                     }
+                    true
+                }
+
+                R.id.menu_feedback -> {
+                    drawerLayout.closeDrawer(GravityCompat.START)
+                    showFeedbackDialog(currentSection.name.lowercase())
                     true
                 }
 
@@ -324,6 +333,7 @@ class DashboardActivity : BaseActivity() {
         HOME,
         COURSES,
         RESOURCES,
+        CALENDAR,
     }
 
     companion object {

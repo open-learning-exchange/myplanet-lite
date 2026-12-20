@@ -65,177 +65,44 @@ class VoicesComposerRepositoryTest {
     }
 
     @Test
-    fun `uploadResourceBinary returns successful response on valid input`() = runTest {
-        val validJsonResponse = """
-            {
-                "ok": true,
-                "id": "res_123",
-                "rev": "rev_abc",
-                "resourceId": "res_123",
-                "filename": "audio.mp3",
-                "markdown": "link"
-            }
-        """.trimIndent()
-        mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody(validJsonResponse))
-
+    fun `voice image upload retries the same document with its jpeg and team scope`() = runTest {
         val credentials = StoredCredentials("testUser", "testPass")
         val baseUrl = mockWebServer.url("/").toString()
-        val resourceId = "res_123"
-        val fileName = "audio.mp3"
-        val revision = "rev_abc"
-        val bytes = byteArrayOf(1, 2, 3)
-
-        val response = repository.uploadResourceBinary(
-            baseUrl = baseUrl,
-            credentials = credentials,
-            resourceId = resourceId,
-            fileName = fileName,
-            revision = revision,
-            bytes = bytes
-        )
-
-        assertNotNull(response)
-        assertEquals(true, response.ok)
-        assertEquals("res_123", response.id)
-        assertEquals("rev_abc", response.revision)
-        assertEquals("res_123", response.resourceId)
-        assertEquals("audio.mp3", response.filename)
-        assertEquals("link", response.markdown)
-
-        val request = mockWebServer.takeRequest()
-        assertEquals("PUT", request.method)
-        assertEquals("/db/resources/res_123/audio.mp3", request.path)
-        assertNotNull(request.getHeader("Authorization"))
-        assertEquals("rev_abc", request.getHeader("If-Match"))
-
-        val bodyBytes = request.body.readByteArray()
-        org.junit.Assert.assertArrayEquals(bytes, bodyBytes)
-    }
-
-    @Test
-    fun `uploadResourceBinary throws IOException on missing base URL`() = runTest {
-        val credentials = StoredCredentials("testUser", "testPass")
-        val bytes = byteArrayOf(1, 2, 3)
-
-        try {
-            repository.uploadResourceBinary(
-                baseUrl = "",
-                credentials = credentials,
-                resourceId = "res_123",
-                fileName = "audio.mp3",
-                revision = "rev_abc",
-                bytes = bytes
-            )
-            org.junit.Assert.fail("Expected IOException")
-        } catch (e: IOException) {
-            assertEquals("Missing server base URL", e.message)
-        }
-    }
-
-    @Test
-    fun `uploadResourceBinary throws IOException on unsuccessful HTTP response`() = runTest {
-        mockWebServer.enqueue(MockResponse().setResponseCode(500))
-
-        val credentials = StoredCredentials("testUser", "testPass")
-        val baseUrl = mockWebServer.url("/").toString()
-        val bytes = byteArrayOf(1, 2, 3)
-
-        try {
-            repository.uploadResourceBinary(
-                baseUrl = baseUrl,
-                credentials = credentials,
-                resourceId = "res_123",
-                fileName = "audio.mp3",
-                revision = "rev_abc",
-                bytes = bytes
-            )
-            org.junit.Assert.fail("Expected IOException")
-        } catch (e: IOException) {
-            assertTrue(e.message?.startsWith("Unexpected response") == true)
-        }
-    }
-
-    @Test
-    fun `ensureReplyImageUpload correctly coordinates creation and upload`() = runTest {
-        val creationResponse = """
-            {
-                "ok": true,
-                "id": "new_res_456",
-                "rev": "rev_creation"
-            }
-        """.trimIndent()
-        mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody(creationResponse))
-
-        val uploadResponse = """
-            {
-                "ok": true,
-                "id": "new_res_456",
-                "rev": "rev_upload",
-                "resourceId": "new_res_456",
-                "filename": "image.jpg",
-                "markdown": "![](resources/new_res_456/image.jpg)"
-            }
-        """.trimIndent()
-        mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody(uploadResponse))
-
-        val credentials = StoredCredentials("testUser", "testPass")
-        val baseUrl = mockWebServer.url("/").toString()
-        val context = VoiceImageResourceContext(
-            username = "testUser",
-            resideOn = "planet",
-            sourcePlanet = "planet",
-            androidId = "android123",
-            deviceName = "device",
-            customDeviceName = "custom",
-        )
-        val fileName = "image.jpg"
+        val context = VoiceImageResourceContext("testUser", "planet", "planet", "android", "device", "custom")
+        val metadata = VoicesComposerRepository.ResourceMetadataRequest.fromContext(context, "image.jpg", "team-1")
         val bytes = byteArrayOf(4, 5, 6)
-
-        val result = repository.ensureReplyImageUpload(
-            baseUrl = baseUrl,
-            credentials = credentials,
-            context = context,
-            fileName = fileName,
-            jpegBytes = bytes
-        )
-
-        assertNotNull(result)
-        assertEquals("new_res_456", result.resourceId)
-        assertEquals("rev_upload", result.revision)
-        assertEquals("![](resources/new_res_456/image.jpg)", result.markdown)
-
-        val createRequest = mockWebServer.takeRequest()
-        assertEquals("POST", createRequest.method)
-        assertEquals("/db/resources", createRequest.path)
-
-        val uploadRequest = mockWebServer.takeRequest()
-        assertEquals("PUT", uploadRequest.method)
-        assertEquals("/db/resources/new_res_456/image.jpg", uploadRequest.path)
-        assertEquals("rev_creation", uploadRequest.getHeader("If-Match"))
+        mockWebServer.enqueue(MockResponse().setResponseCode(500))
+        mockWebServer.enqueue(MockResponse().setResponseCode(409))
+        try {
+            repository.uploadVoiceImage(baseUrl, credentials, "image-id", metadata, bytes)
+            org.junit.Assert.fail("Expected failure")
+        } catch (expected: IOException) {
+            assertEquals("Unexpected response 500", expected.message)
+        }
+        repository.uploadVoiceImage(baseUrl, credentials, "image-id", metadata, bytes)
+        repeat(2) {
+            val request = mockWebServer.takeRequest()
+            assertEquals("PUT", request.method)
+            assertEquals("/db/resources/image-id", request.path)
+            val body = JSONObject(request.body.readUtf8())
+            assertEquals("team-1", body.getJSONObject("privateFor").getString("teams"))
+            val attachment = body.getJSONObject("_attachments").getJSONObject("image.jpg")
+            assertEquals("image/jpeg", attachment.getString("content_type"))
+            assertEquals("BAUG", attachment.getString("data"))
+        }
     }
 
     @Test
-    fun `uploadResourceBinary throws IOException on invalid JSON response`() = runTest {
-        mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody("null"))
-
-        val credentials = StoredCredentials("testUser", "testPass")
-        val baseUrl = mockWebServer.url("/").toString()
-        val bytes = byteArrayOf(1, 2, 3)
-
-        try {
-            repository.uploadResourceBinary(
-                baseUrl = baseUrl,
-                credentials = credentials,
-                resourceId = "res_123",
-                fileName = "audio.mp3",
-                revision = "rev_abc",
-                bytes = bytes
-            )
-            org.junit.Assert.fail("Expected IOException")
-        } catch (e: IOException) {
-            assertEquals("Invalid response body", e.message)
-        }
+    fun `voice image upload accepts creation and preserves community scope`() = runTest {
+        mockWebServer.enqueue(MockResponse().setResponseCode(201))
+        val context = VoiceImageResourceContext("user", null, null, null, null, null)
+        repository.uploadVoiceImage(
+            mockWebServer.url("/").toString(), StoredCredentials("user", "pass"), "id",
+            VoicesComposerRepository.ResourceMetadataRequest.fromContext(context, "image.jpg"), byteArrayOf(1),
+        )
+        assertEquals("community", JSONObject(mockWebServer.takeRequest().body.readUtf8()).getString("privateFor"))
     }
+
     @Test
     fun `createVoice returns successful response on valid input`() = runTest {
         val validJsonResponse = """

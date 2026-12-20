@@ -113,10 +113,12 @@ class DashboardResourcesRepositoryTest {
 
     @Test
     fun createAndUploadResourceSequence_success() = runTest {
+        server.enqueue(MockResponse().setResponseCode(200).setBody("""{"teamPlanetCode":"remote-planet","teamType":"sync"}"""))
         server.enqueue(MockResponse().setResponseCode(201).setBody("{\"id\": \"res1\", \"rev\": \"1-abc\"}")) // Create
         server.enqueue(MockResponse().setResponseCode(200).setBody("{\"id\": \"res1\", \"rev\": \"2-def\"}")) // Update
         server.enqueue(MockResponse().setResponseCode(201).setBody("{\"ok\": true}")) // Upload
         server.enqueue(MockResponse().setResponseCode(201).setBody("{\"id\": \"team1\", \"rev\": \"1-ghi\"}")) // Team link
+        server.enqueue(MockResponse().setResponseCode(201).setBody("{\"id\": \"send1\", \"rev\": \"1-jkl\"}")) // Send item
 
         val payload = JSONObject().put("title", "Test Resource")
         val request = DashboardResourcesRepository.CreateAndUploadResourceRequest(
@@ -134,6 +136,10 @@ class DashboardResourcesRepositoryTest {
 
         val result = repository.createAndUploadResourceSequence(request)
         assertEquals(true, result.isSuccess)
+
+        val teamLookup = server.takeRequest()
+        assertEquals("/db/teams/team-abc", teamLookup.path)
+        assertEquals("test-cookie", teamLookup.getHeader("Cookie"))
 
         // Verify Create Request
         val createReq = server.takeRequest()
@@ -162,10 +168,50 @@ class DashboardResourcesRepositoryTest {
         assertEquals("resourceLink", teamBody.getString("docType"))
         assertEquals("res1", teamBody.getString("resourceId"))
         assertEquals("team-abc", teamBody.getString("teamId"))
+        assertEquals("remote-planet", teamBody.getString("teamPlanetCode"))
+        assertEquals("sync", teamBody.getString("teamType"))
+        assertEquals("planet-xyz", teamBody.getString("sourcePlanet"))
+
+        // The team belongs to another planet, so the resource is queued for it like Planet does
+        val sendReq = server.takeRequest()
+        assertEquals("/db/send_items", sendReq.path)
+        assertEquals("POST", sendReq.method)
+        val sendBody = JSONObject(sendReq.body.readUtf8())
+        assertEquals("resources", sendBody.getString("db"))
+        assertEquals("remote-planet", sendBody.getString("sendTo"))
+        assertEquals("res1", sendBody.getJSONObject("item").getString("_id"))
+        assertEquals("Test Resource", sendBody.getJSONObject("item").getJSONObject("doc").getString("title"))
+        assertTrue(sendBody.getLong("time") > 0)
     }
 
     @Test
-    fun createAndUploadResourceSequence_ignoresTeamLinkFailure() = runTest {
+    fun createAndUploadResourceSequence_sameServerTeam_doesNotQueueSendItem() = runTest {
+        server.enqueue(MockResponse().setResponseCode(200).setBody("""{"teamPlanetCode":"planet-xyz","teamType":"local"}"""))
+        server.enqueue(MockResponse().setResponseCode(201).setBody("{\"id\": \"res1\", \"rev\": \"1-abc\"}")) // Create
+        server.enqueue(MockResponse().setResponseCode(200).setBody("{\"id\": \"res1\", \"rev\": \"2-def\"}")) // Update
+        server.enqueue(MockResponse().setResponseCode(201).setBody("{\"ok\": true}")) // Upload
+        server.enqueue(MockResponse().setResponseCode(201).setBody("{\"id\": \"team1\", \"rev\": \"1-ghi\"}")) // Team link
+
+        val request = DashboardResourcesRepository.CreateAndUploadResourceRequest(
+            baseUrl = server.url("/").toString(),
+            sessionCookie = "test-cookie",
+            credentials = null,
+            payload = JSONObject().put("title", "Test Resource"),
+            fileExtension = "pdf",
+            mediaType = "pdf",
+            mimeType = "application/pdf",
+            bytes = byteArrayOf(1, 2, 3),
+            teamId = "team-abc",
+            planetCode = "planet-xyz"
+        )
+
+        assertTrue(repository.createAndUploadResourceSequence(request).isSuccess)
+        assertEquals(5, server.requestCount)
+    }
+
+    @Test
+    fun createAndUploadResourceSequence_reportsTeamLinkFailure() = runTest {
+        server.enqueue(MockResponse().setResponseCode(200).setBody("""{"teamPlanetCode":"planet","teamType":"local"}"""))
         server.enqueue(MockResponse().setResponseCode(201).setBody("{\"id\": \"res1\", \"rev\": \"1-abc\"}")) // Create
         server.enqueue(MockResponse().setResponseCode(200).setBody("{\"id\": \"res1\", \"rev\": \"2-def\"}")) // Update
         server.enqueue(MockResponse().setResponseCode(201).setBody("{\"ok\": true}")) // Upload
@@ -186,8 +232,9 @@ class DashboardResourcesRepositoryTest {
         )
 
         val result = repository.createAndUploadResourceSequence(request)
-        assertEquals(true, result.isSuccess) // Should still succeed because team link is ignored
+        assertTrue(result.isFailure)
 
+        server.takeRequest() // Team lookup
         server.takeRequest() // Create
         server.takeRequest() // Update
         server.takeRequest() // Upload

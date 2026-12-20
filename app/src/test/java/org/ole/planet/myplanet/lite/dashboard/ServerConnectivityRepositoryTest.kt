@@ -239,4 +239,25 @@ class ServerConnectivityRepositoryTest {
         assertEquals("POST", request.method)
         assertEquals("/login_activities", request.path)
     }
+    @Test
+    fun recordLogoutTime_updatesTheSavedLoginDocument() = runBlocking {
+        mockWebServer.enqueue(MockResponse().setBody("{\"ok\":true,\"id\":\"login-1\",\"rev\":\"1-a\"}"))
+        mockWebServer.enqueue(MockResponse().setBody("{\"_id\":\"login-1\",\"_rev\":\"1-a\",\"user\":\"ana\",\"logoutTime\":0}"))
+        mockWebServer.enqueue(MockResponse().setBody("{\"ok\":true}"))
+        val baseUrl = mockWebServer.url("/db/login_activities").toString()
+
+        val documentUrl = repository.recordLoginActivity(baseUrl, JSONObject().put("user", "ana"), "cookie")
+        assertEquals("$baseUrl/login-1", documentUrl)
+        val updated = repository.recordLogoutTime(documentUrl!!, "cookie")
+
+        assertTrue(updated)
+        mockWebServer.takeRequest()
+        assertEquals("GET", mockWebServer.takeRequest().method)
+        val put = mockWebServer.takeRequest()
+        assertEquals("PUT", put.method)
+        assertEquals("/db/login_activities/login-1", put.path)
+        val body = JSONObject(put.body.readUtf8())
+        assertEquals("1-a", body.getString("_rev"))
+        assertTrue(body.getLong("logoutTime") > 0)
+    }
 }

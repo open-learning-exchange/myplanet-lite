@@ -274,29 +274,12 @@ class DashboardSurveysRepository(
                     return@runCatching emptyMap<String, Int>()
                 }
 
+                val requestedIds = surveyIds.distinct()
                 val counts = mutableMapOf<String, Int>()
-                val parentMatches = surveyIds.flatMap { surveyId ->
-                    listOf(
-                        mapOf("parentId" to surveyId),
-                        mapOf("parentId" to mapOf("\$regex" to "^$surveyId@"))
-                    )
-                }
-
-                val selector =
-                    SurveyCompletionsSelector(
-                        type = "survey",
-                        status = "complete",
-                        teamId = teamId,
-                        parentMatches = parentMatches,
-                    )
-                val payload =
-                    completionsRequestAdapter.toJson(
-                        SurveyCompletionsRequest(
-                            selector = selector,
-                            limit = 50000,
-                        ),
-                    )
-                val endpoint = "$normalizedBase/db/submissions/_find"
+                val payload = completionsRequestAdapter.toJson(
+                    SurveyCompletionsRequest(requestedIds.map { listOf(it, teamId) }),
+                )
+                val endpoint = "$normalizedBase/db/submissions/_design/surveyData/_view/submissionsByParent"
                 val requestBuilder =
                     Request
                         .Builder()
@@ -314,11 +297,13 @@ class DashboardSurveysRepository(
                         throw IOException("Unexpected response ${response.code}")
                     }
                     val body = response.body.string()
-                    val docs = completionsResponseAdapter.fromJson(body)?.docs ?: emptyList()
-                    docs.forEach { doc ->
-                        val parentId = doc["parentId"] as? String ?: return@forEach
-                        val baseId = parentId.substringBefore("@")
-                        counts[baseId] = counts.getOrDefault(baseId, 0) + 1
+                    val rows = completionsResponseAdapter.fromJson(body)?.rows
+                        ?: throw IOException("Invalid submissions view response")
+                    rows.forEach { row ->
+                        val surveyId = row.key?.getOrNull(0)
+                        if (surveyId in requestedIds && row.key?.getOrNull(1) == teamId && row.value?.status == "complete") {
+                            counts[surveyId!!] = counts.getOrDefault(surveyId, 0) + 1
+                        }
                     }
                 }
                 counts
@@ -327,24 +312,16 @@ class DashboardSurveysRepository(
     }
 
     @JsonClass(generateAdapter = true)
-    data class SurveyCompletionsRequest(
-        @param:Json(name = "selector") val selector: SurveyCompletionsSelector,
-        @param:Json(name = "limit") val limit: Int = 5000,
-        @param:Json(name = "fields") val fields: List<String> = listOf("_id", "parentId"),
-    )
+    data class SurveyCompletionsRequest(val keys: List<List<String>>)
 
     @JsonClass(generateAdapter = true)
-    data class SurveyCompletionsSelector(
-        @param:Json(name = "type") val type: String,
-        @param:Json(name = "status") val status: String,
-        @param:Json(name = "team._id") val teamId: String,
-        @param:Json(name = $$"$or") val parentMatches: List<Map<String, Any>>,
-    )
+    data class SurveyCompletionsResponse(val rows: List<SurveyCompletionRow>)
 
     @JsonClass(generateAdapter = true)
-    data class SurveyCompletionsResponse(
-        @param:Json(name = "docs") val docs: List<Map<String, Any?>> = emptyList(),
-    )
+    data class SurveyCompletionRow(val key: List<String?>?, val value: SurveyCompletionValue?)
+
+    @JsonClass(generateAdapter = true)
+    data class SurveyCompletionValue(val status: String?)
 
     companion object {
         private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()

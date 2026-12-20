@@ -8,6 +8,24 @@
     android:paddingTop="8dp"
     android:paddingEnd="24dp">
 
+    <ImageView
+        android:id="@+id/createTeamCover"
+        android:layout_width="match_parent"
+        android:layout_height="160dp"
+        android:layout_marginTop="8dp"
+        android:adjustViewBounds="true"
+        android:contentDescription="@string/create_team_cover_description"
+        android:scaleType="fitCenter"
+        android:visibility="gone" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/createTeamCoverButton"
+        style="@style/Widget.MaterialComponents.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/create_team_cover_add"
+        app:icon="@drawable/ic_add_photo_24" />
+
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/createTeamNameLayout"
         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"

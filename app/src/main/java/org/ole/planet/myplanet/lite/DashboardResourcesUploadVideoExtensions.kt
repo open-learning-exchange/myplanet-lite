@@ -56,7 +56,7 @@ internal fun DashboardResourcesPageFragment.showVideoMetadataPopup(uri: Uri) {
         val isTemporaryFileProviderUri = uri.authority == "${context.packageName}.fileprovider"
         val deleteTemporaryResourceFile = {
             if (isTemporaryFileProviderUri) {
-                runCatching {
+                val _ = runCatching {
                     File(context.cacheDir, "shared_images/${uri.lastPathSegment}").delete()
                 }
             }

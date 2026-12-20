@@ -19,6 +19,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import org.ole.planet.myplanet.lite.BuildConfig
 import org.ole.planet.myplanet.lite.dashboard.DashboardSurveysRepository.SurveyQuestion
 import org.ole.planet.myplanet.lite.profile.StoredCredentials
 import org.ole.planet.myplanet.lite.util.PlanetAppIdentity
@@ -34,6 +35,10 @@ class DashboardSurveySubmissionsRepository(
             .build(),
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
+    private val submissionClient = if (BuildConfig.DEBUG) {
+        client.newBuilder().addNetworkInterceptor(SurveySubmissionLoggingInterceptor()).build()
+    } else client
+
     private val submissionAdapter = moshi.adapter(SurveySubmission::class.java)
     private val publicSubmissionAdapter = moshi.adapter(PublicSurveySubmissionRequest::class.java)
     private val lookupRequestAdapter = moshi.adapter(SubmissionLookupRequest::class.java)
@@ -64,7 +69,7 @@ class DashboardSurveySubmissionsRepository(
                 sessionCookie?.takeIf { it.isNotBlank() }?.let { cookie ->
                     requestBuilder.addHeader("Cookie", cookie)
                 }
-                client.newCall(requestBuilder.build()).execute().use { response ->
+                submissionClient.newCall(requestBuilder.build()).execute().use { response ->
                     val responseBody = response.body.string()
                     if (!response.isSuccessful) {
                         throw IOException("Unexpected response ${response.code}. body=$responseBody")
@@ -112,7 +117,7 @@ class DashboardSurveySubmissionsRepository(
                         .url(endpoint)
                         .post(payload.toRequestBody(JSON_MEDIA_TYPE))
                         .build()
-                client.newCall(request).execute().use { response ->
+                submissionClient.newCall(request).execute().use { response ->
                     val responseBody = response.body.string()
                     if (!response.isSuccessful) {
                         throw IOException("Unexpected response ${response.code}. body=$responseBody")
@@ -131,6 +136,7 @@ class DashboardSurveySubmissionsRepository(
         userName: String?,
         parentRev: String?,
         type: String = "survey",
+        status: String? = null,
     ): Result<SubmissionLookup?> =
         withContext(dispatcher) {
             runCatching {
@@ -151,6 +157,7 @@ class DashboardSurveySubmissionsRepository(
                                     userId = userId,
                                     userName = userName,
                                     parentRev = parentRev,
+                                    status = status,
                                 ),
                         ),
                     )
@@ -166,7 +173,7 @@ class DashboardSurveySubmissionsRepository(
                 sessionCookie?.takeIf { it.isNotBlank() }?.let { cookie ->
                     requestBuilder.addHeader("Cookie", cookie)
                 }
-                client.newCall(requestBuilder.build()).execute().use { response ->
+                submissionClient.newCall(requestBuilder.build()).execute().use { response ->
                     val body = response.body.string()
                     if (!response.isSuccessful) {
                         throw IOException("Unexpected response ${response.code}. body=$body")
@@ -199,6 +206,8 @@ class DashboardSurveySubmissionsRepository(
         @param:Json(name = "deviceName") val deviceName: String? = null,
         @param:Json(name = "customDeviceName") val customDeviceName: String? = null,
         @param:Json(name = PlanetAppIdentity.FIELD_NAME) val app: String?,
+        // Who sent the survey to the user in Planet; kept when the user answers that sent survey
+        @param:Json(name = "sender") val sender: String? = null,
     )
 
     @JsonClass(generateAdapter = true)
@@ -244,7 +253,7 @@ class DashboardSurveySubmissionsRepository(
         @param:Json(name = "value") val value: Any?,
         @param:Json(name = "mistakes") val mistakes: Int = 0,
         @param:Json(name = "passed") val passed: Boolean = true,
-        @param:Json(name = "grade") val grade: Int = 0,
+        @param:Json(name = "grade") val grade: Int? = 0,
     )
 
     @JsonClass(generateAdapter = true)
@@ -265,6 +274,7 @@ class DashboardSurveySubmissionsRepository(
         @param:Json(name = "user._id") val userId: String? = null,
         @param:Json(name = "user.name") val userName: String? = null,
         @param:Json(name = "parent._rev") val parentRev: String? = null,
+        @param:Json(name = "status") val status: String? = null,
     )
 
     @JsonClass(generateAdapter = true)
@@ -274,9 +284,11 @@ class DashboardSurveySubmissionsRepository(
 
     @JsonClass(generateAdapter = true)
     data class SubmissionLookup(
+        @param:Json(name = "team") val team: SubmissionTeam? = null,
         @param:Json(name = "_id") val id: String? = null,
         @param:Json(name = "_rev") val rev: String? = null,
         @param:Json(name = PlanetAppIdentity.FIELD_NAME) val app: String? = null,
+        @param:Json(name = "sender") val sender: String? = null,
     )
 
     companion object {

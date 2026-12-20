@@ -55,6 +55,20 @@ class UserProfileDatabaseTest {
     }
 
     @Test
+    fun `test save and get profile with avatar larger than cursor window`() {
+        val largeAvatar = ByteArray(3 * 1024 * 1024 + 7) { (it % 251).toByte() }
+        val largeRaw = "{\"doc\": \"" + "é".repeat(1_100_000) + "\"}"
+        val profile = createDummyProfile("bigUser").copy(avatarImage = largeAvatar, rawDocument = largeRaw)
+        database.saveProfile(profile)
+
+        val retrieved = database.getProfile()
+
+        assertEquals("bigUser", retrieved?.username)
+        assertTrue(largeAvatar.contentEquals(retrieved?.avatarImage))
+        assertEquals(largeRaw, retrieved?.rawDocument)
+    }
+
+    @Test
     fun `test getProfile returns null when empty`() {
         assertNull(database.getProfile())
     }
@@ -240,7 +254,7 @@ class UserProfileDatabaseTest {
 
         org.mockito.Mockito.doThrow(IllegalStateException("Mocked Exception")).`when`(mockDb).query(
             org.mockito.ArgumentMatchers.anyString(),
-            org.mockito.ArgumentMatchers.isNull(),
+            org.mockito.ArgumentMatchers.any(),
             org.mockito.ArgumentMatchers.anyString(),
             org.mockito.ArgumentMatchers.any(),
             org.mockito.ArgumentMatchers.isNull(),

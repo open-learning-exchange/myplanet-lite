@@ -10,6 +10,7 @@ import org.json.JSONObject
 import org.junit.After
 import org.junit.Before
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -181,7 +182,8 @@ class CourseActivityLoggerTest {
         val bodyString = request2.body.readUtf8()
         val receivedPayload = JSONObject(bodyString)
         assertEquals("test_value", receivedPayload.getString("test_key"))
-        assertEquals("test_cookie", receivedPayload.getString("session"))
+        // The session cookie goes only in the header, never inside the stored document
+        assertFalse(receivedPayload.has("session"))
     }
 
 

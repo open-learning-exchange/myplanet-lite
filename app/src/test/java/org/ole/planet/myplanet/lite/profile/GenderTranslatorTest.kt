@@ -36,6 +36,14 @@ class GenderTranslatorTest {
     }
 
     @Test
+    fun otherIsTranslatedForTeamProfiles() {
+        whenever(resources.getStringArray(R.array.signup_gender_options_language_en)).thenReturn(arrayOf("Male", "Female", "Other"))
+        whenever(resources.getStringArray(R.array.signup_gender_options_language_es)).thenReturn(arrayOf("Masculino", "Femenino", "Otro"))
+        assertEquals("Other", GenderTranslator.toEnglish(context, "other"))
+        assertEquals("Otro", GenderTranslator.toLocalized(context, "other", R.array.signup_gender_options_language_es))
+    }
+
+    @Test
     fun testToEnglish_FromEnglish() {
         assertEquals("Male", GenderTranslator.toEnglish(context, "Male"))
         assertEquals("Female", GenderTranslator.toEnglish(context, "Female"))

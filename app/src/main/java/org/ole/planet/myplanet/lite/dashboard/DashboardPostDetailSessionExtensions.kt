@@ -118,6 +118,7 @@ internal fun DashboardPostDetailActivity.handleAvatarUpdated(username: String) {
                 when (item) {
                     is PostDetailItem.Header -> item.username
                     is PostDetailItem.Comment -> item.username
+                    null -> null
                 }
             if (itemUsername?.equals(username, ignoreCase = true) == true) {
                 index
