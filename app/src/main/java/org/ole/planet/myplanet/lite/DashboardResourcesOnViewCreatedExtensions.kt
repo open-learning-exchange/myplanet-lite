@@ -14,6 +14,7 @@ import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.TextView
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -171,7 +172,11 @@ private fun DashboardResourcesPageFragment.setupFab(fab: FloatingActionButton) {
 }
 
 private fun DashboardResourcesPageFragment.setupList(list: RecyclerView) {
-    list.layoutManager = LinearLayoutManager(requireContext())
+    val spanCount = resources.getInteger(R.integer.dashboard_resources_span_count)
+    list.layoutManager = GridLayoutManager(requireContext(), spanCount)
+    if (list.itemDecorationCount == 0) {
+        list.addItemDecoration(VoicesGridSpacingDecoration(spanCount))
+    }
     list.addOnScrollListener(object : RecyclerView.OnScrollListener() {
         override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
             super.onScrolled(recyclerView, dx, dy)

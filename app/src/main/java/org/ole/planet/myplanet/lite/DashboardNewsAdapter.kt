@@ -15,6 +15,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.core.view.isVisible
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -117,7 +118,13 @@ internal object DashboardVoicesRecyclerBinder {
                 onEditClicked,
                 onAuthorClicked,
             )
-        recyclerView.layoutManager = LinearLayoutManager(recyclerView.context)
+        val spanCount = recyclerView.resources.getInteger(R.integer.dashboard_voices_span_count)
+        if (spanCount > 1) {
+            recyclerView.layoutManager = GridLayoutManager(recyclerView.context, spanCount)
+            recyclerView.addItemDecoration(VoicesGridSpacingDecoration(spanCount))
+        } else {
+            recyclerView.layoutManager = LinearLayoutManager(recyclerView.context)
+        }
         recyclerView.adapter = adapter
         recyclerView.addOnScrollListener(loadMoreListener(shouldLoadMore, loadMore))
         return adapter

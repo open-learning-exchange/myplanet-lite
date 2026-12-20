@@ -2,16 +2,19 @@ package org.ole.planet.myplanet.lite
 
 import org.ole.planet.myplanet.lite.util.enableDrag
 import android.graphics.Color
+import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
+import android.view.ViewTreeObserver
 import android.widget.GridLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
 import io.noties.markwon.Markwon
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -78,6 +81,13 @@ class TeamCalendarFragment : Fragment(R.layout.fragment_team_calendar) {
     private var loadError: Int? = null
     private var isLoadingEvents = false
     private val repository = TeamCalendarRepository()
+    private val visibleBounds = Rect()
+    private val windowLocation = IntArray(2)
+    private val navLocation = IntArray(2)
+    private val keepCreateButtonOnScreen = ViewTreeObserver.OnPreDrawListener {
+        fitContentToVisibleArea()
+        true
+    }
     private val markwon by lazy { Markwon.builder(requireContext()).build() }
     private val locale get() = resources.configuration.locales[0]
     private val dateFormat get() = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale)
@@ -103,6 +113,7 @@ class TeamCalendarFragment : Fragment(R.layout.fragment_team_calendar) {
             }
         }
         view.findViewById<View>(R.id.calendarCreate).enableDrag()
+        view.viewTreeObserver.addOnPreDrawListener(keepCreateButtonOnScreen)
         childFragmentManager.setFragmentResultListener(CreateTeamEventDialogFragment.RESULT_KEY, viewLifecycleOwner) { _, result ->
             if (result.getString("teamId") == currentTeamId) {
                 result.getString("startDate")?.let { selectDate(LocalDate.parse(it)) }
@@ -201,6 +212,7 @@ class TeamCalendarFragment : Fragment(R.layout.fragment_team_calendar) {
     }
 
     override fun onDestroyView() {
+        view?.viewTreeObserver?.takeIf { it.isAlive }?.removeOnPreDrawListener(keepCreateButtonOnScreen)
         loadJob?.cancel()
         loadJob = null
         isLoadingEvents = false
@@ -372,6 +384,33 @@ class TeamCalendarFragment : Fragment(R.layout.fragment_team_calendar) {
         return if (value.resourceId != 0) androidx.core.content.ContextCompat.getColor(requireContext(), value.resourceId) else value.data
     }
 
+    /**
+     * The host containers sit below a scrolling app bar and behind the activity's bottom
+     * navigation bar, so the bottom of this fragment ends up under the screen edge or under that
+     * bar and the create button is cut off. Pad the root by the covered amount so the button (and
+     * the agenda column on tablets) always stays fully on screen, on phones and tablets alike.
+     */
+    private fun fitContentToVisibleArea() {
+        val root = view ?: return
+        if (root.height == 0 || !root.getGlobalVisibleRect(visibleBounds)) return
+        root.getLocationInWindow(windowLocation)
+        val rootTop = windowLocation[1]
+        val rootBottom = rootTop + root.height
+        var visibleBottom = visibleBounds.bottom
+        bottomNavigationTop()?.let { navTop -> if (navTop in (rootTop + 1) until visibleBottom) visibleBottom = navTop }
+        val hidden = (rootBottom - visibleBottom).coerceIn(0, root.height / 2)
+        if (root.paddingBottom != hidden) root.updatePadding(bottom = hidden)
+    }
+
+    private fun bottomNavigationTop(): Int? {
+        val activity = activity ?: return null
+        val nav = BOTTOM_NAVIGATION_IDS.firstNotNullOfOrNull { id ->
+            activity.findViewById<View>(id)?.takeIf { it.isShown && it.height > 0 }
+        } ?: return null
+        nav.getLocationInWindow(navLocation)
+        return navLocation[1]
+    }
+
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -381,6 +420,12 @@ class TeamCalendarFragment : Fragment(R.layout.fragment_team_calendar) {
     }
 
     companion object {
+        private val BOTTOM_NAVIGATION_IDS = intArrayOf(
+            R.id.dashboardBottomNavigation,
+            R.id.teamsDashboardBottomNavigation,
+            R.id.enterprisesBottomNavigation,
+        ).toList()
+
         fun newCommunityInstance() = TeamCalendarFragment().apply {
             arguments = Bundle().apply { putBoolean("communityCalendar", true) }
         }

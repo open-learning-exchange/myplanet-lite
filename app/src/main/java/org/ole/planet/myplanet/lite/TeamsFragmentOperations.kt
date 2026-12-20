@@ -301,7 +301,11 @@ internal fun TeamsFragment.buildTeamCard(
                 updateBookmarkSelection()
                 if (newSelection != null) recordTeamVisit(team)
             }
+            // Tapping the team's name or row behaves like tapping the selection icon.
+            card.setOnClickListener { bookmarkButton.performClick() }
         } else {
+            card.setOnClickListener(null)
+            card.isClickable = false
             bookmarkButton.isVisible = false
             if (isPendingJoin) {
                 actionButton.isEnabled = true
