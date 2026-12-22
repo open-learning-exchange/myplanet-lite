@@ -743,6 +743,10 @@ Applications: Planet, myPlanet, और myPlanetLite</string>
     <string name="dashboard_enterprise_tasks_cannot_complete">कार्य पूरा नहीं किया जा सकता</string>
     <string name="dashboard_enterprise_tasks_pending_checklist">इस कार्य को पूरा करने से पहले सभी लंबित सूची आइटम पूरे करें।</string>
     <string name="create_enterprise_title">उद्यम बनाएँ</string>
+    <string name="create_enterprise_name_label">उद्यम का नाम</string>
+    <string name="create_enterprise_public_label">सार्वजनिक उद्यम</string>
+    <string name="create_enterprise_name_required">उद्यम का नाम दर्ज करें।</string>
+    <string name="create_enterprise_cover_description">उद्यम की कवर छवि</string>
     <string name="create_enterprise_mission_label">मिशन (वैकल्पिक)</string>
     <string name="create_enterprise_services_label">दी जाने वाली सेवाएँ (वैकल्पिक)</string>
     <string name="create_enterprise_rules_label">नियम (वैकल्पिक)</string>

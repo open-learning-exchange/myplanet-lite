@@ -723,6 +723,10 @@ Si vous n\'êtes pas d\'accord, vous devez sélectionner « Annuler » et cess
     <string name="dashboard_enterprise_tasks_cannot_complete">Impossible de terminer la tâche</string>
     <string name="dashboard_enterprise_tasks_pending_checklist">Terminez tous les éléments en attente avant de terminer cette tâche.</string>
     <string name="create_enterprise_title">Créer une entreprise</string>
+    <string name="create_enterprise_name_label">Nom de l’entreprise</string>
+    <string name="create_enterprise_public_label">Entreprise publique</string>
+    <string name="create_enterprise_name_required">Saisissez un nom d’entreprise.</string>
+    <string name="create_enterprise_cover_description">Image de couverture de l’entreprise</string>
     <string name="create_enterprise_mission_label">Mission (facultatif)</string>
     <string name="create_enterprise_services_label">Services proposés (facultatif)</string>
     <string name="create_enterprise_rules_label">Règles (facultatif)</string>

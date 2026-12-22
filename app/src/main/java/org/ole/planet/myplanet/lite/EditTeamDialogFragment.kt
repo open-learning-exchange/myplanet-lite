@@ -76,6 +76,10 @@ class EditTeamDialogFragment : DialogFragment() {
         publicSwitch = content.findViewById(R.id.createTeamPublic)
         progress = content.findViewById(R.id.createTeamProgress)
         if (enterpriseMode) {
+            nameLayout.hint = getString(R.string.create_enterprise_name_label)
+            content.findViewById<MaterialSwitch>(R.id.createTeamPublic).setText(R.string.create_enterprise_public_label)
+            content.findViewById<View>(R.id.createTeamCover).contentDescription =
+                getString(R.string.create_enterprise_cover_description)
             content.findViewById<TextInputLayout>(R.id.createTeamDescriptionLayout)
                 .hint = getString(R.string.create_enterprise_mission_label)
         }
@@ -117,7 +121,9 @@ class EditTeamDialogFragment : DialogFragment() {
         val name = nameInput.text?.toString()?.trim().orEmpty()
         nameLayout.error = null
         if (name.isBlank()) {
-            nameLayout.error = getString(R.string.create_team_name_required)
+            nameLayout.error = getString(
+                if (enterpriseMode) R.string.create_enterprise_name_required else R.string.create_team_name_required,
+            )
             return
         }
         val context = requireContext().applicationContext

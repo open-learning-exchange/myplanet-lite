@@ -785,6 +785,10 @@ If you do not agree, you must select "Cancel" and stop using the application.</s
     <string name="dashboard_enterprise_tasks_cannot_complete">Task cannot be completed</string>
     <string name="dashboard_enterprise_tasks_pending_checklist">Complete all pending checklist items before completing this task.</string>
     <string name="create_enterprise_title">Create enterprise</string>
+    <string name="create_enterprise_name_label">Enterprise name</string>
+    <string name="create_enterprise_public_label">Public enterprise</string>
+    <string name="create_enterprise_name_required">Enter an enterprise name.</string>
+    <string name="create_enterprise_cover_description">Enterprise cover image</string>
     <string name="create_enterprise_mission_label">Mission (optional)</string>
     <string name="create_enterprise_services_label">Services offered (optional)</string>
     <string name="create_enterprise_rules_label">Rules (optional)</string>

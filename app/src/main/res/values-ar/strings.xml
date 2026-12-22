@@ -727,6 +727,10 @@
     <string name="dashboard_enterprise_tasks_cannot_complete">لا يمكن إكمال المهمة</string>
     <string name="dashboard_enterprise_tasks_pending_checklist">أكمل جميع عناصر القائمة المعلقة قبل إكمال هذه المهمة.</string>
     <string name="create_enterprise_title">إنشاء مؤسسة</string>
+    <string name="create_enterprise_name_label">اسم المؤسسة</string>
+    <string name="create_enterprise_public_label">مؤسسة عامة</string>
+    <string name="create_enterprise_name_required">أدخل اسم المؤسسة.</string>
+    <string name="create_enterprise_cover_description">صورة غلاف المؤسسة</string>
     <string name="create_enterprise_mission_label">المهمة (اختياري)</string>
     <string name="create_enterprise_services_label">الخدمات المقدمة (اختياري)</string>
     <string name="create_enterprise_rules_label">القواعد (اختياري)</string>

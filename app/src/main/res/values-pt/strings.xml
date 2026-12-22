@@ -766,6 +766,10 @@ Se você não concordar, deve selecionar "Cancelar" e parar de usar o aplicativo
     <string name="dashboard_enterprise_tasks_cannot_complete">Não é possível concluir a tarefa</string>
     <string name="dashboard_enterprise_tasks_pending_checklist">Conclua todos os itens pendentes antes de concluir esta tarefa.</string>
     <string name="create_enterprise_title">Criar empresa</string>
+    <string name="create_enterprise_name_label">Nome da empresa</string>
+    <string name="create_enterprise_public_label">Empresa pública</string>
+    <string name="create_enterprise_name_required">Digite o nome da empresa.</string>
+    <string name="create_enterprise_cover_description">Imagem de capa da empresa</string>
     <string name="create_enterprise_mission_label">Missão (opcional)</string>
     <string name="create_enterprise_services_label">Serviços oferecidos (opcional)</string>
     <string name="create_enterprise_rules_label">Regras (opcional)</string>

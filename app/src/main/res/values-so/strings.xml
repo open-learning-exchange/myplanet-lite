@@ -724,6 +724,10 @@ Haddii aadan oggolayn, waa inaad doorataa "Jooji" oo aad joojisaa isticmaalka ba
     <string name="dashboard_enterprise_tasks_cannot_complete">Hawsha lama dhammaystiri karo</string>
     <string name="dashboard_enterprise_tasks_pending_checklist">Dhammaystir dhammaan qodobada harsan ka hor intaadan hawshan dhammaystirin.</string>
     <string name="create_enterprise_title">Abuur shirkad</string>
+    <string name="create_enterprise_name_label">Magaca shirkadda</string>
+    <string name="create_enterprise_public_label">Shirkad dadweyne</string>
+    <string name="create_enterprise_name_required">Geli magaca shirkadda.</string>
+    <string name="create_enterprise_cover_description">Sawirka daboolka shirkadda</string>
     <string name="create_enterprise_mission_label">Himilada (ikhtiyaari)</string>
     <string name="create_enterprise_services_label">Adeegyada la bixiyo (ikhtiyaari)</string>
     <string name="create_enterprise_rules_label">Xeerarka (ikhtiyaari)</string>
