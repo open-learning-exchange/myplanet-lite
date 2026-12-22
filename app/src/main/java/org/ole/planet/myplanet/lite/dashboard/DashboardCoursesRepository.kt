@@ -102,6 +102,12 @@ class DashboardCoursesRepository(
         courseIds: List<String>,
     ): Result<Map<String, Int>> = fetchCoursesProgressImpl(baseUrl, credentials, courseIds)
 
+    suspend fun fetchCourseRatings(
+        baseUrl: String,
+        credentials: StoredCredentials,
+        courseIds: List<String>,
+    ): Result<Map<String, Double>> = fetchCourseRatingsImpl(baseUrl, credentials, courseIds)
+
     suspend fun fetchCoursesProgressDocuments(
         baseUrl: String,
         credentials: StoredCredentials,

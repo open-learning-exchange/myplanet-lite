@@ -406,27 +406,28 @@ class CourseAdapter(
                 R.string.dashboard_courses_lessons_format,
                 course.lessonCount
             )
-            ratingView.visibility = View.VISIBLE
-            ratingView.text = itemView.context.getString(
-                R.string.dashboard_courses_rating_format,
-                course.rating
-            )
+            val rating = course.rating
+            ratingView.visibility = if (rating != null) View.VISIBLE else View.GONE
+            ratingView.text = rating?.let {
+                itemView.context.getString(R.string.dashboard_courses_rating_format, it)
+            }
         }
 
         private fun bindProgress(course: CourseItem) {
-            if (showProgress) {
+            val percent = course.progressPercent
+            if (showProgress && percent != null) {
                 progressContainer.visibility = View.VISIBLE
                 progressView.visibility = View.VISIBLE
-                progressView.text = if (course.progressPercent >= 100) {
+                progressView.text = if (percent >= 100) {
                     itemView.context.getString(R.string.dashboard_course_completed_progress)
                 } else {
                     itemView.context.getString(
                         R.string.dashboard_course_progress_value,
-                        course.progressPercent
+                        percent
                     )
                 }
                 progressIndicator.visibility = View.VISIBLE
-                progressIndicator.progress = course.progressPercent
+                progressIndicator.progress = percent
             } else {
                 progressContainer.visibility = View.GONE
                 progressView.visibility = View.GONE
