@@ -5,6 +5,8 @@ import android.os.Bundle
 import androidx.fragment.app.testing.FragmentScenario
 import androidx.test.core.app.ApplicationProvider
 import io.noties.markwon.Markwon
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -300,6 +302,52 @@ class DashboardVoicesFragmentTest {
             fragment.onPageSizeChanged(20)
 
             assertFalse(fragment.items.isEmpty())
+        }
+    }
+
+    private fun voiceItem(id: String, commentCount: Int) = DashboardNewsItem(
+        id, "author", null, "meta", null, false, emptyList(), commentCount, 0L, false, false, false,
+        NewsDocument(
+            id, null, null, null, null, null, null, null,
+            null, null, null, null, null, null, null
+        )
+    )
+
+    @Test
+    fun `applyCommentCount updates only the replied voice`() {
+        mockPreferencesProviderAndLaunch(null) { fragment ->
+            fragment.items.addAll(listOf(voiceItem("a", 0), voiceItem("b", 2)))
+
+            fragment.applyCommentCount("a", 1)
+
+            assertEquals(listOf(1, 2), fragment.items.map { it.commentCount })
+        }
+    }
+
+    @Test
+    fun `refreshFeed replaces stale voices and counts`() {
+        MockWebServer().use { server ->
+            server.enqueue(
+                MockResponse().setBody(
+                    """{"docs":[{"_id":"r1","replyTo":"a","time":2},{"_id":"a","message":"Hi","time":1}]}"""
+                )
+            )
+            mockPreferencesProviderAndLaunch(null) { fragment ->
+                fragment.javaClass.getDeclaredField("baseUrl").apply {
+                    isAccessible = true
+                    set(fragment, server.url("/").toString())
+                }
+                fragment.items.addAll(listOf(voiceItem("a", 0), voiceItem("gone", 0)))
+
+                fragment.refreshFeed()
+
+                val deadline = System.currentTimeMillis() + 10_000
+                while (fragment.items.size != 1 && System.currentTimeMillis() < deadline) {
+                    ShadowLooper.idleMainLooper()
+                    Thread.sleep(20)
+                }
+                assertEquals(listOf("a" to 1), fragment.items.map { it.id to it.commentCount })
+            }
         }
     }
 

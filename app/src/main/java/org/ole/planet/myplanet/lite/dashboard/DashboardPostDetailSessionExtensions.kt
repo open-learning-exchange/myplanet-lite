@@ -172,6 +172,9 @@ internal suspend fun DashboardPostDetailActivity.loadComments(postId: String) {
             val sorted = docs.sortedBy { it.time ?: 0L }
             val mapped = sorted.mapNotNull { mapToCommentItem(it) }
             updateItems(mapped)
+            publishCommentCount(
+                if (docs.size < COMMENTS_LIMIT) mapped.size else maxOf(totalCommentCount, mapped.size),
+            )
         }.onFailure {
             Toast
                 .makeText(
@@ -192,6 +195,16 @@ internal fun DashboardPostDetailActivity.updateItems(comments: List<PostDetailIt
         )
     currentComments = comments
     submitItems(currentComments)
+}
+
+/** Hands the current number of replies back to the feed that opened this voice. */
+internal fun DashboardPostDetailActivity.publishCommentCount(count: Int) {
+    totalCommentCount = count.coerceAtLeast(0)
+    val data =
+        Intent()
+            .putExtra(DashboardPostDetailActivity.EXTRA_POST_ID, headerItem.id)
+            .putExtra(DashboardPostDetailActivity.EXTRA_COMMENT_COUNT, totalCommentCount)
+    setResult(Activity.RESULT_OK, data)
 }
 
 internal fun DashboardPostDetailActivity.refreshHeaderActions() {
@@ -284,6 +297,7 @@ internal fun DashboardPostDetailActivity.attemptDeleteComment(comment: PostDetai
                     .show()
                 currentComments = currentComments.filterNot { it.id == comment.id }
                 updateItems(currentComments)
+                publishCommentCount(totalCommentCount - 1)
             }.onFailure {
                 Toast
                     .makeText(this@attemptDeleteComment, R.string.dashboard_comment_delete_error, Toast.LENGTH_SHORT)

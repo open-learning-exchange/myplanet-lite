@@ -86,6 +86,7 @@ internal fun DashboardPostDetailActivity.attemptReply(message: String) {
                 updateReplyPreview(replyPreview, "")
                 hideReplyKeyboard()
                 collapseReplyComposerIfExpanded()
+                publishCommentCount(totalCommentCount + 1)
                 loadComments(postId)
             }.onFailure {
                 Toast.makeText(this@attemptReply, R.string.dashboard_post_reply_error, Toast.LENGTH_SHORT).show()

@@ -18,6 +18,7 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import io.noties.markwon.Markwon
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -39,6 +40,7 @@ import org.ole.planet.myplanet.lite.profile.UserProfile
 import org.ole.planet.myplanet.lite.profile.UserProfileDatabase
 
 class DashboardVoicesFragment : Fragment(R.layout.fragment_dashboard_voices) {
+    private lateinit var refreshLayout: SwipeRefreshLayout
     private lateinit var recyclerView: RecyclerView
     private lateinit var loadingView: View
     private lateinit var emptyView: TextView
@@ -62,8 +64,12 @@ class DashboardVoicesFragment : Fragment(R.layout.fragment_dashboard_voices) {
         ) { result ->
             if (result.resultCode == Activity.RESULT_OK) {
                 val deletedId = result.data?.getStringExtra(DashboardPostDetailActivity.EXTRA_DELETED_POST_ID)
+                val repliedId = result.data?.getStringExtra(DashboardPostDetailActivity.EXTRA_POST_ID)
                 if (deletedId != null) {
                     handlePostDeleted(deletedId)
+                } else if (repliedId != null) {
+                    val count = result.data?.getIntExtra(DashboardPostDetailActivity.EXTRA_COMMENT_COUNT, 0) ?: 0
+                    applyCommentCount(repliedId, count)
                 } else {
                     if (::recyclerView.isInitialized) {
                         recyclerView.post { recyclerView.scrollToPosition(0) }
@@ -132,6 +138,8 @@ class DashboardVoicesFragment : Fragment(R.layout.fragment_dashboard_voices) {
     }
 
     private fun setupViews(view: View) {
+        refreshLayout = view.findViewById(R.id.postsRefresh)
+        refreshLayout.setOnRefreshListener { refreshFeed() }
         recyclerView = view.findViewById(R.id.postsRecyclerView)
         loadingView = view.findViewById(R.id.postsLoading)
         emptyView = view.findViewById(R.id.postsEmptyView)
@@ -241,6 +249,22 @@ class DashboardVoicesFragment : Fragment(R.layout.fragment_dashboard_voices) {
         loadMore(pageSize)
     }
 
+    /** Reloads the feed from the server, keeping the current voices visible until the new page arrives. */
+    @androidx.annotation.VisibleForTesting
+    internal fun refreshFeed() {
+        if (baseUrl.isNullOrEmpty()) {
+            refreshLayout.isRefreshing = false
+            return
+        }
+        fetchJob?.cancel()
+        isLoading = false
+        hasMore = true
+        nextSkip = 0
+        nextBookmark = null
+        showingCachedPage = items.isNotEmpty()
+        loadMore(pageSize)
+    }
+
     @androidx.annotation.VisibleForTesting
     internal fun loadMore(targetPosts: Int = pageSize) {
         val base = baseUrl ?: return
@@ -312,6 +336,15 @@ class DashboardVoicesFragment : Fragment(R.layout.fragment_dashboard_voices) {
                 -1
             },
         )
+    }
+
+    @androidx.annotation.VisibleForTesting
+    internal fun applyCommentCount(postId: String, count: Int) {
+        commentCounts[postId] = count
+        val index = items.indexOfFirst { it.id == postId }
+        if (index < 0 || items[index].commentCount == count) return
+        items[index] = items[index].copy(commentCount = count)
+        adapter.submitList(items.toList())
     }
 
     private fun updateCommentCounts(page: NewsPage): Boolean {
@@ -431,7 +464,8 @@ class DashboardVoicesFragment : Fragment(R.layout.fragment_dashboard_voices) {
     }
 
     private fun updateLoadingVisibility() {
-        loadingView.isVisible = isLoading && items.isEmpty()
+        if (!isLoading) refreshLayout.isRefreshing = false
+        loadingView.isVisible = isLoading && items.isEmpty() && !refreshLayout.isRefreshing
         if (!isLoading && items.isEmpty() && currentEmptyMessage != 0) {
             emptyView.isVisible = true
             emptyView.setText(currentEmptyMessage)

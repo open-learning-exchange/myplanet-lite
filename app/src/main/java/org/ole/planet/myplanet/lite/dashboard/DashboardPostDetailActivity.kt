@@ -107,6 +107,9 @@ class DashboardPostDetailActivity : org.ole.planet.myplanet.lite.BaseActivity() 
     internal var currentUsername: String? = null
     internal var isUserAdmin: Boolean = false
     internal var currentComments: List<PostDetailItem.Comment> = emptyList()
+
+    /** Total replies of the voice. It can exceed [currentComments], which holds at most [COMMENTS_LIMIT]. */
+    internal var totalCommentCount: Int = 0
     internal var isEditingComment: Boolean = false
     internal var editingCommentDocument: NewsDocument? = null
     internal var document: NewsDocument? = null
@@ -191,6 +194,7 @@ class DashboardPostDetailActivity : org.ole.planet.myplanet.lite.BaseActivity() 
         val hasAvatar = intent.getBooleanExtra(EXTRA_HAS_AVATAR, false)
         val timestamp = intent.getLongExtra(EXTRA_TIMESTAMP, 0L)
         val commentCount = intent.getIntExtra(EXTRA_COMMENT_COUNT, 0)
+        totalCommentCount = commentCount
         document =
             intent.extras?.let { bundle ->
                 BundleCompat.getSerializable(bundle, EXTRA_DOCUMENT, NewsDocument::class.java)
