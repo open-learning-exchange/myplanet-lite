@@ -127,6 +127,39 @@ class DashboardTeamsOperationsTest {
     }
 
     @Test
+    fun fetchTeamMemberDetails_skipsBlankNameParts() {
+        val memberships = """
+            {
+                "docs": [
+                    {"_id": "m1", "userId": "org.couchdb.user:jumbo", "teamId": "team1"},
+                    {"_id": "m2", "userId": "org.couchdb.user:ana", "teamId": "team1"},
+                    {"_id": "m3", "userId": "org.couchdb.user:empty", "teamId": "team1"}
+                ]
+            }
+        """.trimIndent()
+        mockWebServer.enqueue(MockResponse().setBody(memberships))
+        val profiles = """
+            {
+                "docs": [
+                    {"_id": "org.couchdb.user:jumbo", "firstName": "Jumbo", "middleName": "", "lastName": "Tester"},
+                    {"_id": "org.couchdb.user:ana", "firstName": "Ana ", "middleName": "Luz", "lastName": "Tester"},
+                    {"_id": "org.couchdb.user:empty", "firstName": "", "middleName": " ", "lastName": ""}
+                ]
+            }
+        """.trimIndent()
+        mockWebServer.enqueue(MockResponse().setBody(profiles))
+
+        val details = operations.fetchTeamMemberDetails(
+            mockWebServer.url("/").toString(),
+            StoredCredentials("u", "p"),
+            "cookie",
+            "team1",
+        )
+
+        assertEquals(listOf("Jumbo Tester", "Ana Luz Tester", "empty"), details.map { it.fullName })
+    }
+
+    @Test
     fun addTeamMember_success() {
         val putResponse = "{\"ok\": true}"
         mockWebServer.enqueue(MockResponse().setBody(putResponse).setResponseCode(201))

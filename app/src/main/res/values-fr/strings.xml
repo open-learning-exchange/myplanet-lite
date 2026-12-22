@@ -727,6 +727,16 @@ Si vous n\'êtes pas d\'accord, vous devez sélectionner « Annuler » et cess
     <string name="create_enterprise_public_label">Entreprise publique</string>
     <string name="create_enterprise_name_required">Saisissez un nom d’entreprise.</string>
     <string name="create_enterprise_cover_description">Image de couverture de l’entreprise</string>
+    <string name="enterprise_join_action">Rejoindre l’entreprise</string>
+    <string name="enterprise_leave_action">Quitter l’entreprise</string>
+    <string name="enterprise_bookmark_action">Mettre l’entreprise en favori</string>
+    <string name="enterprise_leader_badge">Vous êtes le responsable de l’entreprise</string>
+    <string name="enterprise_manage_actions">Options de l’entreprise</string>
+    <string name="enterprise_cancel_join_message">Voulez-vous annuler votre demande pour rejoindre cette entreprise ?</string>
+    <string name="enterprise_delete_title">Supprimer l’entreprise ?</string>
+    <string name="enterprise_delete_success">Entreprise supprimée.</string>
+    <string name="enterprise_delete_error">Impossible de supprimer l’entreprise. Réessayez.</string>
+    <string name="dashboard_enterprise_finance_actions">Options de la transaction</string>
     <string name="create_enterprise_mission_label">Mission (facultatif)</string>
     <string name="create_enterprise_services_label">Services proposés (facultatif)</string>
     <string name="create_enterprise_rules_label">Règles (facultatif)</string>

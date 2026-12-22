@@ -789,6 +789,16 @@ If you do not agree, you must select "Cancel" and stop using the application.</s
     <string name="create_enterprise_public_label">Public enterprise</string>
     <string name="create_enterprise_name_required">Enter an enterprise name.</string>
     <string name="create_enterprise_cover_description">Enterprise cover image</string>
+    <string name="enterprise_join_action">Join enterprise</string>
+    <string name="enterprise_leave_action">Leave enterprise</string>
+    <string name="enterprise_bookmark_action">Bookmark enterprise</string>
+    <string name="enterprise_leader_badge">You are the enterprise leader</string>
+    <string name="enterprise_manage_actions">Enterprise options</string>
+    <string name="enterprise_cancel_join_message">Do you want to cancel your request to join this enterprise?</string>
+    <string name="enterprise_delete_title">Delete enterprise?</string>
+    <string name="enterprise_delete_success">Enterprise deleted.</string>
+    <string name="enterprise_delete_error">We couldn’t delete the enterprise. Try again.</string>
+    <string name="dashboard_enterprise_finance_actions">Transaction options</string>
     <string name="create_enterprise_mission_label">Mission (optional)</string>
     <string name="create_enterprise_services_label">Services offered (optional)</string>
     <string name="create_enterprise_rules_label">Rules (optional)</string>

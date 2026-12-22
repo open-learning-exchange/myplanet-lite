@@ -747,6 +747,16 @@ Applications: Planet, myPlanet, और myPlanetLite</string>
     <string name="create_enterprise_public_label">सार्वजनिक उद्यम</string>
     <string name="create_enterprise_name_required">उद्यम का नाम दर्ज करें।</string>
     <string name="create_enterprise_cover_description">उद्यम की कवर छवि</string>
+    <string name="enterprise_join_action">उद्यम से जुड़ें</string>
+    <string name="enterprise_leave_action">उद्यम छोड़ें</string>
+    <string name="enterprise_bookmark_action">उद्यम बुकमार्क करें</string>
+    <string name="enterprise_leader_badge">आप उद्यम के लीडर हैं</string>
+    <string name="enterprise_manage_actions">उद्यम विकल्प</string>
+    <string name="enterprise_cancel_join_message">क्या आप इस उद्यम में शामिल होने के अपने अनुरोध को रद्द करना चाहते हैं?</string>
+    <string name="enterprise_delete_title">उद्यम हटाएं?</string>
+    <string name="enterprise_delete_success">उद्यम हटा दिया गया।</string>
+    <string name="enterprise_delete_error">उद्यम हटाया नहीं जा सका। फिर से प्रयास करें।</string>
+    <string name="dashboard_enterprise_finance_actions">लेन-देन विकल्प</string>
     <string name="create_enterprise_mission_label">मिशन (वैकल्पिक)</string>
     <string name="create_enterprise_services_label">दी जाने वाली सेवाएँ (वैकल्पिक)</string>
     <string name="create_enterprise_rules_label">नियम (वैकल्पिक)</string>

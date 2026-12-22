@@ -116,8 +116,9 @@ internal fun SurveyWizardFragment.submitSurvey() {
     }
     val fullName =
         listOfNotNull(profile?.firstName, profile?.middleName, profile?.lastName)
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
             .joinToString(" ")
-            .trim()
             .takeIf { it.isNotBlank() }
             ?: username
             ?: ANONYMOUS_RESPONDENT_NAME
@@ -244,8 +245,9 @@ internal fun SurveyWizardFragment.buildSurveySubmission(params: SurveySubmission
         rawProfile?.optString("name").takeIf { !it.isNullOrBlank() }
             ?: username?.takeIf { it.isNotBlank() }
             ?: listOfNotNull(respondent.firstName, respondent.middleName, respondent.lastName)
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
                 .joinToString(" ")
-                .trim()
                 .takeIf { it.isNotBlank() }
             ?: fullName
     val resolvedPlanetCode = rawProfile?.optString("planetCode").takeIf { !it.isNullOrBlank() } ?: serverCode

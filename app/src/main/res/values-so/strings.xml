@@ -728,6 +728,16 @@ Haddii aadan oggolayn, waa inaad doorataa "Jooji" oo aad joojisaa isticmaalka ba
     <string name="create_enterprise_public_label">Shirkad dadweyne</string>
     <string name="create_enterprise_name_required">Geli magaca shirkadda.</string>
     <string name="create_enterprise_cover_description">Sawirka daboolka shirkadda</string>
+    <string name="enterprise_join_action">Ku biir shirkadda</string>
+    <string name="enterprise_leave_action">Ka bax shirkadda</string>
+    <string name="enterprise_bookmark_action">Ku calaamadee shirkadda</string>
+    <string name="enterprise_leader_badge">Adiga ayaa ah hoggaamiyaha shirkadda</string>
+    <string name="enterprise_manage_actions">Doorashooyinka shirkadda</string>
+    <string name="enterprise_cancel_join_message">Ma rabtaa inaad kansasho codsigaaga ku biirista shirkaddan?</string>
+    <string name="enterprise_delete_title">Tirtir shirkadda?</string>
+    <string name="enterprise_delete_success">Shirkadda waa la tirtiray.</string>
+    <string name="enterprise_delete_error">Lama tirtiri karin shirkadda. Isku day mar kale.</string>
+    <string name="dashboard_enterprise_finance_actions">Doorashooyinka macaamilka</string>
     <string name="create_enterprise_mission_label">Himilada (ikhtiyaari)</string>
     <string name="create_enterprise_services_label">Adeegyada la bixiyo (ikhtiyaari)</string>
     <string name="create_enterprise_rules_label">Xeerarka (ikhtiyaari)</string>

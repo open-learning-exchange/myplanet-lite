@@ -727,6 +727,16 @@
     <string name="create_enterprise_public_label">सार्वजनिक उद्यम</string>
     <string name="create_enterprise_name_required">उद्यमको नाम प्रविष्ट गर्नुहोस्।</string>
     <string name="create_enterprise_cover_description">उद्यमको आवरण तस्बिर</string>
+    <string name="enterprise_join_action">उद्यममा सामेल हुनुहोस्</string>
+    <string name="enterprise_leave_action">उद्यम छोड्नुहोस्</string>
+    <string name="enterprise_bookmark_action">उद्यमलाई पुस्तकचिन्ह लगाउनुहोस्</string>
+    <string name="enterprise_leader_badge">तपाईं उद्यमको नेता हुनुहुन्छ</string>
+    <string name="enterprise_manage_actions">उद्यम विकल्पहरू</string>
+    <string name="enterprise_cancel_join_message">के तपाईं यो उद्यममा सामेल हुने आफ्नो अनुरोध रद्द गर्न चाहनुहुन्छ?</string>
+    <string name="enterprise_delete_title">उद्यम मेटाउने?</string>
+    <string name="enterprise_delete_success">उद्यम मेटाइयो।</string>
+    <string name="enterprise_delete_error">उद्यम मेटाउन सकिएन। फेरि प्रयास गर्नुहोस्।</string>
+    <string name="dashboard_enterprise_finance_actions">कारोबार विकल्पहरू</string>
     <string name="create_enterprise_mission_label">ध्येय (वैकल्पिक)</string>
     <string name="create_enterprise_services_label">प्रदान गरिने सेवाहरू (वैकल्पिक)</string>
     <string name="create_enterprise_rules_label">नियमहरू (वैकल्पिक)</string>

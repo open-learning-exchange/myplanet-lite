@@ -124,6 +124,8 @@ internal class DashboardTeamsOperations(
 
             val profile = profileMap[userId]
             val fullName = listOfNotNull(profile?.firstName, profile?.middleName, profile?.lastName)
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
                 .joinToString(" ")
                 .ifBlank { username }
 

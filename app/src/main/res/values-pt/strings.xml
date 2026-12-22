@@ -770,6 +770,16 @@ Se você não concordar, deve selecionar "Cancelar" e parar de usar o aplicativo
     <string name="create_enterprise_public_label">Empresa pública</string>
     <string name="create_enterprise_name_required">Digite o nome da empresa.</string>
     <string name="create_enterprise_cover_description">Imagem de capa da empresa</string>
+    <string name="enterprise_join_action">Entrar na empresa</string>
+    <string name="enterprise_leave_action">Sair da empresa</string>
+    <string name="enterprise_bookmark_action">Favoritar empresa</string>
+    <string name="enterprise_leader_badge">Você é o líder da empresa</string>
+    <string name="enterprise_manage_actions">Opções da empresa</string>
+    <string name="enterprise_cancel_join_message">Deseja cancelar sua solicitação para entrar nesta empresa?</string>
+    <string name="enterprise_delete_title">Excluir empresa?</string>
+    <string name="enterprise_delete_success">Empresa excluída.</string>
+    <string name="enterprise_delete_error">Não foi possível excluir a empresa. Tente novamente.</string>
+    <string name="dashboard_enterprise_finance_actions">Opções da transação</string>
     <string name="create_enterprise_mission_label">Missão (opcional)</string>
     <string name="create_enterprise_services_label">Serviços oferecidos (opcional)</string>
     <string name="create_enterprise_rules_label">Regras (opcional)</string>

@@ -77,7 +77,7 @@ private fun TeamsFragment.showEditTeamDialog(team: TeamDocument) {
 
 private fun TeamsFragment.confirmDeleteTeam(team: TeamDocument) {
     MaterialAlertDialogBuilder(requireContext())
-        .setTitle(R.string.delete_team_title)
+        .setTitle(if (isEnterpriseMode) R.string.enterprise_delete_title else R.string.delete_team_title)
         .setMessage(getString(R.string.delete_team_message, resolveTeamName(team)))
         .setNegativeButton(android.R.string.cancel, null)
         .setPositiveButton(R.string.team_manage_delete) { _, _ -> deleteTeam(team) }
@@ -92,14 +92,14 @@ private fun TeamsFragment.deleteTeam(team: TeamDocument) {
         val result = repository.archiveTeam(base, credentials, sessionCookie, teamId, communityId)
         if (!isAdded) return@launch
         result.onSuccess {
-            Toast.makeText(requireContext(), R.string.delete_team_success, Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), if (isEnterpriseMode) R.string.enterprise_delete_success else R.string.delete_team_success, Toast.LENGTH_SHORT).show()
             if (teamId == selectedTeamId) {
                 selectedTeamId = null
                 setSelectedItem(null, null)
             }
             reloadTeams()
         }.onFailure {
-            Toast.makeText(requireContext(), R.string.delete_team_error, Toast.LENGTH_LONG).show()
+            Toast.makeText(requireContext(), if (isEnterpriseMode) R.string.enterprise_delete_error else R.string.delete_team_error, Toast.LENGTH_LONG).show()
         }
     }
 }

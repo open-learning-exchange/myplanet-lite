@@ -731,6 +731,16 @@
     <string name="create_enterprise_public_label">مؤسسة عامة</string>
     <string name="create_enterprise_name_required">أدخل اسم المؤسسة.</string>
     <string name="create_enterprise_cover_description">صورة غلاف المؤسسة</string>
+    <string name="enterprise_join_action">الانضمام إلى المؤسسة</string>
+    <string name="enterprise_leave_action">مغادرة المؤسسة</string>
+    <string name="enterprise_bookmark_action">وضع إشارة مرجعية على المؤسسة</string>
+    <string name="enterprise_leader_badge">أنت قائد المؤسسة</string>
+    <string name="enterprise_manage_actions">خيارات المؤسسة</string>
+    <string name="enterprise_cancel_join_message">هل تريد إلغاء طلب الانضمام إلى هذه المؤسسة؟</string>
+    <string name="enterprise_delete_title">حذف المؤسسة؟</string>
+    <string name="enterprise_delete_success">تم حذف المؤسسة.</string>
+    <string name="enterprise_delete_error">تعذّر حذف المؤسسة. حاول مرة أخرى.</string>
+    <string name="dashboard_enterprise_finance_actions">خيارات المعاملة</string>
     <string name="create_enterprise_mission_label">المهمة (اختياري)</string>
     <string name="create_enterprise_services_label">الخدمات المقدمة (اختياري)</string>
     <string name="create_enterprise_rules_label">القواعد (اختياري)</string>
