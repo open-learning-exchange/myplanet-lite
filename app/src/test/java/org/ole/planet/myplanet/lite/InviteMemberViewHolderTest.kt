@@ -32,12 +32,10 @@ class InviteMemberViewHolderTest {
 
     @Test
     fun testBindPayload() {
-        // Test isDisabled = true
         viewHolder.bindPayload(true)
         assertEquals(false, binding.inviteMemberAdd.isEnabled)
         assertEquals(0.5f, binding.inviteMemberAdd.alpha)
 
-        // Test isDisabled = false
         viewHolder.bindPayload(false)
         assertEquals(true, binding.inviteMemberAdd.isEnabled)
         assertEquals(1f, binding.inviteMemberAdd.alpha)

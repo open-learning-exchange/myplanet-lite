@@ -64,7 +64,6 @@ class DashboardResourcesRepository(
                 val sortArray = JSONArray()
                 sortArray.put(JSONObject().put(sortBy, if (sortDescending) "desc" else "asc"))
 
-                // Only the fields the list uses, so each page stays small.
                 val fields = JSONArray(
                     listOf("_id", "title", "filename", "createdDate", "mediaType", "isDownloadable", "_attachments")
                 )

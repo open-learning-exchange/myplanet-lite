@@ -105,7 +105,6 @@ class DashboardVoicesFragmentTest {
     @Test
     fun `loadMore returns early if baseUrl is null`() {
         mockPreferencesProviderAndLaunch(null) { fragment ->
-            // In setup baseUrl is initially null
             fragment.loadMore(10)
 
             val isLoadingField = fragment.javaClass.getDeclaredField("isLoading")

@@ -78,8 +78,6 @@ class DashboardServerPreferencesTest {
         assertNull(DashboardServerPreferences.getServerParentCode(mockContext))
     }
 
-    // --- Fakes ---
-
     class FakeContext(private val prefs: SharedPreferences) : ContextWrapper(null) {
         override fun getApplicationContext(): Context = this
         override fun getSharedPreferences(name: String?, mode: Int): SharedPreferences = prefs

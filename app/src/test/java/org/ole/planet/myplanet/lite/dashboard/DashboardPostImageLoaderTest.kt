@@ -54,7 +54,6 @@ class DashboardPostImageLoaderTest {
         try {
             mockWebServer.shutdown()
         } catch (e: Exception) {
-            // Ignore
         }
         try {
             val field = org.ole.planet.myplanet.lite.dashboard.DashboardPostImageLoader::class.java.getDeclaredField("sharedCache")
@@ -63,7 +62,6 @@ class DashboardPostImageLoaderTest {
             cache.evictAll()
         } catch (e: Exception) {
             try {
-                // Use reflection by string name
                 val clsName = "org.ole.planet.myplanet.lite.dashboard.DashboardPostImageLoader" + "$" + "Companion"
                 val cls = Class.forName(clsName)
                 val field = cls.getDeclaredField("sharedCache")
@@ -97,7 +95,6 @@ class DashboardPostImageLoaderTest {
         assertNotNull(imageView.drawable)
         assertEquals("image.png", imageView.tag)
         assertEquals(View.VISIBLE, imageView.visibility)
-        // verify(imageView).setImageBitmap(any()) is harder because it's a new Bitmap object.
 
         val request = mockWebServer.takeRequest()
         assertEquals("/db/image.png", request.path)
@@ -128,7 +125,6 @@ class DashboardPostImageLoaderTest {
         bitmap.compress(Bitmap.CompressFormat.PNG, 100, outputStream)
         val bytes = outputStream.toByteArray()
 
-        // First call caches the image
         mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody(okio.Buffer().write(bytes)))
 
         val resultDeferred1 = kotlinx.coroutines.CompletableDeferred<Boolean>()
@@ -138,7 +134,6 @@ class DashboardPostImageLoaderTest {
         val result1 = resultDeferred1.await()
         assertEquals(true, result1)
 
-        // Second call should hit the cache
         val resultDeferred2 = kotlinx.coroutines.CompletableDeferred<Boolean>()
         imageLoader.bind(imageView, "cached.png") {
             resultDeferred2.complete(it)
@@ -146,7 +141,6 @@ class DashboardPostImageLoaderTest {
         val result2 = resultDeferred2.await()
         assertEquals(true, result2)
 
-        // Only one request should have been made
         assertEquals(1, mockWebServer.requestCount)
     }
 

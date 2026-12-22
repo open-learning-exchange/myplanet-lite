@@ -6,7 +6,6 @@ import org.ole.planet.myplanet.lite.util.DateUtils
 
 internal data class MainResourcesFetchResult(
     val page: List<ResourceUi>,
-    /** Documents the server returned, before dropping the ones already listed. */
     val serverCount: Int = page.size
 )
 

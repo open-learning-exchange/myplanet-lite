@@ -9,10 +9,8 @@ import org.junit.Test
 
 class AvatarUpdateNotifierTest {
 
-    // Clean up listeners after each test to ensure test isolation
     @After
     fun tearDown() {
-        // We use reflection to clear the internal listeners set to prevent tests from affecting each other
         val listenersField = AvatarUpdateNotifier::class.java.getDeclaredField("listeners")
         listenersField.isAccessible = true
         val listeners = listenersField.get(AvatarUpdateNotifier) as CopyOnWriteArraySet<*>
@@ -86,7 +84,6 @@ class AvatarUpdateNotifierTest {
         }
 
         AvatarUpdateNotifier.register(listener)
-        // Should not throw and should not unregister the valid listener
         AvatarUpdateNotifier.unregister(null)
 
         AvatarUpdateNotifier.notifyAvatarUpdated("testUser")

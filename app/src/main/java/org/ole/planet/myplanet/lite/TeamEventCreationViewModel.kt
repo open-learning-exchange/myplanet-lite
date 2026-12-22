@@ -82,7 +82,6 @@ internal class TeamEventCreationViewModel(application: Application) : AndroidVie
                         }
                     } catch (_: Exception) { syncWarning = true }
                     mutableState.value = state.value.copy(syncWarning = syncWarning)
-                    // Notifications are secondary: never turn a successful event save into an update retry.
                     try {
                         withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) {
                             CalendarNotificationOutbox(getApplication()).apply {
@@ -90,7 +89,7 @@ internal class TeamEventCreationViewModel(application: Application) : AndroidVie
                                 sendInBackground(session.base, session.credentials, session.cookie)
                             }
                         }
-                    } catch (_: Exception) { /* The event has already been saved. */ }
+                    } catch (_: Exception) { }
                     saved
                 } else {
                     CalendarOverlapValidator(getApplication()).validate(session.base, session.credentials, session.cookie, teamId, draft, allowOverlaps)

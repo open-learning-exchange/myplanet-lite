@@ -384,12 +384,6 @@ class TeamCalendarFragment : Fragment(R.layout.fragment_team_calendar) {
         return if (value.resourceId != 0) androidx.core.content.ContextCompat.getColor(requireContext(), value.resourceId) else value.data
     }
 
-    /**
-     * The host containers sit below a scrolling app bar and behind the activity's bottom
-     * navigation bar, so the bottom of this fragment ends up under the screen edge or under that
-     * bar and the create button is cut off. Pad the root by the covered amount so the button (and
-     * the agenda column on tablets) always stays fully on screen, on phones and tablets alike.
-     */
     private fun fitContentToVisibleArea() {
         val root = view ?: return
         if (root.height == 0 || !root.getGlobalVisibleRect(visibleBounds)) return

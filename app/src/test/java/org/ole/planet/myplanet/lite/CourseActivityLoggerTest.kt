@@ -99,7 +99,7 @@ class CourseActivityLoggerTest {
     @Test
     fun testBuildCourseActivityPayloadWithNullValues() {
         val prefs = SecurePreferencesProvider.injectedPreferences!!
-        prefs.edit().clear().apply() // Ensure no preferences are set
+        prefs.edit().clear().apply()
 
         ProfileCredentialsStore.setSessionCredentials(StoredCredentials("test_user", "password"))
 
@@ -110,7 +110,6 @@ class CourseActivityLoggerTest {
         assertEquals("Course Title", payload?.getString("title"))
         assertEquals("test_user", payload?.getString("user"))
         assertEquals("visit", payload?.getString("type"))
-        // Check JSONObject.NULL serialization correctly
         assertEquals(JSONObject.NULL, payload?.get("createdOn"))
         assertEquals(JSONObject.NULL, payload?.get("parentCode"))
         assertEquals(JSONObject.NULL, payload?.get("androidId"))
@@ -127,7 +126,7 @@ class CourseActivityLoggerTest {
             .putString("device_custom_device_name", "")
             .putString("server_code", "")
             .putString("server_parent_code", "  ")
-            .apply() // Blank strings should be treated as null
+            .apply()
 
         ProfileCredentialsStore.setSessionCredentials(StoredCredentials("test_user", "password"))
 
@@ -155,8 +154,8 @@ class CourseActivityLoggerTest {
         val baseUrl = server.url("/").toString()
         val requestUrl = server.url("/db/course_activities").toString()
 
-        server.enqueue(MockResponse().setResponseCode(200).setBody("")) // Connectivity check
-        server.enqueue(MockResponse().setResponseCode(200).setBody("{}")) // POST request
+        server.enqueue(MockResponse().setResponseCode(200).setBody(""))
+        server.enqueue(MockResponse().setResponseCode(200).setBody("{}"))
 
         val authService = mock<AuthService>()
         whenever(authService.getStoredToken()).thenReturn("test_cookie")
@@ -168,12 +167,10 @@ class CourseActivityLoggerTest {
 
         postCourseActivity(context, baseUrl, requestUrl, payload)
 
-        // Assert connectivity check request
         val request1 = server.takeRequest()
         assertEquals("/db/configurations/_all_docs?include_docs=true", request1.path)
         assertEquals("GET", request1.method)
 
-        // Assert POST activity request
         val request2 = server.takeRequest()
         assertEquals("/db/course_activities", request2.path)
         assertEquals("POST", request2.method)
@@ -182,7 +179,6 @@ class CourseActivityLoggerTest {
         val bodyString = request2.body.readUtf8()
         val receivedPayload = JSONObject(bodyString)
         assertEquals("test_value", receivedPayload.getString("test_key"))
-        // The session cookie goes only in the header, never inside the stored document
         assertFalse(receivedPayload.has("session"))
     }
 
@@ -192,7 +188,7 @@ class CourseActivityLoggerTest {
         val baseUrl = server.url("/").toString()
         val requestUrl = server.url("/db/course_activities").toString()
 
-        server.enqueue(MockResponse().setResponseCode(500).setBody("")) // Connectivity check fails
+        server.enqueue(MockResponse().setResponseCode(500).setBody(""))
 
         val payload = JSONObject().apply {
             put("test_key", "test_value")
@@ -210,10 +206,10 @@ class CourseActivityLoggerTest {
         val baseUrl = server.url("/").toString()
         val requestUrl = server.url("/db/course_activities").toString()
 
-        server.enqueue(MockResponse().setResponseCode(200).setBody("")) // Connectivity check
+        server.enqueue(MockResponse().setResponseCode(200).setBody(""))
 
         val authService = mock<AuthService>()
-        whenever(authService.getStoredToken()).thenReturn(null) // Token is null
+        whenever(authService.getStoredToken()).thenReturn(null)
         AuthDependencies.overrideAuthService(authService)
 
         val payload = JSONObject().apply {

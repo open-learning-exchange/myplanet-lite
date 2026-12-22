@@ -156,7 +156,7 @@ class VoiceImageFetcherTest {
             cacheDir = tempCacheDir,
             sessionCookie = null,
             baseUrl = baseUrl,
-            imagePath = "   ", // Blank path makes extractFileName return null, falling back to generateImageFileName
+            imagePath = "   ",
             generateImageFileName = { "../traversal.jpg" },
             generatePendingImageId = { "pending-$it" }
         )
@@ -203,7 +203,7 @@ class VoiceImageFetcherTest {
     @Test
     fun `fetchExistingImage with network exception returns null`() {
         val baseUrl = mockWebServer.url("/").toString()
-        mockWebServer.shutdown() // shut down mock server so okHttpClient throws an exception
+        mockWebServer.shutdown()
 
         val result = VoiceImageFetcher.fetchExistingImage(
             httpClient = okHttpClient,

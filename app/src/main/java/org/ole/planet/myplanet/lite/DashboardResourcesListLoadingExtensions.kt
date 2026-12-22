@@ -172,8 +172,6 @@ private fun DashboardResourcesPageFragment.processMainResourcesResult(
     } else {
         currentAdapter.replaceResources(mainResourcesItems)
     }
-    // Page by what the server returned: downloaded resources already in the list are
-    // dropped from `items`, and counting only those stopped paging too early.
     mainResourcesSkip += fetchResult.serverCount
     hasMoreMainResources = fetchResult.serverCount >= DashboardResourcesPageFragment.MAIN_RESOURCES_PAGE_SIZE
     hasLoadedMainResources = true
@@ -248,7 +246,6 @@ private fun DashboardResourcesPageFragment.processTeamResourcesResult(
     finishResourcesLoading()
 }
 
-/** Stops the pull-to-refresh spinner and the search progress bar once results are shown. */
 internal fun DashboardResourcesPageFragment.finishResourcesLoading() {
     swipeRefreshLayout?.isRefreshing = false
     searchProgressView?.isVisible = false

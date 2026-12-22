@@ -52,7 +52,6 @@ internal fun DashboardResourcesPageFragment.setupResourcesView(view: View) {
     refreshContent()
 }
 
-/** Searches only when the user presses the keyboard's Search key. */
 private fun DashboardResourcesPageFragment.setupSearchInput(searchInput: TextInputEditText) {
     searchInput.hint = getString(R.string.dashboard_resources_filter_name_hint)
     searchInput.setOnEditorActionListener { _, actionId, event ->

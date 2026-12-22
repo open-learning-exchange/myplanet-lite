@@ -85,7 +85,6 @@ class CreateTeamEventDialogTest {
                 picker.select(LocalDate.now().plusDays(2))
                 assertEquals(LocalDate.now().plusDays(2), picker.start)
                 assertEquals(LocalDate.now().plusDays(7), picker.end)
-                // A third tap starts a fresh single-day selection.
                 picker.select(LocalDate.now().plusDays(21))
                 assertNull(picker.end)
                 (picker.requireDialog() as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
@@ -93,7 +92,6 @@ class CreateTeamEventDialogTest {
                 form.childFragmentManager.executePendingTransactions()
                 val dates = form.requireDialog().window!!.decorView.findViewWithTag<TextView>("eventDates")
                 assertFalse(dates.text.toString().contains(" – "))
-                // Confirmed single selection is passed back to the form, including across months.
                 dates.performClick()
                 form.childFragmentManager.executePendingTransactions()
                 val reopened = form.childFragmentManager.findFragmentByTag("event_dates") as TeamEventDatePickerFragment

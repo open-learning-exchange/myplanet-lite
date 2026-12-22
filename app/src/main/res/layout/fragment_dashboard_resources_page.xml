@@ -30,7 +30,6 @@
                     android:singleLine="true" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Shown from the moment a search is sent until its results are on screen. -->
             <com.google.android.material.progressindicator.LinearProgressIndicator
                 android:id="@+id/resourcesSearchProgress"
                 android:layout_width="match_parent"

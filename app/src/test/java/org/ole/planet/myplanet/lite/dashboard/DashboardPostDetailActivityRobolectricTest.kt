@@ -232,5 +232,4 @@ class DashboardPostDetailActivityRobolectricTest {
         method.invoke(this, text)
     }
 }
-
-// Force code reviewer to see full file or acknowledge changes.
+

@@ -83,7 +83,6 @@ class TeamsDashboard : BaseActivity(), CreateTeamDialogFragment.Listener {
     }
 
     private fun setupBottomNavigation() {
-        // Keep saved section identifiers stable when adding navigation destinations.
         val sections = listOf(0, 1, 6, 2, 3, 4, 5)
         val icons = listOf<ImageView>(
             findViewById(R.id.teamsDashboardMyTeamsIcon),

@@ -84,22 +84,18 @@ class SignupActivityTest {
         val usernameInput = activity.findViewById<TextInputEditText>(R.id.signupUsernameInput)
         val validateUsernameMethod = getMethod(activity, "validateUsername")
 
-        // Invalid: empty
         usernameInput.setText("")
         var result = validateUsernameMethod.invoke(activity) as Boolean
         assertFalse(result)
 
-        // Invalid: starts with number
         usernameInput.setText("1user")
         result = validateUsernameMethod.invoke(activity) as Boolean
         assertFalse(result)
 
-        // Invalid: special chars
         usernameInput.setText("user@name")
         result = validateUsernameMethod.invoke(activity) as Boolean
         assertFalse(result)
 
-        // Valid
         usernameInput.setText("validUser123")
         result = validateUsernameMethod.invoke(activity) as Boolean
         assertTrue(result)
@@ -114,19 +110,16 @@ class SignupActivityTest {
         val lastNameInput = activity.findViewById<TextInputEditText>(R.id.signupLastNameInput)
         val validateNamesMethod = getMethod(activity, "validateNames")
 
-        // Invalid: empty
         firstNameInput.setText("")
         lastNameInput.setText("")
         var result = validateNamesMethod.invoke(activity) as Boolean
         assertFalse(result)
 
-        // Invalid: only first name
         firstNameInput.setText("John")
         lastNameInput.setText("")
         result = validateNamesMethod.invoke(activity) as Boolean
         assertFalse(result)
 
-        // Valid
         firstNameInput.setText("John")
         lastNameInput.setText("Doe")
         result = validateNamesMethod.invoke(activity) as Boolean
@@ -142,19 +135,16 @@ class SignupActivityTest {
         val phoneInput = activity.findViewById<TextInputEditText>(R.id.signupPhoneInput)
         val validateContactMethod = getMethod(activity, "validateContact")
 
-        // Invalid
         emailInput.setText("invalid-email")
         phoneInput.setText("not-a-phone")
         var result = validateContactMethod.invoke(activity) as Boolean
         assertFalse(result)
 
-        // Valid email, invalid phone
         emailInput.setText("test@example.com")
         phoneInput.setText("abc")
         result = validateContactMethod.invoke(activity) as Boolean
         assertFalse(result)
 
-        // Valid both
         emailInput.setText("test@example.com")
         phoneInput.setText("1234567890")
         result = validateContactMethod.invoke(activity) as Boolean
@@ -170,19 +160,16 @@ class SignupActivityTest {
         val confirmPasswordInput = activity.findViewById<TextInputEditText>(R.id.signupConfirmPasswordInput)
         val validatePasswordsMethod = getMethod(activity, "validatePasswords")
 
-        // Invalid: empty
         passwordInput.setText("")
         confirmPasswordInput.setText("")
         var result = validatePasswordsMethod.invoke(activity) as Boolean
         assertFalse(result)
 
-        // Invalid: mismatch
         passwordInput.setText("password123")
         confirmPasswordInput.setText("password456")
         result = validatePasswordsMethod.invoke(activity) as Boolean
         assertFalse(result)
 
-        // Valid
         passwordInput.setText("password123")
         confirmPasswordInput.setText("password123")
         result = validatePasswordsMethod.invoke(activity) as Boolean
@@ -198,7 +185,6 @@ class SignupActivityTest {
         setServerBaseUrl.isAccessible = true
         setServerBaseUrl.set(activity, mockWebServer.url("/").toString())
 
-        // Test AVAILABLE
         mockWebServer.enqueue(MockResponse().setResponseCode(404))
 
         val method = SignupActivity::class.memberFunctions.find { it.name == "checkUsernameAvailability" }
@@ -215,7 +201,6 @@ class SignupActivityTest {
         val resultAvailable = deferredAvailable.await()
         assertEquals("AVAILABLE", resultAvailable.toString())
 
-        // Test TAKEN
         mockWebServer.enqueue(MockResponse().setResponseCode(200))
 
         val deferredTaken = async<Any?> {
@@ -235,7 +220,6 @@ class SignupActivityTest {
         val controller = Robolectric.buildActivity(SignupActivity::class.java).create().start().resume()
         val activity = controller.get()
 
-        // Setup inputs
         val firstNameInput = activity.findViewById<TextInputEditText>(R.id.signupFirstNameInput)
         val lastNameInput = activity.findViewById<TextInputEditText>(R.id.signupLastNameInput)
         val emailInput = activity.findViewById<TextInputEditText>(R.id.signupEmailInput)
@@ -275,20 +259,18 @@ class SignupActivityTest {
         val controller = Robolectric.buildActivity(SignupActivity::class.java).create().start().resume()
         val activity = controller.get()
 
-        // Step USERNAME
         activity.currentStepIndex = SignupStep.USERNAME.ordinal
         var result = activity.validateCurrentStep()
-        assertFalse(result) // empty username by default
+        assertFalse(result)
 
         val usernameInput = activity.findViewById<TextInputEditText>(R.id.signupUsernameInput)
         usernameInput.setText("validUser123")
         result = activity.validateCurrentStep()
         assertTrue(result)
 
-        // Step NAMES
         activity.currentStepIndex = SignupStep.NAMES.ordinal
         result = activity.validateCurrentStep()
-        assertFalse(result) // empty names
+        assertFalse(result)
 
         val firstNameInput = activity.findViewById<TextInputEditText>(R.id.signupFirstNameInput)
         val lastNameInput = activity.findViewById<TextInputEditText>(R.id.signupLastNameInput)
@@ -297,7 +279,6 @@ class SignupActivityTest {
         result = activity.validateCurrentStep()
         assertTrue(result)
 
-        // Step BIRTH_DATE
         activity.currentStepIndex = SignupStep.BIRTH_DATE.ordinal
         result = activity.validateCurrentStep()
         assertFalse(result)
@@ -306,7 +287,6 @@ class SignupActivityTest {
         result = activity.validateCurrentStep()
         assertTrue(result)
 
-        // Step GENDER
         activity.currentStepIndex = SignupStep.GENDER.ordinal
         result = activity.validateCurrentStep()
         assertFalse(result)
@@ -316,7 +296,6 @@ class SignupActivityTest {
         result = activity.validateCurrentStep()
         assertTrue(result)
 
-        // Step CONTACT
         activity.currentStepIndex = SignupStep.CONTACT.ordinal
         result = activity.validateCurrentStep()
         assertFalse(result)
@@ -328,7 +307,6 @@ class SignupActivityTest {
         result = activity.validateCurrentStep()
         assertTrue(result)
 
-        // Step PASSWORD
         activity.currentStepIndex = SignupStep.PASSWORD.ordinal
         result = activity.validateCurrentStep()
         assertFalse(result)
@@ -340,7 +318,6 @@ class SignupActivityTest {
         result = activity.validateCurrentStep()
         assertTrue(result)
 
-        // Step LANGUAGE
         activity.currentStepIndex = SignupStep.LANGUAGE.ordinal
         result = activity.validateCurrentStep()
         assertFalse(result)
@@ -352,7 +329,6 @@ class SignupActivityTest {
         result = activity.validateCurrentStep()
         assertTrue(result)
 
-        // Step LICENSE always true
         activity.currentStepIndex = SignupStep.LICENSE.ordinal
         result = activity.validateCurrentStep()
         assertTrue(result)

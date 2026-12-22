@@ -1,14 +1,5 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2025-11-17
- */
-
 package org.ole.planet.myplanet.lite.profile
 
-/*
- * Represents the authenticated user profile that is cached locally after login.
- */
 data class UserProfile(
     val username: String,
     val firstName: String?,

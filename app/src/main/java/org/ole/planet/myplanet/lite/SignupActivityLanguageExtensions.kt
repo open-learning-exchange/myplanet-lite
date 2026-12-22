@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2026-06-10
- */
-
 package org.ole.planet.myplanet.lite
 
 import android.widget.ArrayAdapter

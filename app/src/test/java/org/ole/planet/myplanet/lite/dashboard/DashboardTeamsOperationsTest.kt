@@ -107,7 +107,6 @@ class DashboardTeamsOperationsTest {
         """.trimIndent()
         mockWebServer.enqueue(MockResponse().setBody(requestsResponse).setResponseCode(200))
 
-        // Profiles fetch fails
         mockWebServer.enqueue(MockResponse().setResponseCode(500))
 
         val baseUrl = mockWebServer.url("/").toString()
@@ -122,7 +121,7 @@ class DashboardTeamsOperationsTest {
         assertEquals(1, details.size)
         val detail = details[0]
         assertEquals("testuser2", detail.username)
-        assertEquals("testuser2", detail.fullName) // Falls back to username
+        assertEquals("testuser2", detail.fullName)
         assertFalse(detail.hasAvatar)
         assertEquals("req2", detail.request.id)
     }

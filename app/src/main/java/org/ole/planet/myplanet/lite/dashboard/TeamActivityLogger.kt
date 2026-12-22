@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2026-12-11
- */
-
 package org.ole.planet.myplanet.lite.dashboard
 
 import kotlinx.coroutines.CoroutineDispatcher
@@ -20,7 +14,6 @@ import org.ole.planet.myplanet.lite.util.DeviceUtils
 import org.ole.planet.myplanet.lite.util.putPlanetAppId
 import java.io.IOException
 
-/** The team or enterprise being visited and where the visit happens. */
 data class TeamVisit(
     val teamId: String,
     val teamName: String?,
@@ -30,10 +23,6 @@ data class TeamVisit(
     val parentCode: String?,
 )
 
-/**
- * Logs team visits in `team_activities` with the fields of Planet's `teamActivity` (plus the device
- * fields myPlanet adds), so Planet's visit counts and "last visit" include visits from this app.
- */
 class TeamActivityLogger(
     private val client: OkHttpClient,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,

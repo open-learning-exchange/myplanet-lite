@@ -1,9 +1,4 @@
 @file:Suppress("DEPRECATION")
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2025-12-28
- */
 
 package org.ole.planet.myplanet.lite
 import android.content.Context

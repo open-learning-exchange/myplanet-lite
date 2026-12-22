@@ -1,9 +1,3 @@
-/*
-Author: Walfre López Prado
-Email: loppra@plataformasinformaticas.com
-Creation date: 2026-08-09
- */
-
 package org.ole.planet.myplanet.lite
 
 import android.graphics.Color
@@ -301,7 +295,6 @@ internal fun TeamsFragment.buildTeamCard(
                 updateBookmarkSelection()
                 if (newSelection != null) recordTeamVisit(team)
             }
-            // Tapping the team's name or row behaves like tapping the selection icon.
             card.setOnClickListener { bookmarkButton.performClick() }
         } else {
             card.setOnClickListener(null)
@@ -492,7 +485,6 @@ internal fun TeamsFragment.cancelJoinRequest(
         }
     }
 
-/** Logs a visit in `team_activities` when the user opens a team or enterprise, as Planet does. */
 internal fun TeamsFragment.recordTeamVisit(team: TeamDocument) {
     val teamId = team.id?.takeIf { it.isNotBlank() } ?: return
     val base = baseUrl?.takeIf { it.isNotBlank() } ?: return

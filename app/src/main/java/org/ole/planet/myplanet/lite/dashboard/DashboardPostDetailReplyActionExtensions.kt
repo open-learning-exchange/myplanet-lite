@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2026-07-08
- */
-
 package org.ole.planet.myplanet.lite.dashboard
 
 import android.net.Uri
@@ -301,7 +295,6 @@ internal suspend fun DashboardPostDetailActivity.buildReplyImageResourceContext(
             ?: parsedCodes?.planetCode
     return VoiceImageResourceContext(
         username = credentials.username,
-        // Planet sets both to the planet the resource was added on; Planet checks sourcePlanet to allow editing
         resideOn = resolvedResideOn,
         sourcePlanet = resolvedResideOn,
         androidId = androidId,

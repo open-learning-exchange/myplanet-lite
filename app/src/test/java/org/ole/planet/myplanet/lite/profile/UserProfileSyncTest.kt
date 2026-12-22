@@ -127,7 +127,6 @@ class UserProfileSyncTest {
                         MockResponse().setResponseCode(200).setBody(jsonResponse)
                     }
                     "/db/_users/org.couchdb.user:avataruser/img" -> {
-                        // Check that cookie was passed
                         assertEquals("cookie123", request.getHeader("Cookie"))
                         MockResponse().setResponseCode(200).setBody(okio.Buffer().write(avatarBytes))
                     }
@@ -174,7 +173,7 @@ class UserProfileSyncTest {
                         MockResponse().setResponseCode(200).setBody(jsonResponse)
                     }
                     "/db/_users/org.couchdb.user:avataruser_fail/img" -> {
-                        MockResponse().setResponseCode(404) // Failed fetch
+                        MockResponse().setResponseCode(404)
                     }
                     else -> MockResponse().setResponseCode(404)
                 }
@@ -192,7 +191,7 @@ class UserProfileSyncTest {
 
         val savedProfile = captor.firstValue
         assertEquals("avataruser_fail", savedProfile.username)
-        assertNull(savedProfile.avatarImage) // Avatar fetch failed, should be null
+        assertNull(savedProfile.avatarImage)
     }
 
     @Test
@@ -346,7 +345,6 @@ class UserProfileSyncTest {
         val baseUrl = mockWebServer.url("/").toString()
 
         assertEquals(UserProfileSync.SessionStatus.UNREACHABLE, userProfileSync.validateSession(baseUrl, "testuser", "my_cookie"))
-        // Port 1 refuses connections, like a server that is down.
         assertEquals(UserProfileSync.SessionStatus.UNREACHABLE, userProfileSync.validateSession("http://127.0.0.1:1/", "testuser", "my_cookie"))
     }
 

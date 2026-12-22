@@ -294,7 +294,7 @@ class SurveyTranslationManagerTest {
         val result = translationManager.translateSurvey(
             baseUrl = "http://example.com",
             survey = survey,
-            targetLanguage = "EN", // mixed case to check normalization
+            targetLanguage = "EN",
             detectedLanguage = "en"
         )
 
@@ -308,7 +308,6 @@ class SurveyTranslationManagerTest {
 
     @Test
     fun `translateSurvey without configuration returns cached result`() = runTest {
-        // Setup cache with some data
         val cachedTranslation = SurveyTranslationManager.TranslatedQuestion(
             body = "Cached Title",
             choices = emptyList()
@@ -323,7 +322,6 @@ class SurveyTranslationManagerTest {
             questions = emptyList()
         )
 
-        // Mock config to return null (failure)
         whenever(configurationRepository.fetchConfiguration(any<String>())).thenReturn(Result.success(null))
 
         val result = translationManager.translateSurvey(
@@ -333,7 +331,7 @@ class SurveyTranslationManagerTest {
             detectedLanguage = "en"
         )
 
-        assertNull(result.sourceLanguage) // Source language isn't detected if no config
+        assertNull(result.sourceLanguage)
         assertEquals("Cached Title", result.titleTranslation)
         assertNull(result.descriptionTranslation)
     }
@@ -356,7 +354,6 @@ class SurveyTranslationManagerTest {
         )
         whenever(configurationRepository.fetchConfiguration(any())).thenReturn(Result.success(config))
 
-        // Mock translate methods for title, description, and questions
         whenever(translationClient.translate(
             text = eq("Test Survey"),
             targetLanguage = eq("es"),
@@ -403,7 +400,6 @@ class SurveyTranslationManagerTest {
             questions = listOf(SurveyQuestion(body = "How are you?"))
         )
 
-        // Mock the ML Kit Task manually since Tasks.forResult() might be problematic in tests with suspendCancellableCoroutine
         val mockTask: Task<String> = mock()
         whenever(languageIdentifier.identifyLanguage(any())).thenReturn(mockTask)
 

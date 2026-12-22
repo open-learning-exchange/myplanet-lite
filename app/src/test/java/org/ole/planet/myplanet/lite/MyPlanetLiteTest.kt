@@ -151,15 +151,12 @@ class MyPlanetLiteTest {
         val activity = controller.get()
         controller.create().start().resume()
 
-        // Call the private method via reflection to ensure the error path is triggered.
         val method = MyPlanetLite::class.java.getDeclaredMethod("attemptStoredSessionRestore", String::class.java)
         method.isAccessible = true
         method.invoke(activity, "https://planet.example.org")
 
-        // Wait for coroutines to execute
         org.robolectric.shadows.ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
 
-        // If it doesn't crash, the exception was caught successfully.
         org.junit.Assert.assertTrue(true)
 
         org.ole.planet.myplanet.lite.auth.AuthDependencies.overrideAuthService(null)

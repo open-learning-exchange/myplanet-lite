@@ -434,11 +434,6 @@ internal class DashboardTeamsOperations(
 
     fun fetchAllUsers(request: FetchUsersRequest): List<UserDocument> = userOperations.fetchAllUsers(request)
 
-    /**
-     * Leaves a team the way myPlanet and Planet do: a leaving leader hands leadership to another
-     * member first (myPlanet), the membership is deleted with its fields kept, and a team left with
-     * no members is archived (Planet's `toggleTeamMembership`).
-     */
     fun leaveTeam(
         baseUrl: String,
         credentials: StoredCredentials?,
@@ -512,8 +507,6 @@ internal class DashboardTeamsOperations(
         if (documentId.isBlank()) throw IOException("Missing document id")
         if (revision.isBlank()) throw IOException("Missing document revision")
 
-        // Planet keeps a deleted request's or membership's fields (teamId, docType, planet codes) so the
-        // deletion still matches the teams replication selector and reaches the other planet.
         val document = fetchTeamsDocument(normalizedBase, credentials, sessionCookie, documentId) ?: return
         if (document.optString("_rev").isBlank()) document.put("_rev", revision)
         document.put("_deleted", true)

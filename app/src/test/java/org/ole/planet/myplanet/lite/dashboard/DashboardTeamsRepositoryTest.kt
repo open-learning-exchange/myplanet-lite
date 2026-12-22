@@ -335,7 +335,6 @@ class DashboardTeamsRepositoryTest {
         assertEquals("sync", body.getString("teamType"))
         assertTrue(body.getLong("createdDate") > 0)
 
-        // Sync team: the profile is checked for an image to replicate (none here, so nothing is written)
         val userLookup = mockWebServer.takeRequest()
         assertEquals("/db/_users/user1?attachments=true", userLookup.path)
         assertEquals(2, mockWebServer.requestCount)

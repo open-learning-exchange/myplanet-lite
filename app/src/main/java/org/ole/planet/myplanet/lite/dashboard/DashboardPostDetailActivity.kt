@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2025-12-12
- */
-
 package org.ole.planet.myplanet.lite.dashboard
 
 import android.app.Activity
@@ -108,7 +102,6 @@ class DashboardPostDetailActivity : org.ole.planet.myplanet.lite.BaseActivity() 
     internal var isUserAdmin: Boolean = false
     internal var currentComments: List<PostDetailItem.Comment> = emptyList()
 
-    /** Total replies of the voice. It can exceed [currentComments], which holds at most [COMMENTS_LIMIT]. */
     internal var totalCommentCount: Int = 0
     internal var isEditingComment: Boolean = false
     internal var editingCommentDocument: NewsDocument? = null

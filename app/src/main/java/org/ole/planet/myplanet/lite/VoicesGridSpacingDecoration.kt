@@ -5,7 +5,6 @@ import android.view.View
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 
-/** Adds a horizontal gap between the columns of the voices feed when it uses more than one column. */
 internal class VoicesGridSpacingDecoration(private val spanCount: Int) : RecyclerView.ItemDecoration() {
     override fun getItemOffsets(
         outRect: Rect,

@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2025-11-24
- */
-
 package org.ole.planet.myplanet.lite.dashboard
 
 import com.squareup.moshi.FromJson
@@ -353,7 +347,6 @@ suspend fun Call.await(): Response {
             try {
                 cancel()
             } catch (ex: Exception) {
-                // Ignore cancel exception
             }
         }
     }

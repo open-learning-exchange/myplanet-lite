@@ -144,18 +144,15 @@ class DashboardResourcesRecordAudioExtensionsTest {
         val buttonContainer = dialogView.getChildAt(1) as FrameLayout
         val recordButton = buttonContainer.getChildAt(1) as ImageButton
 
-        // Start recording
         recordButton.performClick()
         shadowOf(Looper.getMainLooper()).idle()
 
-        // Stop recording
         recordButton.performClick()
         shadowOf(Looper.getMainLooper()).idle()
 
         val positiveButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
         assertTrue(positiveButton.isEnabled)
 
-        // Manually dismiss to avoid triggering unmockable extension functions
         dialog.dismiss()
 
         shadowOf(Looper.getMainLooper()).idle()
@@ -198,14 +195,12 @@ class DashboardResourcesRecordAudioExtensionsTest {
         val buttonContainer = dialogView.getChildAt(1) as FrameLayout
         val recordButton = buttonContainer.getChildAt(1) as ImageButton
 
-        // Start recording
         recordButton.performClick()
 
         shadowOf(Looper.getMainLooper()).idle()
 
         assertNotNull(fragment.mediaRecorder)
 
-        // Mock media recorder to throw exception on stop()
         val mockMediaRecorder = mock(MediaRecorder::class.java)
 
         doThrow(RuntimeException("Stop failed"))
@@ -214,12 +209,10 @@ class DashboardResourcesRecordAudioExtensionsTest {
 
         fragment.mediaRecorder = mockMediaRecorder
 
-        // Stop recording
         recordButton.performClick()
 
         shadowOf(Looper.getMainLooper()).idle()
 
-        // Verify exception was handled and resources were cleaned up
         verify(mockMediaRecorder).reset()
         verify(mockMediaRecorder).release()
 

@@ -46,17 +46,14 @@ class LanguagePreferencesDialogTest {
         val listView = dialog?.listView
         assertNotNull("ListView should be present in the dialog", listView)
 
-        // English is the default, first option
         val prefs = activity.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-        // Let's click the second option "Spanish" (es)
         val indexToSelect = 1
         listView?.performItemClick(listView.getChildAt(indexToSelect), indexToSelect, listView.getItemIdAtPosition(indexToSelect))
 
         val savedLang = prefs.getString("selected_language", null)
         assertEquals("es", savedLang)
 
-        // Assert dialog is dismissed
         assertTrue(dialog?.isShowing == false)
 
         controller.pause().stop().destroy()
@@ -80,8 +77,6 @@ class LanguagePreferencesDialogTest {
 
         cancelButton?.performClick()
 
-        // Robolectric's performClick on an AlertDialog button with a null listener might not automatically dismiss the dialog as it does on a real device.
-        // What's important is that clicking cancel doesn't trigger any preference changes.
         val postLang = currentPrefs.getString("selected_language", null)
         assertEquals(initialLang, postLang)
 
@@ -93,7 +88,6 @@ class LanguagePreferencesDialogTest {
         val controller = Robolectric.buildActivity(TestActivity::class.java).setup()
         val activity = controller.get()
 
-        // Set an unsupported language directly in prefs to trigger fallback logic in dialog
         val prefs = activity.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit().putString("selected_language", "xx").apply()
 
@@ -105,7 +99,6 @@ class LanguagePreferencesDialogTest {
         val listView = dialog?.listView
         assertNotNull("ListView should be present in the dialog", listView)
 
-        // Since "xx" is unsupported, it should default to index 0 (English)
         assertEquals(0, listView?.checkedItemPosition)
 
         controller.pause().stop().destroy()
@@ -124,14 +117,11 @@ class LanguagePreferencesDialogTest {
         val listView = dialog?.listView
         assertNotNull("ListView should be present in the dialog", listView)
 
-        // Make the activity finish before clicking the option
         activity.finish()
 
-        // Let's click the second option "Spanish" (es)
         val indexToSelect = 1
         listView?.performItemClick(listView.getChildAt(indexToSelect), indexToSelect, listView.getItemIdAtPosition(indexToSelect))
 
-        // Assert dialog is dismissed
         assertTrue(dialog?.isShowing == false)
 
         controller.pause().stop().destroy()
@@ -142,7 +132,6 @@ class LanguagePreferencesDialogTest {
         val controller = Robolectric.buildActivity(TestActivity::class.java).setup()
         val activity = controller.get()
 
-        // Set Spanish explicitly
         LanguagePreferences.setSelectedLanguage(activity, "es")
 
         LanguagePreferences.showLanguageSelectionDialog(activity)
@@ -153,11 +142,9 @@ class LanguagePreferencesDialogTest {
         val listView = dialog?.listView
         assertNotNull("ListView should be present in the dialog", listView)
 
-        // Click the Spanish option again (index 1)
         val indexToSelect = 1
         listView?.performItemClick(listView.getChildAt(indexToSelect), indexToSelect, listView.getItemIdAtPosition(indexToSelect))
 
-        // Assert dialog is dismissed
         assertTrue(dialog?.isShowing == false)
 
         controller.pause().stop().destroy()

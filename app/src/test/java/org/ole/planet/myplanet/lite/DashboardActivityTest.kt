@@ -93,7 +93,6 @@ class DashboardActivityTest {
 
     @Test
     fun `isOfflineModeActive returns true when offline mode is active`() {
-        // Default Robolectric behavior is offline
         ActivityScenario.launch<DashboardActivity>(DashboardActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 Shadows.shadowOf(Looper.getMainLooper()).idle()

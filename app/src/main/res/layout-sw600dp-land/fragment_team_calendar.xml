@@ -1,7 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tablet landscape: calendar on the left, selected day and its events on the right.
-     The create button floats over the whole screen (bottom-right, over the agenda column)
-     so it can be dragged anywhere, not only inside one column. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"

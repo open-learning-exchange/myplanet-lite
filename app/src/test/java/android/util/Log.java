@@ -27,14 +27,12 @@ public class Log {
     public static int i(String tag, String msg, Throwable tr) { return 0; }
     public static int w(String tag, String msg) {
         if (shouldSilence(tag, msg)) return 0;
-        // System.out.println("W/" + tag + ": " + msg);
         return 0;
     }
     public static int w(String tag, String msg, Throwable tr) { return 0; }
     public static int w(String tag, Throwable tr) { return 0; }
     public static int e(String tag, String msg) {
         if (shouldSilence(tag, msg)) return 0;
-        // System.err.println("E/" + tag + ": " + msg);
         return 0;
     }
     public static int e(String tag, String msg, Throwable tr) { return 0; }

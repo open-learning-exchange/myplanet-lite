@@ -53,7 +53,6 @@ class IntentUtilsTest {
         val intent = Intent(Intent.ACTION_VIEW).apply {
             data = Uri.parse("myplanetlite://post/path?postId=")
         }
-        // Will fallback to segments
         assertEquals("path", IntentUtils.extractDeepLinkPostId(intent))
     }
 
@@ -91,9 +90,6 @@ class IntentUtilsTest {
 
     @Test
     fun `extractDeepLinkPostId returns null if fallback segment is blank`() {
-        // Note: trailing slash in Uri.parse can result in an empty segment depending on Uri implementation.
-        // Let's create an explicit scenario where the final string is blank.
-        // "takeIf { it.isNotBlank() }"
         val intent = Intent(Intent.ACTION_VIEW).apply {
             data = Uri.parse("myplanetlite://post/%20/")
         }

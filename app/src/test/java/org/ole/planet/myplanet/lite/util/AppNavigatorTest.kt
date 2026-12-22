@@ -124,8 +124,6 @@ class AppNavigatorTest {
         val context: Context = mock()
         val document = DashboardSurveysRepository.SurveyDocument(id = "survey-1")
 
-        // Assuming SurveyWizardActivity.newIntent returns an Intent properly configured
-        // We will just verify it sets the NEW_TASK and CLEAR_TASK flags since other params are encapsulated
         AppNavigator.navigateToSurvey(context, document, "team-1", "Team 1", "https://server.com", true)
 
         argumentCaptor<Intent>().apply {

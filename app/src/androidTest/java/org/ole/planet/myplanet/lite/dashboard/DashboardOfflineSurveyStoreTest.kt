@@ -28,11 +28,9 @@ class DashboardOfflineSurveyStoreTest {
         context = ApplicationProvider.getApplicationContext()
         moshi = Moshi.Builder().addLast(KotlinJsonAdapterFactory()).build()
 
-        // Ensure clean state before tests
         context.deleteDatabase("dashboard_offline_surveys.db")
         context.getSharedPreferences("dashboard_offline_surveys", Context.MODE_PRIVATE).edit().clear().commit()
 
-        // Pass both context and explicit moshi instance as mentioned in prompt
         val testDispatcher = UnconfinedTestDispatcher()
         store = DashboardOfflineSurveyStore(context, testDispatcher, moshi)
     }
@@ -114,7 +112,7 @@ class DashboardOfflineSurveyStoreTest {
     fun testGetSavedSurveyRevisions() = runBlocking {
         val doc1 = SurveyDocument(id = "s1", rev = "1-a", teamId = "t1")
         val doc2 = SurveyDocument(id = "s2", rev = "1-b", teamId = "t2")
-        val doc3 = SurveyDocument(id = "s3", rev = null, teamId = "t1") // null rev
+        val doc3 = SurveyDocument(id = "s3", rev = null, teamId = "t1")
 
         store.saveSurvey(doc1, null)
         store.saveSurvey(doc2, null)

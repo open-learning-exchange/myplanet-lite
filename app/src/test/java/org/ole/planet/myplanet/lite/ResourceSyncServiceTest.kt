@@ -46,10 +46,10 @@ class ResourceSyncServiceTest {
         )
         val doc2 = ResourceDocument(
             id = "id2",
-            title = "", // empty title should fallback to filename
+            title = "",
             filename = "file2.pdf",
             createdDate = null,
-            mediaType = null, // should fallback to PDF
+            mediaType = null,
             isDownloadable = "true",
             attachments = null
         )
@@ -64,7 +64,7 @@ class ResourceSyncServiceTest {
             sortDescending = eq(false),
             limit = eq(100),
             skip = eq(0)
-        )).doReturn(Result.success(listOf(doc1, doc2, doc1DuplicateWithDifferentFile))) // doc1 repeated by id
+        )).doReturn(Result.success(listOf(doc1, doc2, doc1DuplicateWithDifferentFile)))
 
         val mockFile = mock<File>()
         whenever(mockFile.exists()).doReturn(true)
@@ -82,7 +82,7 @@ class ResourceSyncServiceTest {
             existingKeys = setOf()
         )
 
-        assertEquals(2, result.page.size) // duplicate filtered out
+        assertEquals(2, result.page.size)
 
         val ui1 = result.page[0]
         assertEquals("id1", ui1.id)
@@ -95,11 +95,11 @@ class ResourceSyncServiceTest {
 
         val ui2 = result.page[1]
         assertEquals("id2", ui2.id)
-        assertEquals("file2.pdf", ui2.name) // fallback to filename
+        assertEquals("file2.pdf", ui2.name)
         assertEquals("file2.pdf", ui2.filename)
-        assertEquals("PDF", ui2.type) // fallback
+        assertEquals("PDF", ui2.type)
         assertFalse(ui2.isDownloaded)
-        assertTrue(ui2.isDownloadable) // "true" parsed to true
+        assertTrue(ui2.isDownloadable)
     }
 
     @Test
@@ -123,7 +123,7 @@ class ResourceSyncServiceTest {
             existingKeys = setOf(existingKey)
         )
 
-        assertTrue(result.page.isEmpty()) // Filtered out
+        assertTrue(result.page.isEmpty())
     }
 
     @Test
@@ -161,9 +161,7 @@ class ResourceSyncServiceTest {
         )
 
         assertEquals(2, result.size)
-        // First should be the downloaded one (retained from input)
         assertEquals(downloadedResource, result[0])
-        // Second should be doc2
         assertEquals("id2", result[1].id)
     }
 

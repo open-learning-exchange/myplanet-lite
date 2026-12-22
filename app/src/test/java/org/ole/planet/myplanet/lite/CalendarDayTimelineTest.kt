@@ -57,6 +57,6 @@ class CalendarDayTimelineTest {
         val row = nine.getChildAt(0) as LinearLayout
         val cards = row.getChildAt(1) as LinearLayout
         assertEquals("Meeting", (cards.getChildAt(0) as TextView).text)
-        assertEquals(2, nine.childCount) // Content and the clock overlay.
+        assertEquals(2, nine.childCount)
     }
 }

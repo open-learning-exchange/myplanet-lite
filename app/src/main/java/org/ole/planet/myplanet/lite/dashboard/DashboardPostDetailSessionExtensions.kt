@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2026-07-08
- */
-
 package org.ole.planet.myplanet.lite.dashboard
 
 import android.app.Activity
@@ -197,7 +191,6 @@ internal fun DashboardPostDetailActivity.updateItems(comments: List<PostDetailIt
     submitItems(currentComments)
 }
 
-/** Hands the current number of replies back to the feed that opened this voice. */
 internal fun DashboardPostDetailActivity.publishCommentCount(count: Int) {
     totalCommentCount = count.coerceAtLeast(0)
     val data =

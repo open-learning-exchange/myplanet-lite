@@ -18,11 +18,6 @@ import kotlinx.coroutines.withContext
 import org.ole.planet.myplanet.lite.dashboard.TeamCoverImage
 import org.ole.planet.myplanet.lite.dashboard.VoiceImageFactory
 
-/**
- * Lets the create-team dialog pick a cover image from the gallery, mirroring myPlanet's
- * TeamCoverPicker. The image is EXIF-oriented, downscaled and re-encoded as JPEG before upload.
- * Must be constructed while the fragment is being created so the result launcher registers in time.
- */
 internal class CreateTeamCoverPicker(private val fragment: Fragment) {
     var cover: TeamCoverImage? = null
         private set

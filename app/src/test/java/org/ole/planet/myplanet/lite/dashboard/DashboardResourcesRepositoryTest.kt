@@ -114,11 +114,11 @@ class DashboardResourcesRepositoryTest {
     @Test
     fun createAndUploadResourceSequence_success() = runTest {
         server.enqueue(MockResponse().setResponseCode(200).setBody("""{"teamPlanetCode":"remote-planet","teamType":"sync"}"""))
-        server.enqueue(MockResponse().setResponseCode(201).setBody("{\"id\": \"res1\", \"rev\": \"1-abc\"}")) // Create
-        server.enqueue(MockResponse().setResponseCode(200).setBody("{\"id\": \"res1\", \"rev\": \"2-def\"}")) // Update
-        server.enqueue(MockResponse().setResponseCode(201).setBody("{\"ok\": true}")) // Upload
-        server.enqueue(MockResponse().setResponseCode(201).setBody("{\"id\": \"team1\", \"rev\": \"1-ghi\"}")) // Team link
-        server.enqueue(MockResponse().setResponseCode(201).setBody("{\"id\": \"send1\", \"rev\": \"1-jkl\"}")) // Send item
+        server.enqueue(MockResponse().setResponseCode(201).setBody("{\"id\": \"res1\", \"rev\": \"1-abc\"}"))
+        server.enqueue(MockResponse().setResponseCode(200).setBody("{\"id\": \"res1\", \"rev\": \"2-def\"}"))
+        server.enqueue(MockResponse().setResponseCode(201).setBody("{\"ok\": true}"))
+        server.enqueue(MockResponse().setResponseCode(201).setBody("{\"id\": \"team1\", \"rev\": \"1-ghi\"}"))
+        server.enqueue(MockResponse().setResponseCode(201).setBody("{\"id\": \"send1\", \"rev\": \"1-jkl\"}"))
 
         val payload = JSONObject().put("title", "Test Resource")
         val request = DashboardResourcesRepository.CreateAndUploadResourceRequest(
@@ -141,12 +141,10 @@ class DashboardResourcesRepositoryTest {
         assertEquals("/db/teams/team-abc", teamLookup.path)
         assertEquals("test-cookie", teamLookup.getHeader("Cookie"))
 
-        // Verify Create Request
         val createReq = server.takeRequest()
         assertEquals("/db/resources", createReq.path)
         assertEquals("POST", createReq.method)
 
-        // Verify Update Request
         val updateReq = server.takeRequest()
         assertEquals("/db/resources/res1", updateReq.path)
         assertEquals("PUT", updateReq.method)
@@ -154,13 +152,11 @@ class DashboardResourcesRepositoryTest {
         assertEquals("res1.pdf", updateBody.getString("filename"))
         assertEquals("pdf", updateBody.getString("mediaType"))
 
-        // Verify Upload Request
         val uploadReq = server.takeRequest()
         assertEquals("/db/resources/res1/res1.pdf?rev=2-def", uploadReq.path)
         assertEquals("PUT", uploadReq.method)
         assertEquals("application/pdf", uploadReq.getHeader("Content-Type"))
 
-        // Verify Team Link Request
         val teamReq = server.takeRequest()
         assertEquals("/db/teams", teamReq.path)
         assertEquals("POST", teamReq.method)
@@ -172,7 +168,6 @@ class DashboardResourcesRepositoryTest {
         assertEquals("sync", teamBody.getString("teamType"))
         assertEquals("planet-xyz", teamBody.getString("sourcePlanet"))
 
-        // The team belongs to another planet, so the resource is queued for it like Planet does
         val sendReq = server.takeRequest()
         assertEquals("/db/send_items", sendReq.path)
         assertEquals("POST", sendReq.method)
@@ -187,10 +182,10 @@ class DashboardResourcesRepositoryTest {
     @Test
     fun createAndUploadResourceSequence_sameServerTeam_doesNotQueueSendItem() = runTest {
         server.enqueue(MockResponse().setResponseCode(200).setBody("""{"teamPlanetCode":"planet-xyz","teamType":"local"}"""))
-        server.enqueue(MockResponse().setResponseCode(201).setBody("{\"id\": \"res1\", \"rev\": \"1-abc\"}")) // Create
-        server.enqueue(MockResponse().setResponseCode(200).setBody("{\"id\": \"res1\", \"rev\": \"2-def\"}")) // Update
-        server.enqueue(MockResponse().setResponseCode(201).setBody("{\"ok\": true}")) // Upload
-        server.enqueue(MockResponse().setResponseCode(201).setBody("{\"id\": \"team1\", \"rev\": \"1-ghi\"}")) // Team link
+        server.enqueue(MockResponse().setResponseCode(201).setBody("{\"id\": \"res1\", \"rev\": \"1-abc\"}"))
+        server.enqueue(MockResponse().setResponseCode(200).setBody("{\"id\": \"res1\", \"rev\": \"2-def\"}"))
+        server.enqueue(MockResponse().setResponseCode(201).setBody("{\"ok\": true}"))
+        server.enqueue(MockResponse().setResponseCode(201).setBody("{\"id\": \"team1\", \"rev\": \"1-ghi\"}"))
 
         val request = DashboardResourcesRepository.CreateAndUploadResourceRequest(
             baseUrl = server.url("/").toString(),
@@ -212,10 +207,10 @@ class DashboardResourcesRepositoryTest {
     @Test
     fun createAndUploadResourceSequence_reportsTeamLinkFailure() = runTest {
         server.enqueue(MockResponse().setResponseCode(200).setBody("""{"teamPlanetCode":"planet","teamType":"local"}"""))
-        server.enqueue(MockResponse().setResponseCode(201).setBody("{\"id\": \"res1\", \"rev\": \"1-abc\"}")) // Create
-        server.enqueue(MockResponse().setResponseCode(200).setBody("{\"id\": \"res1\", \"rev\": \"2-def\"}")) // Update
-        server.enqueue(MockResponse().setResponseCode(201).setBody("{\"ok\": true}")) // Upload
-        server.enqueue(MockResponse().setResponseCode(500).setBody("{\"error\": \"server_error\"}")) // Team link fails
+        server.enqueue(MockResponse().setResponseCode(201).setBody("{\"id\": \"res1\", \"rev\": \"1-abc\"}"))
+        server.enqueue(MockResponse().setResponseCode(200).setBody("{\"id\": \"res1\", \"rev\": \"2-def\"}"))
+        server.enqueue(MockResponse().setResponseCode(201).setBody("{\"ok\": true}"))
+        server.enqueue(MockResponse().setResponseCode(500).setBody("{\"error\": \"server_error\"}"))
 
         val payload = JSONObject().put("title", "Test Resource")
         val request = DashboardResourcesRepository.CreateAndUploadResourceRequest(
@@ -234,11 +229,11 @@ class DashboardResourcesRepositoryTest {
         val result = repository.createAndUploadResourceSequence(request)
         assertTrue(result.isFailure)
 
-        server.takeRequest() // Team lookup
-        server.takeRequest() // Create
-        server.takeRequest() // Update
-        server.takeRequest() // Upload
-        server.takeRequest() // Team link
+        server.takeRequest()
+        server.takeRequest()
+        server.takeRequest()
+        server.takeRequest()
+        server.takeRequest()
     }
 
     @Test

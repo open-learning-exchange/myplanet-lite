@@ -990,7 +990,6 @@ class DashboardResourcesMediaUtilsTest {
         `when`(fragment.resources).thenReturn(resources)
         `when`(resources.getStringArray(R.array.signup_language_options)).thenReturn(arrayOf("English", "Spanish"))
 
-        // Mock URI display name
         `when`(context.contentResolver).thenReturn(contentResolver)
         val cursor = mock(Cursor::class.java)
         `when`(contentResolver.query(uri, null, null, null, null)).thenReturn(cursor)
@@ -998,11 +997,9 @@ class DashboardResourcesMediaUtilsTest {
         `when`(cursor.moveToFirst()).thenReturn(true)
         `when`(cursor.getString(0)).thenReturn("test_file.mp4")
 
-        // Mock Credentials
         val credentials = StoredCredentials("test_user", "test_pass")
         ProfileCredentialsStore.setSessionCredentials(credentials)
 
-        // Mock Server Preferences
         val sharedPrefs = mock(android.content.SharedPreferences::class.java)
         `when`(sharedPrefs.getString("server_code", null)).thenReturn("test_planet")
         SecurePreferencesProvider.injectedPreferences = sharedPrefs
@@ -1016,7 +1013,6 @@ class DashboardResourcesMediaUtilsTest {
         assertEquals("test_user", result.username)
         assertEquals("test_planet", result.planetCode)
 
-        // Cleanup
         ProfileCredentialsStore.setSessionCredentials(null)
         SecurePreferencesProvider.injectedPreferences = null
     }
@@ -1039,7 +1035,6 @@ class DashboardResourcesMediaUtilsTest {
         `when`(fragment.resources).thenReturn(resources)
         `when`(resources.getStringArray(R.array.signup_language_options)).thenReturn(arrayOf("English"))
 
-        // Mock URI with empty display name to use default
         `when`(context.contentResolver).thenReturn(contentResolver)
         val cursor = mock(Cursor::class.java)
         `when`(contentResolver.query(uri, null, null, null, null)).thenReturn(cursor)
@@ -1048,7 +1043,6 @@ class DashboardResourcesMediaUtilsTest {
         `when`(cursor.getString(0)).thenReturn("")
 
 
-        // Mock empty credentials
         ProfileCredentialsStore.setSessionCredentials(null)
         val mockPrefs = mock(android.content.SharedPreferences::class.java)
         val mockEditor = mock(android.content.SharedPreferences.Editor::class.java)
@@ -1056,7 +1050,6 @@ class DashboardResourcesMediaUtilsTest {
         `when`(mockEditor.putString(org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyString())).thenReturn(mockEditor)
         `when`(mockEditor.remove(org.mockito.ArgumentMatchers.anyString())).thenReturn(mockEditor)
 
-        // Needed for credentials fallback to securePrefs
         `when`(mockPrefs.getString("remembered_username", null)).thenReturn(null)
         `when`(mockPrefs.getString(org.ole.planet.myplanet.lite.dashboard.DashboardServerPreferences.KEY_SERVER_CODE, null)).thenReturn("")
         `when`(mockPrefs.getString("server_code", null)).thenReturn(null)
@@ -1073,11 +1066,6 @@ class DashboardResourcesMediaUtilsTest {
 
         SecurePreferencesProvider.injectedPreferences = null
     }
-
-
-    // Testing oversized file size for transcodeAudio and transcodeVideoToMp4 requires integration with Transformer
-    // which is hard to unit test thoroughly with robolectric without a proper mock of the static MediaItem / Transformer.
-    // However, we can test that copyUriToTempFile correctly cleans up on exception.
 
 
     @Test

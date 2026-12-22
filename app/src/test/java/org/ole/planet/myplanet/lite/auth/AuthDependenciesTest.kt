@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2025-11-20
- */
-
 package org.ole.planet.myplanet.lite.auth
 
 import android.content.Context

@@ -11,16 +11,9 @@ import org.ole.planet.myplanet.lite.surveys.SurveyTranslationCache
 
 private const val ORIGINAL_LANGUAGE = "original"
 
-// Rows where SurveyTranslationManager caches the title and description (its TITLE_INDEX and
-// DESCRIPTION_INDEX, which are private to it).
 private const val CACHED_TITLE_INDEX = -1
 private const val CACHED_DESCRIPTION_INDEX = -2
 
-/**
- * Shows, on the first screen, the languages this survey was already translated to on this device
- * (plus the original). Picking one only changes what is shown: nothing is saved and the answers
- * still go against the original survey.
- */
 internal suspend fun SurveyWizardFragment.setupSurveyLanguagePicker() {
     val survey = document ?: return
     val surveyId = survey.id ?: survey.sourceSurveyId ?: return

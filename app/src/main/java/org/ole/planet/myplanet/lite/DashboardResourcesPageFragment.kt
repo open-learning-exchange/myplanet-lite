@@ -35,8 +35,6 @@ import org.ole.planet.myplanet.lite.databinding.ItemDashboardResourceExplorerBin
 class DashboardResourcesPageFragment : Fragment(R.layout.fragment_dashboard_resources_page) {
     companion object {
         private const val ARG_IS_TEAM_RESOURCES = "arg_is_team_resources"
-        // Pages of 50, like iOS: asking for 1000 full documents at once made the
-        // community list slow and could time out, which left it empty.
         internal const val MAIN_RESOURCES_PAGE_SIZE = 50
         internal const val TEAM_RESOURCES_LIMIT = 1000
         private const val DOUBLE_TAP_WINDOW_MS = 350L

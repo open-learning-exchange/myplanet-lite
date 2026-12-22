@@ -123,7 +123,6 @@ class DashboardCoursesRepositoryTest {
 
     @Test
     fun joinCourse_keepsOtherShelfFields() = runTest {
-        // The shelf is always read again, so fields Planet keeps there survive the update
         val shelfJson = "{\"_id\": \"org.couchdb.user:testuser\", \"_rev\": \"1-abc\", \"courseIds\": [\"c1\"], " +
             "\"resourceIds\": [\"r1\"], \"meetupIds\": [\"m1\"], \"myTeamIds\": [\"t1\"]}"
         mockWebServer.enqueue(MockResponse().setBody(shelfJson).setResponseCode(200))
@@ -170,7 +169,6 @@ class DashboardCoursesRepositoryTest {
         val bulk = mockWebServer.takeRequest()
         assertEquals("/db/courses_progress/_bulk_docs", bulk.path)
         val docs = org.json.JSONObject(bulk.body.readUtf8()).getJSONArray("docs")
-        // Step 1 already matches; step 2 is merged and passed, its duplicate deleted; step 3 is new
         assertEquals(3, docs.length())
         val merged = docs.getJSONObject(0)
         assertEquals("p2", merged.getString("_id"))
@@ -188,11 +186,9 @@ class DashboardCoursesRepositoryTest {
 
     @Test
     fun joinCourse_success_noCache() = runTest {
-        // Enqueue fetchShelfDocument response
         val shelfJson = "{\"_id\": \"org.couchdb.user:testuser\", \"_rev\": \"1-abc\", \"courseIds\": [\"c1\"]}"
         mockWebServer.enqueue(MockResponse().setBody(shelfJson).setResponseCode(200))
 
-        // Enqueue the PUT response
         val putResponse = "{\"ok\": true, \"id\": \"org.couchdb.user:testuser\", \"rev\": \"2-def\"}"
         mockWebServer.enqueue(MockResponse().setBody(putResponse).setResponseCode(200))
 
@@ -300,7 +296,6 @@ class DashboardCoursesRepositoryTest {
         val req1 = mockWebServer.takeRequest()
         val req2 = mockWebServer.takeRequest()
 
-        // Assert we hit the right endpoints
         val paths = listOf(req1.path, req2.path)
         assertTrue(paths.contains("/db/resources/res1/file1.pdf"))
         assertTrue(paths.contains("/db/images/img1.png"))

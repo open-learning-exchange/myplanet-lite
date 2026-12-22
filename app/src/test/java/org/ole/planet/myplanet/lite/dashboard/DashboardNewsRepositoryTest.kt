@@ -29,7 +29,6 @@ class DashboardNewsRepositoryTest {
         repository = DashboardNewsRepository(
             client = OkHttpClient.Builder().build(),
             moshi = Moshi.Builder().addLast(KotlinJsonAdapterFactory()).build(),
-            /* using default dispatcher */
         )
     }
 
