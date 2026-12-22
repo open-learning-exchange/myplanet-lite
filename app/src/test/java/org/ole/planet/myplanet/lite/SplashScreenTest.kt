@@ -17,6 +17,7 @@ import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -26,6 +27,7 @@ import org.ole.planet.myplanet.lite.auth.AuthResult
 import org.ole.planet.myplanet.lite.auth.AuthService
 import org.ole.planet.myplanet.lite.auth.UserCredentials
 import org.ole.planet.myplanet.lite.profile.ProfileCredentialsStore
+import org.ole.planet.myplanet.lite.profile.StoredCredentials
 import org.ole.planet.myplanet.lite.profile.UserProfile
 import org.ole.planet.myplanet.lite.profile.UserProfileDatabase
 import org.ole.planet.myplanet.lite.util.SecurePreferencesProvider
@@ -47,6 +49,8 @@ class SplashScreenTest {
         context = ApplicationProvider.getApplicationContext()
         mockPrefs = context.getSharedPreferences("mock_prefs", Context.MODE_PRIVATE)
         SecurePreferencesProvider.injectedPreferences = mockPrefs
+        mockPrefs.edit().clear().commit()
+        ProfileCredentialsStore.setSessionCredentials(null)
         UserProfileDatabase.getInstance(context).clearProfile()
         AuthDependencies.overrideAuthService(MockAuthService())
 
@@ -56,6 +60,7 @@ class SplashScreenTest {
 
     @After
     fun tearDown() {
+        ProfileCredentialsStore.setSessionCredentials(null)
         SecurePreferencesProvider.resetForTesting()
         AuthDependencies.resetForTesting()
         UserProfileDatabase.getInstance(context).clearProfile()
@@ -89,6 +94,38 @@ class SplashScreenTest {
         } else {
             shadowConnectivityManager.setActiveNetworkInfo(null)
             shadowConnectivityManager.setDefaultNetworkActive(false)
+        }
+    }
+
+    private fun rememberCredentials() {
+        mockPrefs
+            .edit()
+            .putBoolean(MyPlanetLite.KEY_REMEMBER_CREDENTIALS, true)
+            .putString(MyPlanetLite.KEY_REMEMBERED_USERNAME, "testuser")
+            .putString(ProfileCredentialsStore.getPasswordKey("testuser"), "secret")
+            .commit()
+    }
+
+    private fun assertUnrememberedSessionRequiresLogin(isOnline: Boolean) {
+        val baseUrl = mockWebServer.url("/").toString()
+        mockPrefs.edit().putString("server_url", baseUrl).commit()
+        val mockAuth = MockAuthService()
+        mockAuth.storedToken = "valid_token"
+        AuthDependencies.overrideAuthService(mockAuth)
+        UserProfileDatabase.getInstance(context).saveProfile(createTestUserProfile())
+        setNetworkState(isOnline)
+        val launcherIntent =
+            Intent(context, SplashScreen::class.java)
+                .setAction(Intent.ACTION_MAIN)
+                .addCategory(Intent.CATEGORY_LAUNCHER)
+
+        ActivityScenario.launch<SplashScreen>(launcherIntent).use { scenario ->
+            val nextIntent = waitForNextIntent(scenario)
+            assertEquals(MyPlanetLite::class.java.name, nextIntent?.component?.className)
+            assertTrue(mockAuth.isLoggedOut)
+            assertNull(UserProfileDatabase.getInstance(context).getProfile())
+            assertEquals(0, mockWebServer.requestCount)
+            Shadows.shadowOf(Looper.getMainLooper()).idle()
         }
     }
 
@@ -206,6 +243,7 @@ class SplashScreenTest {
         AuthDependencies.overrideAuthService(mockAuth)
 
         UserProfileDatabase.getInstance(context).saveProfile(createTestUserProfile())
+        rememberCredentials()
         setNetworkState(false)
 
         ActivityScenario.launch(SplashScreen::class.java).use { scenario ->
@@ -227,6 +265,7 @@ class SplashScreenTest {
         AuthDependencies.overrideAuthService(mockAuth)
 
         UserProfileDatabase.getInstance(context).saveProfile(createTestUserProfile())
+        rememberCredentials()
         setNetworkState(true)
 
         routeRequests(
@@ -258,6 +297,7 @@ class SplashScreenTest {
         AuthDependencies.overrideAuthService(mockAuth)
 
         UserProfileDatabase.getInstance(context).saveProfile(createTestUserProfile())
+        rememberCredentials()
         setNetworkState(true)
 
         routeRequests(
@@ -336,6 +376,50 @@ class SplashScreenTest {
     }
 
     @Test
+    fun `test splash screen ends unremembered session when online`() {
+        assertUnrememberedSessionRequiresLogin(isOnline = true)
+    }
+
+    @Test
+    fun `test splash screen ends unremembered session when offline`() {
+        assertUnrememberedSessionRequiresLogin(isOnline = false)
+    }
+
+    @Test
+    fun `test splash screen ends unremembered session when reopened from launcher`() {
+        ProfileCredentialsStore.setSessionCredentials(StoredCredentials("testuser", "secret"))
+
+        assertUnrememberedSessionRequiresLogin(isOnline = true)
+
+        assertNull(ProfileCredentialsStore.getStoredCredentials(context))
+    }
+
+    @Test
+    fun `test splash screen keeps unremembered session when opened from inside the app`() {
+        val baseUrl = mockWebServer.url("/").toString()
+        mockPrefs.edit().putString("server_url", baseUrl).commit()
+        ProfileCredentialsStore.setSessionCredentials(StoredCredentials("testuser", "secret"))
+        val mockAuth = MockAuthService()
+        mockAuth.storedToken = "valid_token"
+        AuthDependencies.overrideAuthService(mockAuth)
+        UserProfileDatabase.getInstance(context).saveProfile(createTestUserProfile())
+        setNetworkState(true)
+        routeRequests(
+            mapOf(
+                "/db/_session" to MockResponse().setResponseCode(200).setBody("{\"ok\":true,\"userCtx\":{\"name\":\"testuser\",\"roles\":[]}}"),
+                "/db/_users/org.couchdb.user:testuser" to profileResponse(),
+            ),
+        )
+
+        ActivityScenario.launch<SplashScreen>(Intent(context, SplashScreen::class.java)).use { scenario ->
+            val nextIntent = waitForNextIntent(scenario)
+            assertEquals(DashboardActivity::class.java.name, nextIntent?.component?.className)
+            assertEquals(false, mockAuth.isLoggedOut)
+            Shadows.shadowOf(Looper.getMainLooper()).idle()
+        }
+    }
+
+    @Test
     fun `test splash screen routes to MyPlanetLite when session is rejected`() {
         val baseUrl = mockWebServer.url("/").toString()
         mockPrefs.edit().putString("server_url", baseUrl).commit()
@@ -344,6 +428,7 @@ class SplashScreenTest {
         AuthDependencies.overrideAuthService(mockAuth)
 
         UserProfileDatabase.getInstance(context).saveProfile(createTestUserProfile())
+        rememberCredentials()
         setNetworkState(true)
 
         mockWebServer.enqueue(MockResponse().setResponseCode(401))

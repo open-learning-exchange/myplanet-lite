@@ -11,6 +11,9 @@ import com.google.android.material.appbar.MaterialToolbar
 import io.noties.markwon.Markwon
 
 class PrivacyPolicyActivity : BaseActivity() {
+    override val requiresSession: Boolean
+        get() = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         applyDeviceOrientationLock()

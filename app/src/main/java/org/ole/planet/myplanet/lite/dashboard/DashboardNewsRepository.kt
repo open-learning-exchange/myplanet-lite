@@ -55,7 +55,9 @@ class DashboardNewsRepository(
                     val body = response.body.string()
                     val page = parseFeedPage(body, query.limit)
                     if (isFirstPage(query)) {
-                        cacheFileFor(normalizedBase, json)?.let { file -> runCatching { file.writeText(body) } }
+                        cacheFileFor(normalizedBase, json)?.let { file ->
+                            val _ = runCatching { file.writeText(body) }
+                        }
                     }
                     page
                 }

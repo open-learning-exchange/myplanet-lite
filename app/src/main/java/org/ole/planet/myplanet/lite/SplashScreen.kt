@@ -35,6 +35,9 @@ import java.util.UUID
 import kotlin.time.Duration.Companion.milliseconds
 
 class SplashScreen : BaseActivity() {
+    override val requiresSession: Boolean
+        get() = false
+
     private val connectivityClient: OkHttpClient by lazy { OkHttpClient.Builder().build() }
     private val connectivityMoshi: Moshi by lazy { Moshi.Builder().build() }
     private val serverConnectivityRepository: ServerConnectivityRepository by lazy {
@@ -54,6 +57,9 @@ class SplashScreen : BaseActivity() {
             finish()
             return
         }
+        if (savedInstanceState == null && isLauncherIntent(intent)) {
+            ProfileCredentialsStore.setSessionCredentials(null)
+        }
         applyDeviceOrientationLock()
         cacheDeviceIdentifiers()
         enableEdgeToEdge()
@@ -67,15 +73,12 @@ class SplashScreen : BaseActivity() {
         }
     }
 
-    private fun shouldReturnToExistingTask(launchIntent: Intent?): Boolean {
-        if (isTaskRoot) {
-            return false
-        }
-        val isLauncherIntent =
-            launchIntent?.action == Intent.ACTION_MAIN &&
-                launchIntent.hasCategory(Intent.CATEGORY_LAUNCHER)
-        return isLauncherIntent
-    }
+    private fun shouldReturnToExistingTask(launchIntent: Intent?): Boolean =
+        !isTaskRoot && isLauncherIntent(launchIntent)
+
+    private fun isLauncherIntent(launchIntent: Intent?): Boolean =
+        launchIntent?.action == Intent.ACTION_MAIN &&
+            launchIntent.hasCategory(Intent.CATEGORY_LAUNCHER)
 
     private fun startLogoAnimation() {
         animateLogo()
@@ -166,6 +169,11 @@ class SplashScreen : BaseActivity() {
         if (storedToken.isNullOrBlank()) {
             return DashboardLaunchMode.NONE
         }
+        if (!hasUsableCredentials()) {
+            authService.logout()
+            withContext(Dispatchers.IO) { userProfileDatabase.clearProfile() }
+            return DashboardLaunchMode.NONE
+        }
         val cachedUsername =
             withContext(Dispatchers.IO) {
                 userProfileDatabase.getProfile(includeLargeFields = false)?.username
@@ -194,6 +202,11 @@ class SplashScreen : BaseActivity() {
             }
         }
     }
+
+    private suspend fun hasUsableCredentials(): Boolean =
+        withContext(Dispatchers.IO) {
+            ProfileCredentialsStore.getStoredCredentials(applicationContext) != null
+        }
 
     private fun refreshProfileInBackground(baseUrl: String, username: String, sessionCookie: String) {
         val sync = userProfileSync

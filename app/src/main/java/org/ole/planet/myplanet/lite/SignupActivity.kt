@@ -30,6 +30,9 @@ import org.ole.planet.myplanet.lite.util.SecurePreferencesProvider
 import org.ole.planet.myplanet.lite.util.putPlanetAppId
 
 class SignupActivity : BaseActivity() {
+    override val requiresSession: Boolean
+        get() = false
+
     internal var imeInsetBottom: Int = 0
     internal var birthDateSelection: Long? = null
 

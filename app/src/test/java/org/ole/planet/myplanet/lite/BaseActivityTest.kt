@@ -22,6 +22,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.ole.planet.myplanet.lite.profile.ProfileCredentialsStore
 import org.ole.planet.myplanet.lite.util.SecurePreferencesProvider
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
@@ -61,6 +62,31 @@ class BaseActivityTest {
     @After
     fun tearDown() {
         unmockkObject(SecurePreferencesProvider)
+    }
+
+    private fun assertRestoredActivityFinishes(storedValue: String?, expected: Boolean) {
+        val credentialPreferences = mockk<SharedPreferences>(relaxed = true)
+        every { credentialPreferences.getString(any(), any()) } returns storedValue
+        every { SecurePreferencesProvider.getEncryptedPreferences(any(), any(), any()) } returns credentialPreferences
+        ProfileCredentialsStore.setSessionCredentials(null)
+
+        val controller = Robolectric.buildActivity(TestActivity::class.java).create(Bundle())
+        val activity = controller.get()
+        val nextIntent = Shadows.shadowOf(activity).nextStartedActivity
+
+        assertEquals(expected, activity.isFinishing)
+        assertEquals(if (expected) SplashScreen::class.java.name else null, nextIntent?.component?.className)
+        controller.destroy()
+    }
+
+    @Test
+    fun testRestoredActivityReturnsToSplashWithoutCredentials() {
+        assertRestoredActivityFinishes(storedValue = null, expected = true)
+    }
+
+    @Test
+    fun testRestoredActivityStaysOpenWithCredentials() {
+        assertRestoredActivityFinishes(storedValue = "stored", expected = false)
     }
 
     @Test

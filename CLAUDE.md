@@ -51,7 +51,7 @@ Localisation: every user-visible string lives under `res/values-{ar,es,fr,hi,ne,
 
 ## Conventions
 
-- Kotlin code style is `official` (`gradle.properties`). Files typically start with a short author/date header comment — match it when creating new files in the same package.
+- Kotlin code style is `official` (`gradle.properties`). Do not add comments to the code.
 - Do not edit `local.properties` (it holds a machine-specific `sdk.dir`) or commit it.
 - `android.useAndroidX=true`, `android.nonTransitiveRClass=true` — import `R` from `org.ole.planet.myplanet.lite.R`, not transitively from libraries.
 - CI (`.github/workflows/build.yml`, `test.yml`) runs on every branch push except `master`; keep `assembleDebug` and `testDebugUnitTest` green before pushing.
