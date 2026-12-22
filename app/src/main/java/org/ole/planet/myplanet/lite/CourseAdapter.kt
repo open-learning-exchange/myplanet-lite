@@ -8,6 +8,7 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.annotation.StringRes
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -38,6 +39,8 @@ class CourseAdapter(
             val isDownloaded: Boolean,
             val downloadProgress: DownloadProgress?
         ) : CourseListItem()
+
+        data class Empty(@param:StringRes val messageRes: Int) : CourseListItem()
     }
 
     data class DownloadProgress(val completed: Int, val total: Int)
@@ -49,6 +52,7 @@ class CourseAdapter(
     private var selectedCategory = 0
     private var activeTagCourseIds: Set<String>? = null
     private var pendingImageRefresh = false
+    private var emptyMessageRes: Int? = null
     var onCourseClick: ((CourseItem) -> Unit)? = null
     var onCourseDownloadClick: ((CourseItem) -> Unit)? = null
     var onCourseDeleteClick: ((CourseItem) -> Unit)? = null
@@ -59,30 +63,40 @@ class CourseAdapter(
     }
 
     override fun getItemViewType(position: Int): Int {
-        return if (getItem(position) is CourseListItem.Header) VIEW_TYPE_HEADER else VIEW_TYPE_ITEM
+        return when (getItem(position)) {
+            is CourseListItem.Header -> VIEW_TYPE_HEADER
+            is CourseListItem.Empty -> VIEW_TYPE_EMPTY
+            else -> VIEW_TYPE_ITEM
+        }
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
-        return if (viewType == VIEW_TYPE_HEADER) {
-            HeaderViewHolder(inflater.inflate(R.layout.item_dashboard_course_header, parent, false))
-        } else {
-            CourseViewHolder(inflater.inflate(R.layout.item_dashboard_course_card, parent, false))
+        return when (viewType) {
+            VIEW_TYPE_HEADER -> HeaderViewHolder(inflater.inflate(R.layout.item_dashboard_course_header, parent, false))
+            VIEW_TYPE_EMPTY -> CourseEmptyViewHolder(inflater.inflate(R.layout.item_dashboard_course_empty, parent, false))
+            else -> CourseViewHolder(inflater.inflate(R.layout.item_dashboard_course_card, parent, false))
         }
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val item = getItem(position)
         if (holder is HeaderViewHolder && item is CourseListItem.Header) {
-            holder.onCategorySelected = onCategorySelected
-            holder.bind(item.selectedIndex, item.categories, item.searchQuery, { index ->
-                selectedCategory = index
-                applyFilter()
-            }) { query ->
-                updateSearchQuery(query)
-            }
+            bindHeader(holder, item)
         } else if (holder is CourseViewHolder && item is CourseListItem.CourseItemWrapper) {
             holder.bind(item)
+        } else if (holder is CourseEmptyViewHolder && item is CourseListItem.Empty) {
+            holder.bind(item.messageRes)
+        }
+    }
+
+    private fun bindHeader(holder: HeaderViewHolder, item: CourseListItem.Header) {
+        holder.onCategorySelected = onCategorySelected
+        holder.bind(item.selectedIndex, item.categories, item.searchQuery, { index ->
+            selectedCategory = index
+            applyFilter()
+        }) { query ->
+            updateSearchQuery(query)
         }
     }
 
@@ -99,18 +113,6 @@ class CourseAdapter(
                 }
                 if (payloads.contains(IMAGE_UPDATE_PAYLOAD)) {
                     holder.bindImage(item.course)
-                }
-                return
-            }
-        }
-        if (payloads.contains(HEADER_UPDATE_PAYLOAD)) {
-            if (holder is HeaderViewHolder && item is CourseListItem.Header) {
-                holder.onCategorySelected = onCategorySelected
-                holder.bind(item.selectedIndex, item.categories, item.searchQuery, { index ->
-                    selectedCategory = index
-                    applyFilter()
-                }) { query ->
-                    updateSearchQuery(query)
                 }
                 return
             }
@@ -162,7 +164,9 @@ class CourseAdapter(
     fun submitCourses(
         newItems: List<CourseItem>,
         forceImageRefresh: Boolean = false,
+        @StringRes emptyMessageRes: Int? = null,
     ) {
+        this.emptyMessageRes = emptyMessageRes
         items.clear()
         items.addAll(newItems.distinctBy { it.id })
         pendingImageRefresh = pendingImageRefresh || forceImageRefresh
@@ -178,7 +182,14 @@ class CourseAdapter(
         applyFilter()
     }
 
-    fun isHeader(position: Int) = getItem(position) is CourseListItem.Header
+    fun showEmptyMessage(@StringRes messageRes: Int) {
+        emptyMessageRes = messageRes
+        applyFilter()
+    }
+
+    fun hasCourses() = items.isNotEmpty()
+
+    fun isFullWidth(position: Int) = getItem(position) !is CourseListItem.CourseItemWrapper
 
     private fun updateSearchQuery(query: String) {
         val normalized = query.trim()
@@ -206,6 +217,10 @@ class CourseAdapter(
                 downloadProgress = downloadProgressByCourse[it.id]
             )
         })
+        if (tagFiltered.isEmpty()) {
+            val messageRes = if (items.isEmpty()) emptyMessageRes else R.string.dashboard_courses_search_empty
+            messageRes?.let { newList.add(CourseListItem.Empty(it)) }
+        }
         val shouldRefreshImages = pendingImageRefresh
         submitList(newList) {
             if (shouldRefreshImages && pendingImageRefresh) {
@@ -448,6 +463,7 @@ class CourseAdapter(
         override fun areItemsTheSame(oldItem: CourseListItem, newItem: CourseListItem): Boolean {
             return when {
                 oldItem is CourseListItem.Header && newItem is CourseListItem.Header -> true
+                oldItem is CourseListItem.Empty && newItem is CourseListItem.Empty -> true
                 oldItem is CourseListItem.CourseItemWrapper && newItem is CourseListItem.CourseItemWrapper -> {
                     oldItem.course.id == newItem.course.id
                 }
@@ -475,6 +491,7 @@ class CourseAdapter(
     companion object {
         private const val VIEW_TYPE_HEADER = 0
         private const val VIEW_TYPE_ITEM = 1
+        private const val VIEW_TYPE_EMPTY = 2
         private const val PROGRESS_UPDATE_PAYLOAD = "PROGRESS_UPDATE"
         private const val HEADER_UPDATE_PAYLOAD = "HEADER_UPDATE"
         const val IMAGE_UPDATE_PAYLOAD = "IMAGE_UPDATE"

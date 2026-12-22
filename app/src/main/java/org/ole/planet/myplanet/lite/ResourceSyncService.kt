@@ -6,7 +6,13 @@ import org.ole.planet.myplanet.lite.util.DateUtils
 
 internal data class MainResourcesFetchResult(
     val page: List<ResourceUi>,
-    val serverCount: Int = page.size
+    val serverCount: Int = page.size,
+    val failed: Boolean = false
+)
+
+internal data class TeamResourcesFetchResult(
+    val items: List<ResourceUi>,
+    val failed: Boolean = false
 )
 
 internal class ResourceSyncService(
@@ -44,7 +50,7 @@ internal class ResourceSyncService(
                 true
             }
         }
-        return MainResourcesFetchResult(items, serverCount = page.size)
+        return MainResourcesFetchResult(items, serverCount = page.size, failed = result.isFailure)
     }
 
     suspend fun fetchTeamResources(
@@ -58,7 +64,7 @@ internal class ResourceSyncService(
         isSortDescending: Boolean,
         limit: Int,
         downloadedResources: List<ResourceUi>
-    ): List<ResourceUi> {
+    ): TeamResourcesFetchResult {
         val result = repository.fetchTeamResources(
             DashboardResourcesRepository.TeamResourcesRequest(
                 baseUrl = baseUrl,
@@ -87,7 +93,7 @@ internal class ResourceSyncService(
                 true
             }
         }
-        return downloaded + remoteItems
+        return TeamResourcesFetchResult(downloaded + remoteItems, failed = result.isFailure)
     }
 
     suspend fun downloadResource(

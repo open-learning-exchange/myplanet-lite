@@ -736,6 +736,13 @@ Haddii aadan oggolayn, waa inaad doorataa "Jooji" oo aad joojisaa isticmaalka ba
     <string name="dashboard_profile_menu_privacy_policy">Siyaasadda asturnaanta</string>
     <string name="dashboard_courses_missing_credentials">Habaynta server-ka ama aqoonsiyada ayaa maqan</string>
     <string name="dashboard_courses_loading_error">Koorsooyinka lama soo dejin karo</string>
+    <string name="dashboard_courses_empty">Qaybtan koorso kama jiro.</string>
+    <string name="dashboard_courses_search_empty">Ma jiro koorso ku habboon raadintaada.</string>
+    <string name="dashboard_courses_offline_empty">Khadka kama jirtid. Koorsooyinka la soo dejiyey halkan ayay ka muuqan doonaan.</string>
+    <string name="dashboard_courses_all_offline">Koorsooyinka la heli karo waxay u baahan yihiin internet.</string>
+    <string name="dashboard_resources_empty">Wax ilo ah lama helin.</string>
+    <string name="dashboard_resources_offline_empty">Khadka kama jirtid. Ilaha la soo dejiyey halkan ayay ka muuqan doonaan.</string>
+    <string name="dashboard_resources_loading_error">Khayraadka lama soo dejin karo</string>
     <string name="dashboard_resources_permission_required">Oggolaansho ayaa loo baahan yahay si loo sii wado.</string>
     <string name="dashboard_enterprise_finance_title">Maaliyadda</string>
     <string name="dashboard_enterprise_finance_add_receipt">Ku dar rasiid</string>

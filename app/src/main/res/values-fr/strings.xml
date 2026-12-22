@@ -735,6 +735,13 @@ Si vous n\'êtes pas d\'accord, vous devez sélectionner « Annuler » et cess
     <string name="dashboard_profile_menu_privacy_policy">Politique de confidentialité</string>
     <string name="dashboard_courses_missing_credentials">Configuration du serveur ou identifiants manquants</string>
     <string name="dashboard_courses_loading_error">Impossible de charger les cours</string>
+    <string name="dashboard_courses_empty">Aucun cours disponible dans cette section.</string>
+    <string name="dashboard_courses_search_empty">Aucun cours ne correspond à votre recherche.</string>
+    <string name="dashboard_courses_offline_empty">Vous êtes hors ligne. Les cours téléchargés apparaîtront ici.</string>
+    <string name="dashboard_courses_all_offline">Les cours disponibles nécessitent une connexion.</string>
+    <string name="dashboard_resources_empty">Aucune ressource trouvée.</string>
+    <string name="dashboard_resources_offline_empty">Vous êtes hors ligne. Les ressources téléchargées apparaîtront ici.</string>
+    <string name="dashboard_resources_loading_error">Impossible de charger les ressources</string>
     <string name="dashboard_resources_permission_required">Une autorisation est requise pour continuer.</string>
     <string name="dashboard_enterprise_finance_title">Finances</string>
     <string name="dashboard_enterprise_finance_add_receipt">Ajouter un reçu</string>

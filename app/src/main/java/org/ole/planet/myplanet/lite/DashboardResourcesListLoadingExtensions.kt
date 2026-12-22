@@ -16,8 +16,7 @@ internal fun DashboardResourcesPageFragment.refreshContent(forceRefresh: Boolean
         val content = contentView ?: return
         val empty = emptyView ?: return
         val list = resourcesList ?: return
-        val offlineMode = ((activity as? DashboardActivity)?.isOfflineModeActive() == true ||
-            (activity as? TeamsDashboard)?.isOfflineModeActive() == true)
+        val offlineMode = isResourcesOfflineMode()
         addResourceFab?.isVisible = !offlineMode && (!isTeamResourcesTab || hasSelectedTeam())
 
         if (isTeamResourcesTab) {
@@ -26,6 +25,10 @@ internal fun DashboardResourcesPageFragment.refreshContent(forceRefresh: Boolean
             refreshMainResources(content, empty, list, offlineMode, forceRefresh)
         }
     }
+
+private fun DashboardResourcesPageFragment.isResourcesOfflineMode(): Boolean =
+    (activity as? DashboardActivity)?.isOfflineModeActive() == true ||
+        (activity as? TeamsDashboard)?.isOfflineModeActive() == true
 
 private fun DashboardResourcesPageFragment.refreshTeamResources(
     content: View,
@@ -174,8 +177,8 @@ private fun DashboardResourcesPageFragment.processMainResourcesResult(
     }
     mainResourcesSkip += fetchResult.serverCount
     hasMoreMainResources = fetchResult.serverCount >= DashboardResourcesPageFragment.MAIN_RESOURCES_PAGE_SIZE
-    hasLoadedMainResources = true
-    finishResourcesLoading()
+    hasLoadedMainResources = hasLoadedMainResources || !fetchResult.failed
+    finishResourcesLoading(fetchResult.failed)
 }
 
 internal fun DashboardResourcesPageFragment.loadTeamResources() {
@@ -210,7 +213,7 @@ internal fun DashboardResourcesPageFragment.loadTeamResources() {
                     .getStoredToken()
             }.getOrNull()
 
-            val mergedResources = resourceSyncService.fetchTeamResources(
+            val fetchResult = resourceSyncService.fetchTeamResources(
                 baseUrl = resolvedBaseUrl,
                 sessionCookie = sessionCookie,
                 username = credentials?.username,
@@ -224,29 +227,45 @@ internal fun DashboardResourcesPageFragment.loadTeamResources() {
             )
             isLoadingTeamResources = false
             if (isAdded) {
-                processTeamResourcesResult(list, mergedResources)
+                processTeamResourcesResult(list, fetchResult)
             }
         }
     }
 
 private fun DashboardResourcesPageFragment.processTeamResourcesResult(
     list: RecyclerView,
-    mergedResources: List<ResourceUi>
+    fetchResult: TeamResourcesFetchResult
 ) {
     teamResourcesItems.clear()
-    teamResourcesItems.addAll(mergedResources)
+    teamResourcesItems.addAll(fetchResult.items)
     ResourceSearchEngine.sortResources(teamResourcesItems, selectedSortBy, isSortDescending)
-    hasLoadedTeamResources = true
+    hasLoadedTeamResources = !fetchResult.failed
     list.adapter = DashboardResourcesPageFragment.ResourceExplorerAdapter(
         teamResourcesItems.toList(),
         resourceDownloadProgress,
         ::openResource,
         ::onSecondaryAction
     )
-    finishResourcesLoading()
+    finishResourcesLoading(fetchResult.failed)
 }
 
-internal fun DashboardResourcesPageFragment.finishResourcesLoading() {
+internal fun DashboardResourcesPageFragment.finishResourcesLoading(failed: Boolean = false) {
     swipeRefreshLayout?.isRefreshing = false
     searchProgressView?.isVisible = false
+    updateResourcesEmptyMessage(failed)
+}
+
+private fun DashboardResourcesPageFragment.updateResourcesEmptyMessage(failed: Boolean) {
+    if (contentView?.isVisible != true) return
+    val empty = emptyView ?: return
+    val items = if (isTeamResourcesTab) teamResourcesItems else mainResourcesItems
+    empty.isVisible = items.isEmpty()
+    if (items.isNotEmpty()) return
+    empty.setText(
+        when {
+            isResourcesOfflineMode() -> R.string.dashboard_resources_offline_empty
+            failed -> R.string.dashboard_resources_loading_error
+            else -> R.string.dashboard_resources_empty
+        }
+    )
 }

@@ -160,9 +160,31 @@ class ResourceSyncServiceTest {
             downloadedResources = listOf(downloadedResource)
         )
 
-        assertEquals(2, result.size)
-        assertEquals(downloadedResource, result[0])
-        assertEquals("id2", result[1].id)
+        assertFalse(result.failed)
+        assertEquals(2, result.items.size)
+        assertEquals(downloadedResource, result.items[0])
+        assertEquals("id2", result.items[1].id)
+    }
+
+    @Test
+    fun `fetchTeamResources reports a failed request`() = runTest {
+        whenever(repository.fetchTeamResources(any())).doReturn(Result.failure(Exception("Network Error")))
+
+        val result = service.fetchTeamResources(
+            baseUrl = "http://base",
+            sessionCookie = null,
+            username = "user",
+            password = "pwd",
+            teamId = "team1",
+            searchQuery = "",
+            mediaTypeFilter = null,
+            isSortDescending = false,
+            limit = 100,
+            downloadedResources = emptyList()
+        )
+
+        assertTrue(result.failed)
+        assertTrue(result.items.isEmpty())
     }
 
     @Test

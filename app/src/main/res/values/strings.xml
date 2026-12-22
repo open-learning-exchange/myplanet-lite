@@ -708,6 +708,13 @@ If you do not agree, you must select "Cancel" and stop using the application.</s
     <string name="dashboard_course_details_close">Close</string>
     <string name="dashboard_courses_missing_credentials">Missing server configuration or credentials</string>
     <string name="dashboard_courses_loading_error">Unable to load courses</string>
+    <string name="dashboard_courses_empty">No courses are available in this section.</string>
+    <string name="dashboard_courses_search_empty">No courses match your search.</string>
+    <string name="dashboard_courses_offline_empty">You are offline. Downloaded courses will appear here.</string>
+    <string name="dashboard_courses_all_offline">Available courses require a connection.</string>
+    <string name="dashboard_resources_empty">No resources found.</string>
+    <string name="dashboard_resources_offline_empty">You are offline. Downloaded resources will appear here.</string>
+    <string name="dashboard_resources_loading_error">Unable to load resources</string>
     <string name="create_voice_image_options_title">Image options</string>
     <string name="create_voice_image_option_view">View image</string>
     <string name="create_voice_image_option_delete">Delete image</string>

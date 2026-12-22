@@ -739,6 +739,13 @@
     <string name="dashboard_profile_menu_privacy_policy">سياسة الخصوصية</string>
     <string name="dashboard_courses_missing_credentials">إعدادات الخادم أو بيانات الاعتماد مفقودة</string>
     <string name="dashboard_courses_loading_error">تعذر تحميل الدورات</string>
+    <string name="dashboard_courses_empty">لا توجد دورات في هذا القسم.</string>
+    <string name="dashboard_courses_search_empty">لا توجد دورات تطابق بحثك.</string>
+    <string name="dashboard_courses_offline_empty">أنت غير متصل. ستظهر الدورات التي تم تنزيلها هنا.</string>
+    <string name="dashboard_courses_all_offline">تتطلب الدورات المتاحة اتصالاً بالإنترنت.</string>
+    <string name="dashboard_resources_empty">لم يتم العثور على موارد.</string>
+    <string name="dashboard_resources_offline_empty">أنت غير متصل. ستظهر الموارد التي تم تنزيلها هنا.</string>
+    <string name="dashboard_resources_loading_error">تعذر تحميل الموارد</string>
     <string name="dashboard_resources_permission_required">الإذن مطلوب للمتابعة.</string>
     <string name="dashboard_enterprise_finance_title">المالية</string>
     <string name="dashboard_enterprise_finance_add_receipt">إضافة إيصال</string>

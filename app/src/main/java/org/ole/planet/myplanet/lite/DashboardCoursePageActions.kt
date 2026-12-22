@@ -39,7 +39,12 @@ fun DashboardCoursePageFragment.showOfflineDownloadedCourses(
         )
         else -> emptyList()
     }
-    adapter.submitCourses(offlineCourses)
+    val emptyMessage = if (tabPosition == 1) {
+        R.string.dashboard_courses_all_offline
+    } else {
+        R.string.dashboard_courses_offline_empty
+    }
+    adapter.submitCourses(offlineCourses, emptyMessageRes = emptyMessage)
     adapter.updateDownloadedCourses(OfflineCourseStorage.downloadedCourseIds(requireContext()))
     refreshLayout?.isRefreshing = false
     showLoadingOverlay(false)
@@ -125,6 +130,7 @@ fun DashboardCoursePageFragment.showErrorToast(error: Throwable?) {
 
 fun DashboardCoursePageFragment.handleLoadingError(error: Throwable?, refreshLayout: SwipeRefreshLayout?) {
     showErrorToast(error)
+    adapter.showEmptyMessage(R.string.dashboard_courses_loading_error)
     refreshLayout?.isRefreshing = false
     showLoadingOverlay(false)
 }
@@ -154,7 +160,7 @@ fun DashboardCoursePageFragment.refreshUserCourses(
         myCourseIds = courseIds
         needsMyCourseIdsRefresh = false
         if (courseIds.isEmpty()) {
-            adapter.submitCourses(emptyList())
+            adapter.submitCourses(emptyList(), emptyMessageRes = R.string.dashboard_courses_empty)
             refreshLayout.isRefreshing = false
             showLoadingOverlay(false)
             return@launch
@@ -178,7 +184,7 @@ fun DashboardCoursePageFragment.refreshUserCourses(
             courseProgress,
             ratings.await().getOrDefault(emptyMap())
         )
-        adapter.submitCourses(mapped, forceImageRefresh = forceRefresh)
+        adapter.submitCourses(mapped, forceRefresh, R.string.dashboard_courses_empty)
         adapter.updateDownloadedCourses(OfflineCourseStorage.downloadedCourseIds(requireContext()))
         refreshLayout.isRefreshing = false
         showLoadingOverlay(false)
@@ -220,7 +226,7 @@ fun DashboardCoursePageFragment.refreshTeamCourses(
     }
 
     val unchangedSelection = selectedTeamId == currentTeamId && !forceReload
-    if (unchangedSelection && adapter.itemCount > 1) {
+    if (unchangedSelection && adapter.hasCourses()) {
         hideEmptyState()
         refreshLayout.isRefreshing = false
         showLoadingOverlay(false)
@@ -267,7 +273,7 @@ private suspend fun DashboardCoursePageFragment.fetchAndSubmitTeamCourses(
         progressByCourse = null,
         ratingByCourse = ratings.getOrDefault(emptyMap())
     )
-    adapter.submitCourses(mapped, forceImageRefresh = forceReload)
+    adapter.submitCourses(mapped, forceReload, R.string.dashboard_courses_empty)
     refreshLayout.isRefreshing = false
     showLoadingOverlay(false)
 }
@@ -470,7 +476,7 @@ fun DashboardCoursePageFragment.handleLoadCoursesSuccess(
         ratingByCourse = ratingByCourse
     )
     if (currentSkip == 0) {
-        adapter.submitCourses(mapped)
+        adapter.submitCourses(mapped, emptyMessageRes = R.string.dashboard_courses_empty)
     } else {
         adapter.appendCourses(mapped)
     }

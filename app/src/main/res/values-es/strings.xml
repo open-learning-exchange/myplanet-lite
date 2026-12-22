@@ -752,6 +752,13 @@ Si no está de acuerdo, debe seleccionar "Cancelar" y dejar de usar la aplicaci�
     <string name="create_enterprise_error">No se pudo crear la empresa.</string>
     <string name="dashboard_courses_missing_credentials">Falta la configuración del servidor o las credenciales</string>
     <string name="dashboard_courses_loading_error">No se pudieron cargar los cursos</string>
+    <string name="dashboard_courses_empty">No hay cursos disponibles en esta sección.</string>
+    <string name="dashboard_courses_search_empty">No hay cursos que coincidan con tu búsqueda.</string>
+    <string name="dashboard_courses_offline_empty">Estás sin conexión. Aquí aparecerán los cursos descargados.</string>
+    <string name="dashboard_courses_all_offline">Los cursos disponibles requieren conexión.</string>
+    <string name="dashboard_resources_empty">No se encontraron recursos.</string>
+    <string name="dashboard_resources_offline_empty">Estás sin conexión. Aquí aparecerán los recursos descargados.</string>
+    <string name="dashboard_resources_loading_error">No se pudieron cargar los recursos</string>
     <string name="dashboard_enterprise_finance_title">Finanzas</string>
     <string name="dashboard_enterprise_finance_add_receipt">Agregar recibo</string>
     <string name="dashboard_enterprise_finance_start_date">Fecha inicial</string><string name="dashboard_enterprise_finance_end_date">Fecha final</string><string name="dashboard_enterprise_finance_reset_dates">Restablecer rango de fechas</string>

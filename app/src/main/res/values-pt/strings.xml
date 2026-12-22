@@ -689,6 +689,13 @@ Se você não concordar, deve selecionar "Cancelar" e parar de usar o aplicativo
     <string name="dashboard_course_details_close">Fechar</string>
     <string name="dashboard_courses_missing_credentials">Configuração do servidor ou credenciais ausentes</string>
     <string name="dashboard_courses_loading_error">Não foi possível carregar cursos</string>
+    <string name="dashboard_courses_empty">Não há cursos disponíveis nesta seção.</string>
+    <string name="dashboard_courses_search_empty">Nenhum curso corresponde à sua pesquisa.</string>
+    <string name="dashboard_courses_offline_empty">Você está offline. Os cursos baixados aparecerão aqui.</string>
+    <string name="dashboard_courses_all_offline">Os cursos disponíveis exigem conexão.</string>
+    <string name="dashboard_resources_empty">Nenhum recurso encontrado.</string>
+    <string name="dashboard_resources_offline_empty">Você está offline. Os recursos baixados aparecerão aqui.</string>
+    <string name="dashboard_resources_loading_error">Não foi possível carregar os recursos</string>
     <string name="create_voice_image_options_title">Opções da imagem</string>
     <string name="create_voice_image_option_view">Ver imagem</string>
     <string name="create_voice_image_option_delete">Excluir imagem</string>

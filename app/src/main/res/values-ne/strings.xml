@@ -736,6 +736,13 @@
     <string name="course_wizard_open_survey">सर्वेक्षण खोल्नुहोस्</string>
     <string name="dashboard_courses_missing_credentials">सर्भर कन्फिगरेसन वा प्रमाणहरू उपलब्ध छैनन्</string>
     <string name="dashboard_courses_loading_error">पाठ्यक्रमहरू लोड गर्न सकिएन</string>
+    <string name="dashboard_courses_empty">यस खण्डमा कुनै पाठ्यक्रम उपलब्ध छैन।</string>
+    <string name="dashboard_courses_search_empty">तपाईंको खोजसँग मिल्ने पाठ्यक्रम छैन।</string>
+    <string name="dashboard_courses_offline_empty">तपाईं अफलाइन हुनुहुन्छ। डाउनलोड गरिएका पाठ्यक्रमहरू यहाँ देखिनेछन्।</string>
+    <string name="dashboard_courses_all_offline">उपलब्ध पाठ्यक्रमका लागि जडान आवश्यक छ।</string>
+    <string name="dashboard_resources_empty">कुनै स्रोत फेला परेन।</string>
+    <string name="dashboard_resources_offline_empty">तपाईं अफलाइन हुनुहुन्छ। डाउनलोड गरिएका स्रोतहरू यहाँ देखिनेछन्।</string>
+    <string name="dashboard_resources_loading_error">स्रोतहरू लोड गर्न सकिएन</string>
     <string name="dashboard_resources_permission_required">जारी राख्न अनुमति आवश्यक छ।</string>
     <string name="dashboard_enterprise_finance_title">वित्त</string>
     <string name="dashboard_enterprise_finance_add_receipt">रसिद थप्नुहोस्</string>

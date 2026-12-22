@@ -163,7 +163,7 @@ class DashboardCoursePageFragment : Fragment(R.layout.fragment_dashboard_courses
         val layoutManager = GridLayoutManager(requireContext(), spanCount)
         layoutManager.spanSizeLookup =
             object : GridLayoutManager.SpanSizeLookup() {
-                override fun getSpanSize(position: Int): Int = if (adapter.isHeader(position)) spanCount else 1
+                override fun getSpanSize(position: Int): Int = if (adapter.isFullWidth(position)) spanCount else 1
             }
 
         recyclerView.layoutManager = layoutManager
