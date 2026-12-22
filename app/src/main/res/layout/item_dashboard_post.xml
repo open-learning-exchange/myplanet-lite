@@ -85,8 +85,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:weightSum="4">
+            android:orientation="horizontal">
 
             <LinearLayout
                 android:id="@+id/postCommentsContainer"
@@ -115,6 +114,7 @@
             </LinearLayout>
 
             <View
+                android:id="@+id/postActionEditDivider"
                 android:layout_width="1dp"
                 android:layout_height="24dp"
                 android:layout_marginHorizontal="8dp"
@@ -142,6 +142,7 @@
             </LinearLayout>
 
             <View
+                android:id="@+id/postActionDeleteDivider"
                 android:layout_width="1dp"
                 android:layout_height="24dp"
                 android:layout_marginHorizontal="8dp"

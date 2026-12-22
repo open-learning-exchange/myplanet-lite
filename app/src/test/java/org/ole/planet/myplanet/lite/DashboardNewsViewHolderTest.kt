@@ -202,4 +202,34 @@ class DashboardNewsViewHolderTest {
         assertFalse(deleteAction.hasOnClickListeners())
         assertFalse(shareAction.hasOnClickListeners())
     }
+
+    @Test
+    fun `bind hides edit and delete with their dividers without permission`() {
+        viewHolder.bind(createDummyItem(canEdit = false, canDelete = false, canShare = true))
+
+        assertActionVisibility(edit = View.GONE, delete = View.GONE)
+    }
+
+    @Test
+    fun `bind shows only delete for admin on posts from others`() {
+        viewHolder.bind(createDummyItem(canEdit = false, canDelete = true, canShare = true))
+
+        assertActionVisibility(edit = View.GONE, delete = View.VISIBLE)
+    }
+
+    @Test
+    fun `bind restores edit and delete when a recycled view shows an own post`() {
+        viewHolder.bind(createDummyItem(canEdit = false, canDelete = false, canShare = true))
+        viewHolder.bind(createDummyItem(canEdit = true, canDelete = true, canShare = true))
+
+        assertActionVisibility(edit = View.VISIBLE, delete = View.VISIBLE)
+    }
+
+    private fun assertActionVisibility(edit: Int, delete: Int) {
+        assertEquals(edit, view.findViewById<View>(R.id.postActionEdit).visibility)
+        assertEquals(edit, view.findViewById<View>(R.id.postActionEditDivider).visibility)
+        assertEquals(delete, view.findViewById<View>(R.id.postActionDelete).visibility)
+        assertEquals(delete, view.findViewById<View>(R.id.postActionDeleteDivider).visibility)
+        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.postActionShare).visibility)
+    }
 }

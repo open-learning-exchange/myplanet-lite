@@ -167,7 +167,9 @@ internal class DashboardNewsViewHolder(
     private val commentsIconView: ImageView = view.findViewById(R.id.postCommentsIcon)
     private val commentsContainer: View = view.findViewById(R.id.postCommentsContainer)
     private val editAction: View = view.findViewById(R.id.postActionEdit)
+    private val editDivider: View = view.findViewById(R.id.postActionEditDivider)
     private val deleteAction: View = view.findViewById(R.id.postActionDelete)
+    private val deleteDivider: View = view.findViewById(R.id.postActionDeleteDivider)
     private val shareAction: View = view.findViewById(R.id.postActionShare)
 
     fun bind(item: DashboardNewsItem) {
@@ -199,6 +201,10 @@ internal class DashboardNewsViewHolder(
     }
 
     private fun bindActions(item: DashboardNewsItem) {
+        editAction.isVisible = item.canEdit
+        editDivider.isVisible = item.canEdit
+        deleteAction.isVisible = item.canDelete
+        deleteDivider.isVisible = item.canDelete
         setupAction(editAction, item.canEdit) { onEditClicked(item) }
         setupAction(deleteAction, item.canDelete) { onDeleteClicked(item) }
         setupAction(shareAction, item.canShare) { onShareClicked(item) }
