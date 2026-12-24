@@ -42,18 +42,18 @@ class DashboardNewsViewHolderTest {
         canEdit: Boolean = false,
         canDelete: Boolean = false,
         canShare: Boolean = false,
-        imagePaths: List<String> = emptyList()
+        imagePaths: List<String> = emptyList(),
+        timestamp: Long = 0L,
     ): DashboardNewsItem {
         return DashboardNewsItem(
             id = "1",
             author = "Test Author",
             username = "testuser",
-            metadata = "Test Meta",
             message = message,
             hasAvatar = true,
             imagePaths = imagePaths,
             commentCount = commentCount,
-            timestamp = 0L,
+            timestamp = timestamp,
             canEdit = canEdit,
             canDelete = canDelete,
             canShare = canShare,
@@ -110,7 +110,7 @@ class DashboardNewsViewHolderTest {
 
     @Test
     fun `bind sets text properties`() {
-        val item = createDummyItem()
+        val item = createDummyItem(timestamp = System.currentTimeMillis() - 90_000L)
         viewHolder.bind(item)
 
         val authorView = view.findViewById<TextView>(R.id.postAuthor)
@@ -118,8 +118,18 @@ class DashboardNewsViewHolderTest {
         val commentCountView = view.findViewById<TextView>(R.id.postCommentsCount)
 
         assertEquals("Test Author", authorView.text.toString())
-        assertEquals("Test Meta", metadataView.text.toString())
+        assertEquals("@testuser • 1 minute ago", metadataView.text.toString())
         assertEquals("5", commentCountView.text.toString())
+    }
+
+    @Test
+    fun `time only bind advances the label without rebinding the post`() {
+        val item = createDummyItem(timestamp = System.currentTimeMillis() - 90_000L)
+        viewHolder.bind(item)
+        viewHolder.bindTime(item.copy(timestamp = item.timestamp - 8 * 60_000L))
+
+        assertEquals("@testuser • 9 minutes ago", view.findViewById<TextView>(R.id.postMetadata).text.toString())
+        verify(avatarBinder, times(1)).invoke(view.findViewById(R.id.postAvatar), item.username, item.hasAvatar)
     }
 
     @Test

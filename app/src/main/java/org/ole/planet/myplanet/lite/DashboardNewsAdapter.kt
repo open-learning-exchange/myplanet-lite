@@ -14,7 +14,9 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import io.noties.markwon.Markwon
+import org.ole.planet.myplanet.lite.util.DateUtils
 import org.ole.planet.myplanet.lite.util.DiffUtils
+import org.ole.planet.myplanet.lite.util.RelativeTimeRefresher
 import java.util.Locale
 
 internal class DashboardNewsAdapter(
@@ -46,6 +48,14 @@ internal class DashboardNewsAdapter(
 
     override fun onBindViewHolder(holder: DashboardNewsViewHolder, position: Int) {
         holder.bind(getItem(position))
+    }
+
+    override fun onBindViewHolder(holder: DashboardNewsViewHolder, position: Int, payloads: MutableList<Any>) {
+        if (RelativeTimeRefresher.isTimeOnly(payloads)) {
+            holder.bindTime(getItem(position))
+        } else {
+            super.onBindViewHolder(holder, position, payloads)
+        }
     }
 
     private var usernameIndex: Map<String, List<Int>> = emptyMap()
@@ -174,7 +184,7 @@ internal class DashboardNewsViewHolder(
 
     fun bind(item: DashboardNewsItem) {
         authorView.text = item.author
-        metadataView.text = item.metadata
+        bindTime(item)
         bindMessage(item)
         avatarBinder(avatarView, item.username, item.hasAvatar)
         avatarView.setOnClickListener { onAuthorClicked(item) }
@@ -186,6 +196,11 @@ internal class DashboardNewsViewHolder(
         commentCountView.setOnClickListener { onPostClicked(item) }
         commentsContainer.setOnClickListener { onPostClicked(item) }
         bindActions(item)
+    }
+
+    fun bindTime(item: DashboardNewsItem) {
+        val relativeTime = DateUtils.formatRelativeTime(itemView.context, item.timestamp)
+        metadataView.text = DateUtils.buildMetadata(item.username, relativeTime)
     }
 
     private fun bindMessage(item: DashboardNewsItem) {

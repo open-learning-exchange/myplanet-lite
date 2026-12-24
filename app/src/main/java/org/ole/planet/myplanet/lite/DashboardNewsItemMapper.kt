@@ -3,13 +3,11 @@ package org.ole.planet.myplanet.lite
 import android.content.Context
 import android.text.TextUtils
 import org.ole.planet.myplanet.lite.dashboard.DashboardNewsRepository.NewsDocument
-import org.ole.planet.myplanet.lite.util.DateUtils
 
 internal data class DashboardNewsItem(
     val id: String,
     val author: String,
     val username: String?,
-    val metadata: String,
     val message: String?,
     val hasAvatar: Boolean,
     val imagePaths: List<String>,
@@ -35,8 +33,6 @@ internal class DashboardNewsItemMapper(
         val username = document.user?.name?.takeIf { it.isNotBlank() }
         val displayName = buildDisplayName(document, username)
         val timeMillis = document.time ?: 0L
-        val relativeTime = DateUtils.formatRelativeTime(context, timeMillis)
-        val metadata = DateUtils.buildMetadata(username, relativeTime)
         val rawMessage = document.message
         val imagePaths = (extractImagePaths(rawMessage) + mapDocumentImages(document)).distinct()
         val hasSession = !sessionCookie.isNullOrBlank()
@@ -48,7 +44,6 @@ internal class DashboardNewsItemMapper(
             id = id,
             author = displayName,
             username = username,
-            metadata = metadata,
             message = rawMessage?.trim()?.takeIf { it.isNotEmpty() },
             hasAvatar = document.user?.attachments?.containsKey("img") == true,
             imagePaths = imagePaths,

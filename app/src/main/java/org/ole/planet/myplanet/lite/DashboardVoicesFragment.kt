@@ -32,6 +32,7 @@ import org.ole.planet.myplanet.lite.profile.ProfileCredentialsStore
 import org.ole.planet.myplanet.lite.profile.StoredCredentials
 import org.ole.planet.myplanet.lite.profile.UserProfile
 import org.ole.planet.myplanet.lite.profile.UserProfileDatabase
+import org.ole.planet.myplanet.lite.util.RelativeTimeRefresher
 
 class DashboardVoicesFragment : Fragment(R.layout.fragment_dashboard_voices) {
     private lateinit var refreshLayout: SwipeRefreshLayout
@@ -163,6 +164,7 @@ class DashboardVoicesFragment : Fragment(R.layout.fragment_dashboard_voices) {
                 onEditClicked = ::openEditVoice,
                 onAuthorClicked = ::openTeamMemberProfile,
             )
+        viewLifecycleOwner.lifecycle.addObserver(RelativeTimeRefresher(requireContext(), adapter))
     }
 
     private fun setupObserversAndLoadInitial() {

@@ -240,7 +240,6 @@ class DashboardVoicesFragmentTest {
                 "id",
                 "author",
                 null,
-                "meta",
                 null,
                 false,
                 emptyList(),
@@ -284,7 +283,6 @@ class DashboardVoicesFragmentTest {
                 "id",
                 "author",
                 null,
-                "meta",
                 null,
                 false,
                 emptyList(),
@@ -305,7 +303,7 @@ class DashboardVoicesFragmentTest {
     }
 
     private fun voiceItem(id: String, commentCount: Int) = DashboardNewsItem(
-        id, "author", null, "meta", null, false, emptyList(), commentCount, 0L, false, false, false,
+        id, "author", null, null, false, emptyList(), commentCount, 0L, false, false, false,
         NewsDocument(
             id, null, null, null, null, null, null, null,
             null, null, null, null, null, null, null
@@ -371,7 +369,6 @@ class DashboardVoicesFragmentTest {
                 id = id,
                 author = "Author $id",
                 username = username,
-                metadata = "Meta",
                 message = "Msg",
                 hasAvatar = false,
                 imagePaths = emptyList(),

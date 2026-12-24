@@ -18,6 +18,7 @@ import org.ole.planet.myplanet.lite.profile.ProfileCredentialsStore
 import org.ole.planet.myplanet.lite.profile.StoredCredentials
 import org.ole.planet.myplanet.lite.profile.UserProfile
 import org.ole.planet.myplanet.lite.profile.UserProfileDatabase
+import org.ole.planet.myplanet.lite.util.RelativeTimeRefresher
 
 internal fun DashboardPostDetailActivity.setupAdapter() {
     adapter =
@@ -61,6 +62,7 @@ internal fun DashboardPostDetailActivity.setupAdapter() {
 
     recyclerView.layoutManager = LinearLayoutManager(this)
     recyclerView.adapter = adapter
+    lifecycle.addObserver(RelativeTimeRefresher(this, adapter))
     submitItems(currentComments)
 }
 
