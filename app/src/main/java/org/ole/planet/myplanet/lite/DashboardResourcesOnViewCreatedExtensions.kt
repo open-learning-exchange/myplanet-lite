@@ -45,6 +45,7 @@ internal fun DashboardResourcesPageFragment.setupResourcesView(view: View) {
     setupTypeSpinner(typeSpinner)
     setupSortBySpinner(sortBySpinner)
     setupSortOrderToggle(sortOrderToggle)
+    setupLibraryFilters(view)
     setupFab(fab)
     setupList(list)
     setupSwipeRefresh(swipeRefresh)
@@ -194,6 +195,7 @@ private fun DashboardResourcesPageFragment.setupList(list: RecyclerView) {
 
 private fun DashboardResourcesPageFragment.setupSwipeRefresh(swipeRefresh: SwipeRefreshLayout) {
     swipeRefresh.setOnRefreshListener {
+        hasLoadedShelf = false
         refreshContent(forceRefresh = true)
     }
 }

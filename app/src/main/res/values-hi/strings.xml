@@ -892,4 +892,63 @@ Applications: Planet, myPlanet, और myPlanetLite</string>
     <string name="delete_team_message">“%1$s”, इसके कैलेंडर कार्यक्रम, इसके अपने सर्वेक्षण और उनके उत्तर, इसकी आवाज़ें और संसाधन हटा दिए जाएंगे, और सभी सदस्य हटा दिए जाएंगे। अपनाए गए सर्वेक्षण रखे जाएंगे।</string>
     <string name="delete_team_success">टीम हटा दी गई।</string>
     <string name="delete_team_error">टीम हटाई नहीं जा सकी। फिर से प्रयास करें।</string>
+    <string name="dashboard_resources_filter_subject_label">विषय से फ़िल्टर करें</string>
+    <string name="dashboard_resources_filter_subject_all">सभी विषय</string>
+    <string name="dashboard_resources_filter_level_label">स्तर से फ़िल्टर करें</string>
+    <string name="dashboard_resources_filter_level_all">सभी स्तर</string>
+    <string name="dashboard_resources_my_library">मेरी लाइब्रेरी</string>
+    <string name="dashboard_resources_my_library_empty">आपकी लाइब्रेरी खाली है। किसी संसाधन को यहाँ सहेजने के लिए उसके बुकमार्क का उपयोग करें।</string>
+    <string name="dashboard_resources_shelf_add">मेरी लाइब्रेरी में जोड़ें</string>
+    <string name="dashboard_resources_shelf_remove">मेरी लाइब्रेरी से हटाएँ</string>
+    <string name="dashboard_resources_shelf_added">आपकी लाइब्रेरी में जोड़ा गया</string>
+    <string name="dashboard_resources_shelf_removed">आपकी लाइब्रेरी से हटाया गया</string>
+    <string name="dashboard_resources_shelf_error">आपकी लाइब्रेरी अपडेट नहीं हो सकी। फिर से प्रयास करें।</string>
+    <string name="dashboard_resources_rate">रेटिंग दें</string>
+    <string name="dashboard_resources_rate_title">इस संसाधन को रेटिंग दें</string>
+    <string name="dashboard_resources_rate_comment">टिप्पणी (वैकल्पिक)</string>
+    <string name="dashboard_resources_rate_submit">जमा करें</string>
+    <string name="dashboard_resources_rate_success">धन्यवाद, आपकी रेटिंग सहेजी गई</string>
+    <string name="dashboard_resources_rate_error">आपकी रेटिंग सहेजी नहीं जा सकी। फिर से प्रयास करें।</string>
+    <string name="dashboard_resources_rate_requires_library">रेटिंग देने से पहले संसाधन को अपनी लाइब्रेरी में जोड़ें</string>
+    <string name="dashboard_resources_requires_connection">यह करने के लिए सर्वर से कनेक्ट करें</string>
+    <string name="dashboard_resources_unsupported_format">इस प्रकार की फ़ाइल ऐप में नहीं खोली जा सकती</string>
+    <string name="dashboard_resources_document_error">यह फ़ाइल नहीं खोली जा सकी</string>
+    <string name="dashboard_resources_document_truncated">यह फ़ाइल बहुत बड़ी है। केवल पहला भाग दिखाया गया है।</string>
+    <string name="dashboard_resources_document_close">दस्तावेज़ बंद करें</string>
+    <string name="dashboard_resources_previous_chapter">पिछला अध्याय</string>
+    <string name="dashboard_resources_next_chapter">अगला अध्याय</string>
+    <string-array name="dashboard_resources_subjects">
+        <item>कृषि</item>
+        <item>कला</item>
+        <item>व्यवसाय और वित्त</item>
+        <item>पर्यावरण</item>
+        <item>भोजन और पोषण</item>
+        <item>भूगोल</item>
+        <item>स्वास्थ्य और चिकित्सा</item>
+        <item>इतिहास</item>
+        <item>मानव विकास</item>
+        <item>भाषाएँ</item>
+        <item>कानून</item>
+        <item>सीखना</item>
+        <item>साहित्य</item>
+        <item>गणित</item>
+        <item>संगीत</item>
+        <item>राजनीति और सरकार</item>
+        <item>संदर्भ</item>
+        <item>धर्म</item>
+        <item>विज्ञान</item>
+        <item>सामाजिक विज्ञान</item>
+        <item>खेल</item>
+        <item>प्रौद्योगिकी</item>
+    </string-array>
+    <string-array name="dashboard_resources_levels">
+        <item>खुला</item>
+        <item>निम्न प्राथमिक</item>
+        <item>उच्च प्राथमिक</item>
+        <item>निम्न माध्यमिक</item>
+        <item>उच्च माध्यमिक</item>
+        <item>स्नातक</item>
+        <item>स्नातकोत्तर</item>
+        <item>व्यावसायिक</item>
+    </string-array>
 </resources>

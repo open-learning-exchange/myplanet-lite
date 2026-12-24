@@ -12,6 +12,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
+import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
@@ -27,6 +28,8 @@ import org.ole.planet.myplanet.lite.profile.ProfileCredentialsStore
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 class FullscreenPlayerActivity : AppCompatActivity() {
     private var player: ExoPlayer? = null
+    private var progressStore: ResourceProgressStore? = null
+    private var resumeKey: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,7 +41,16 @@ class FullscreenPlayerActivity : AppCompatActivity() {
 
         val mediaUrls = intent.getStringArrayListExtra(EXTRA_MEDIA_URLS).orEmpty()
         val startIndex = intent.getIntExtra(EXTRA_START_INDEX, 0)
-        val startPosition = intent.getLongExtra(EXTRA_START_POSITION, 0L)
+        val key = intent.getStringExtra(EXTRA_RESUME_KEY)
+        val store = key?.let { ResourceProgressStore(this) }
+        resumeKey = key
+        progressStore = store
+        val startPosition =
+            if (key != null && store != null) {
+                store.playbackPosition(key)
+            } else {
+                intent.getLongExtra(EXTRA_START_POSITION, 0L)
+            }
         val authHeader = intent.getStringExtra(EXTRA_AUTH_HEADER) ?: resolveAuthHeader()
 
         if (mediaUrls.isEmpty()) {
@@ -76,6 +88,16 @@ class FullscreenPlayerActivity : AppCompatActivity() {
                     )
                     val items = mediaUrls.map { MediaItem.fromUri(it) }
                     exo.setMediaItems(items, startIndex, startPosition)
+                    if (store != null) {
+                        exo.setPlaybackSpeed(store.playbackSpeed)
+                        exo.addListener(
+                            object : Player.Listener {
+                                override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) {
+                                    store.playbackSpeed = playbackParameters.speed
+                                }
+                            },
+                        )
+                    }
                     exo.prepare()
                     exo.playWhenReady = true
                 }
@@ -143,6 +165,7 @@ class FullscreenPlayerActivity : AppCompatActivity() {
 
     private fun deliverPlaybackResult() {
         player?.let { exo ->
+            resumeKey?.let { progressStore?.savePlaybackPosition(it, exo.currentPosition, exo.duration) }
             val result =
                 Intent().apply {
                     putExtra(EXTRA_RESULT_INDEX, exo.currentMediaItemIndex)
@@ -158,6 +181,7 @@ class FullscreenPlayerActivity : AppCompatActivity() {
         private const val EXTRA_START_INDEX = "extra_start_index"
         private const val EXTRA_START_POSITION = "extra_start_position"
         private const val EXTRA_AUTH_HEADER = "extra_auth_header"
+        private const val EXTRA_RESUME_KEY = "extra_resume_key"
         const val EXTRA_RESULT_INDEX = "extra_result_index"
         const val EXTRA_RESULT_POSITION = "extra_result_position"
         const val EXTRA_RESULT_PLAY_WHEN_READY = "extra_result_play_when_ready"
@@ -168,12 +192,14 @@ class FullscreenPlayerActivity : AppCompatActivity() {
             startIndex: Int,
             startPositionMs: Long,
             authorizationHeader: String?,
+            resumeKey: String? = null,
         ): Intent =
             Intent(context, FullscreenPlayerActivity::class.java).apply {
                 putStringArrayListExtra(EXTRA_MEDIA_URLS, mediaUrls)
                 putExtra(EXTRA_START_INDEX, startIndex)
                 putExtra(EXTRA_START_POSITION, startPositionMs)
                 putExtra(EXTRA_AUTH_HEADER, authorizationHeader)
+                putExtra(EXTRA_RESUME_KEY, resumeKey)
             }
     }
 }

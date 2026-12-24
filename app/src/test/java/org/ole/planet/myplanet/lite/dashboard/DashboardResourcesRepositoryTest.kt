@@ -36,6 +36,29 @@ class DashboardResourcesRepositoryTest {
     }
 
     @Test
+    fun fetchCommunityResources_sendsCatalogAndShelfFilters() = runTest {
+        server.enqueue(MockResponse().setBody("{\"docs\": [{\"_id\":\"r1\",\"subject\":[\"Math\"],\"level\":[\"Graduate\"]}]}"))
+
+        val result = repository.fetchCommunityResources(
+            baseUrl = server.url("/").toString(),
+            sessionCookie = null,
+            searchQuery = "",
+            mediaTypeFilter = null,
+            sortBy = "title",
+            sortDescending = false,
+            subjectFilter = "Math",
+            levelFilter = "Graduate",
+            includedIds = setOf("r1")
+        )
+
+        assertEquals(listOf("Math"), result.getOrThrow().single().subject)
+        val selector = JSONObject(server.takeRequest().body.readUtf8()).getJSONObject("selector")
+        assertEquals("Math", selector.getJSONObject("subject").getJSONArray($$"$in").getString(0))
+        assertEquals("Graduate", selector.getJSONObject("level").getJSONArray($$"$in").getString(0))
+        assertEquals("r1", selector.getJSONObject("_id").getJSONArray($$"$in").getString(0))
+    }
+
+    @Test
     fun fetchCommunityResources_sendsCorrectSort() = runTest {
         server.enqueue(MockResponse().setBody("{\"docs\": []}"))
 

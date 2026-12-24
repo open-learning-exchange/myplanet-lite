@@ -872,4 +872,63 @@ Si vous n\'êtes pas d\'accord, vous devez sélectionner « Annuler » et cess
     <string name="delete_team_message">« %1$s », ses événements du calendrier, ses propres sondages avec leurs réponses, ses voix et ses ressources seront supprimés, et tous ses membres seront retirés. Les sondages adoptés sont conservés.</string>
     <string name="delete_team_success">Équipe supprimée.</string>
     <string name="delete_team_error">Impossible de supprimer l\'équipe. Réessayez.</string>
+    <string name="dashboard_resources_filter_subject_label">Filtrer par matière</string>
+    <string name="dashboard_resources_filter_subject_all">Toutes les matières</string>
+    <string name="dashboard_resources_filter_level_label">Filtrer par niveau</string>
+    <string name="dashboard_resources_filter_level_all">Tous les niveaux</string>
+    <string name="dashboard_resources_my_library">Ma bibliothèque</string>
+    <string name="dashboard_resources_my_library_empty">Votre bibliothèque est vide. Utilisez le signet d’une ressource pour l’enregistrer ici.</string>
+    <string name="dashboard_resources_shelf_add">Ajouter à ma bibliothèque</string>
+    <string name="dashboard_resources_shelf_remove">Retirer de ma bibliothèque</string>
+    <string name="dashboard_resources_shelf_added">Ajouté à votre bibliothèque</string>
+    <string name="dashboard_resources_shelf_removed">Retiré de votre bibliothèque</string>
+    <string name="dashboard_resources_shelf_error">Impossible de mettre à jour votre bibliothèque. Veuillez réessayer.</string>
+    <string name="dashboard_resources_rate">Noter</string>
+    <string name="dashboard_resources_rate_title">Notez cette ressource</string>
+    <string name="dashboard_resources_rate_comment">Commentaire (facultatif)</string>
+    <string name="dashboard_resources_rate_submit">Envoyer</string>
+    <string name="dashboard_resources_rate_success">Merci, votre note a été enregistrée</string>
+    <string name="dashboard_resources_rate_error">Impossible d’enregistrer votre note. Veuillez réessayer.</string>
+    <string name="dashboard_resources_rate_requires_library">Ajoutez la ressource à votre bibliothèque avant de la noter</string>
+    <string name="dashboard_resources_requires_connection">Connectez-vous au serveur pour faire cela</string>
+    <string name="dashboard_resources_unsupported_format">Ce type de fichier ne peut pas être ouvert dans l’application</string>
+    <string name="dashboard_resources_document_error">Impossible d’ouvrir ce fichier</string>
+    <string name="dashboard_resources_document_truncated">Ce fichier est très volumineux. Seule la première partie est affichée.</string>
+    <string name="dashboard_resources_document_close">Fermer le document</string>
+    <string name="dashboard_resources_previous_chapter">Chapitre précédent</string>
+    <string name="dashboard_resources_next_chapter">Chapitre suivant</string>
+    <string-array name="dashboard_resources_subjects">
+        <item>Agriculture</item>
+        <item>Arts</item>
+        <item>Affaires et finance</item>
+        <item>Environnement</item>
+        <item>Alimentation et nutrition</item>
+        <item>Géographie</item>
+        <item>Santé et médecine</item>
+        <item>Histoire</item>
+        <item>Développement humain</item>
+        <item>Langues</item>
+        <item>Droit</item>
+        <item>Apprentissage</item>
+        <item>Littérature</item>
+        <item>Mathématiques</item>
+        <item>Musique</item>
+        <item>Politique et gouvernement</item>
+        <item>Référence</item>
+        <item>Religion</item>
+        <item>Sciences</item>
+        <item>Sciences sociales</item>
+        <item>Sports</item>
+        <item>Technologie</item>
+    </string-array>
+    <string-array name="dashboard_resources_levels">
+        <item>Ouvert</item>
+        <item>Primaire inférieur</item>
+        <item>Primaire supérieur</item>
+        <item>Secondaire inférieur</item>
+        <item>Secondaire supérieur</item>
+        <item>Premier cycle universitaire</item>
+        <item>Cycles supérieurs</item>
+        <item>Professionnel</item>
+    </string-array>
 </resources>

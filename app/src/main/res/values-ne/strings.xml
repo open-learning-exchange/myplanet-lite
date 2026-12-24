@@ -873,4 +873,63 @@
     <string name="delete_team_message">“%1$s”, यसका क्यालेन्डर कार्यक्रमहरू, यसका आफ्नै सर्वेक्षण र तिनका जवाफहरू, आवाजहरू र स्रोतहरू मेटाइनेछन्, र सबै सदस्यहरू हटाइनेछन्। अपनाइएका सर्वेक्षणहरू राखिनेछन्।</string>
     <string name="delete_team_success">टोली मेटाइयो।</string>
     <string name="delete_team_error">टोली मेटाउन सकिएन। फेरि प्रयास गर्नुहोस्।</string>
+    <string name="dashboard_resources_filter_subject_label">विषय अनुसार छान्नुहोस्</string>
+    <string name="dashboard_resources_filter_subject_all">सबै विषय</string>
+    <string name="dashboard_resources_filter_level_label">तह अनुसार छान्नुहोस्</string>
+    <string name="dashboard_resources_filter_level_all">सबै तह</string>
+    <string name="dashboard_resources_my_library">मेरो पुस्तकालय</string>
+    <string name="dashboard_resources_my_library_empty">तपाईंको पुस्तकालय खाली छ। स्रोत यहाँ सुरक्षित गर्न यसको बुकमार्क प्रयोग गर्नुहोस्।</string>
+    <string name="dashboard_resources_shelf_add">मेरो पुस्तकालयमा थप्नुहोस्</string>
+    <string name="dashboard_resources_shelf_remove">मेरो पुस्तकालयबाट हटाउनुहोस्</string>
+    <string name="dashboard_resources_shelf_added">तपाईंको पुस्तकालयमा थपियो</string>
+    <string name="dashboard_resources_shelf_removed">तपाईंको पुस्तकालयबाट हटाइयो</string>
+    <string name="dashboard_resources_shelf_error">तपाईंको पुस्तकालय अद्यावधिक गर्न सकिएन। फेरि प्रयास गर्नुहोस्।</string>
+    <string name="dashboard_resources_rate">मूल्याङ्कन गर्नुहोस्</string>
+    <string name="dashboard_resources_rate_title">यो स्रोतको मूल्याङ्कन गर्नुहोस्</string>
+    <string name="dashboard_resources_rate_comment">टिप्पणी (ऐच्छिक)</string>
+    <string name="dashboard_resources_rate_submit">पठाउनुहोस्</string>
+    <string name="dashboard_resources_rate_success">धन्यवाद, तपाईंको मूल्याङ्कन सुरक्षित भयो</string>
+    <string name="dashboard_resources_rate_error">तपाईंको मूल्याङ्कन सुरक्षित गर्न सकिएन। फेरि प्रयास गर्नुहोस्।</string>
+    <string name="dashboard_resources_rate_requires_library">मूल्याङ्कन गर्नु अघि स्रोतलाई आफ्नो पुस्तकालयमा थप्नुहोस्</string>
+    <string name="dashboard_resources_requires_connection">यो गर्न सर्भरमा जडान गर्नुहोस्</string>
+    <string name="dashboard_resources_unsupported_format">यस प्रकारको फाइल एपमा खोल्न सकिँदैन</string>
+    <string name="dashboard_resources_document_error">यो फाइल खोल्न सकिएन</string>
+    <string name="dashboard_resources_document_truncated">यो फाइल धेरै ठूलो छ। पहिलो भाग मात्र देखाइएको छ।</string>
+    <string name="dashboard_resources_document_close">कागजात बन्द गर्नुहोस्</string>
+    <string name="dashboard_resources_previous_chapter">अघिल्लो अध्याय</string>
+    <string name="dashboard_resources_next_chapter">अर्को अध्याय</string>
+    <string-array name="dashboard_resources_subjects">
+        <item>कृषि</item>
+        <item>कला</item>
+        <item>व्यवसाय र वित्त</item>
+        <item>वातावरण</item>
+        <item>खाना र पोषण</item>
+        <item>भूगोल</item>
+        <item>स्वास्थ्य र औषधि</item>
+        <item>इतिहास</item>
+        <item>मानव विकास</item>
+        <item>भाषाहरू</item>
+        <item>कानुन</item>
+        <item>सिकाइ</item>
+        <item>साहित्य</item>
+        <item>गणित</item>
+        <item>संगीत</item>
+        <item>राजनीति र सरकार</item>
+        <item>सन्दर्भ</item>
+        <item>धर्म</item>
+        <item>विज्ञान</item>
+        <item>सामाजिक विज्ञान</item>
+        <item>खेलकुद</item>
+        <item>प्रविधि</item>
+    </string-array>
+    <string-array name="dashboard_resources_levels">
+        <item>खुला</item>
+        <item>निम्न प्राथमिक</item>
+        <item>उच्च प्राथमिक</item>
+        <item>निम्न माध्यमिक</item>
+        <item>उच्च माध्यमिक</item>
+        <item>स्नातक</item>
+        <item>स्नातकोत्तर</item>
+        <item>व्यावसायिक</item>
+    </string-array>
 </resources>

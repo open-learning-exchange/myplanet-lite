@@ -17,6 +17,7 @@ internal fun DashboardResourcesPageFragment.refreshContent(forceRefresh: Boolean
         val empty = emptyView ?: return
         val list = resourcesList ?: return
         val offlineMode = isResourcesOfflineMode()
+        restoreCachedShelf()
         addResourceFab?.isVisible = !offlineMode && (!isTeamResourcesTab || hasSelectedTeam())
 
         if (isTeamResourcesTab) {
@@ -26,7 +27,7 @@ internal fun DashboardResourcesPageFragment.refreshContent(forceRefresh: Boolean
         }
     }
 
-private fun DashboardResourcesPageFragment.isResourcesOfflineMode(): Boolean =
+internal fun DashboardResourcesPageFragment.isResourcesOfflineMode(): Boolean =
     (activity as? DashboardActivity)?.isOfflineModeActive() == true ||
         (activity as? TeamsDashboard)?.isOfflineModeActive() == true
 
@@ -55,12 +56,12 @@ private fun DashboardResourcesPageFragment.refreshTeamResources(
     content.isVisible = true
     empty.isVisible = false
     if (forceRefresh || !hasLoadedTeamResources) {
-        loadTeamResources()
+        loadTeamResources(forceRefresh)
         return
     }
-    val currentAdapter = list.adapter as? DashboardResourcesPageFragment.ResourceExplorerAdapter
+    val currentAdapter = list.adapter as? ResourceExplorerAdapter
     if (currentAdapter == null) {
-        list.adapter = DashboardResourcesPageFragment.ResourceExplorerAdapter(teamResourcesItems.toList(), resourceDownloadProgress, ::openResource, ::onSecondaryAction)
+        list.adapter = createResourceAdapter(teamResourcesItems.toList())
     } else {
         currentAdapter.replaceResources(teamResourcesItems)
     }
@@ -85,9 +86,9 @@ private fun DashboardResourcesPageFragment.refreshMainResources(
         resetMainResourcesAndLoad()
         return
     }
-    val currentAdapter = list.adapter as? DashboardResourcesPageFragment.ResourceExplorerAdapter
+    val currentAdapter = list.adapter as? ResourceExplorerAdapter
     if (currentAdapter == null) {
-        list.adapter = DashboardResourcesPageFragment.ResourceExplorerAdapter(mainResourcesItems.toList(), resourceDownloadProgress, ::openResource, ::onSecondaryAction)
+        list.adapter = createResourceAdapter(mainResourcesItems.toList())
     } else {
         currentAdapter.replaceResources(mainResourcesItems)
     }
@@ -104,10 +105,11 @@ internal fun DashboardResourcesPageFragment.showDownloadedResourcesOnly(list: Re
             mainResourcesItems.clear()
             mainResourcesItems.addAll(downloadedResources)
         }
-        list.adapter = DashboardResourcesPageFragment.ResourceExplorerAdapter(downloadedResources, resourceDownloadProgress, ::openResource, ::onSecondaryAction)
+        list.adapter = createResourceAdapter(downloadedResources)
     }
 
 internal fun DashboardResourcesPageFragment.resetMainResourcesAndLoad() {
+        mainResourcesRequest++
         mainResourcesSkip = 0
         hasMoreMainResources = true
         isLoadingMainResources = false
@@ -115,7 +117,7 @@ internal fun DashboardResourcesPageFragment.resetMainResourcesAndLoad() {
         mainResourcesItems.clear()
         mainResourcesItems.addAll(loadDownloadedResourcesFiltered())
         ResourceSearchEngine.sortResources(mainResourcesItems, selectedSortBy, isSortDescending)
-        resourcesList?.adapter = DashboardResourcesPageFragment.ResourceExplorerAdapter(mainResourcesItems.toList(), resourceDownloadProgress, ::openResource, ::onSecondaryAction)
+        resourcesList?.adapter = createResourceAdapter(mainResourcesItems.toList())
         loadMoreMainResources()
     }
 
@@ -127,19 +129,22 @@ internal fun DashboardResourcesPageFragment.loadMoreMainResources() {
         val list = resourcesList ?: return
         val resolvedBaseUrl = DashboardServerPreferences.getServerBaseUrl(context)
         if (resolvedBaseUrl.isNullOrBlank()) {
-            list.adapter = DashboardResourcesPageFragment.ResourceExplorerAdapter(mainResourcesItems.toList(), resourceDownloadProgress, ::openResource, ::onSecondaryAction)
+            list.adapter = createResourceAdapter(mainResourcesItems.toList())
             finishResourcesLoading()
             return
         }
         baseUrl = resolvedBaseUrl
 
         isLoadingMainResources = true
+        val requestId = mainResourcesRequest
         lifecycleScope.launch {
             sessionCookie = runCatching {
                 AuthDependencies.provideAuthService(requireContext().applicationContext, resolvedBaseUrl)
                     .getStoredToken()
             }.getOrNull()
 
+            prepareShelf(resolvedBaseUrl)
+            if (requestId != mainResourcesRequest) return@launch
             val fetchResult = resourceSyncService.fetchCommunityResources(
                 baseUrl = resolvedBaseUrl,
                 sessionCookie = sessionCookie,
@@ -148,8 +153,10 @@ internal fun DashboardResourcesPageFragment.loadMoreMainResources() {
                 isSortDescending = isSortDescending,
                 skip = mainResourcesSkip,
                 limit = DashboardResourcesPageFragment.MAIN_RESOURCES_PAGE_SIZE,
-                existingKeys = mainResourcesItems.map { it.resourceIdentityKey() }.toSet()
+                existingKeys = mainResourcesItems.map { it.resourceIdentityKey() }.toSet(),
+                filters = currentResourceFilters()
             )
+            if (requestId != mainResourcesRequest) return@launch
             isLoadingMainResources = false
             if (isAdded) {
                 processMainResourcesResult(list, fetchResult)
@@ -163,15 +170,11 @@ private fun DashboardResourcesPageFragment.processMainResourcesResult(
 ) {
     val items = fetchResult.page
     mainResourcesItems.addAll(items)
+    if (isShelfOnly) mainResourcesItems.removeAll { it.id !in shelfResourceIds }
     ResourceSearchEngine.sortResources(mainResourcesItems, selectedSortBy, isSortDescending)
-    val currentAdapter = list.adapter as? DashboardResourcesPageFragment.ResourceExplorerAdapter
+    val currentAdapter = list.adapter as? ResourceExplorerAdapter
     if (currentAdapter == null || mainResourcesSkip == 0) {
-        list.adapter = DashboardResourcesPageFragment.ResourceExplorerAdapter(
-            mainResourcesItems.toList(),
-            resourceDownloadProgress,
-            ::openResource,
-            ::onSecondaryAction
-        )
+        list.adapter = createResourceAdapter(mainResourcesItems.toList())
     } else {
         currentAdapter.replaceResources(mainResourcesItems)
     }
@@ -179,10 +182,11 @@ private fun DashboardResourcesPageFragment.processMainResourcesResult(
     hasMoreMainResources = fetchResult.serverCount >= DashboardResourcesPageFragment.MAIN_RESOURCES_PAGE_SIZE
     hasLoadedMainResources = hasLoadedMainResources || !fetchResult.failed
     finishResourcesLoading(fetchResult.failed)
+    loadResourceRatings(mainResourcesItems)
 }
 
-internal fun DashboardResourcesPageFragment.loadTeamResources() {
-        if (isLoadingTeamResources) {
+internal fun DashboardResourcesPageFragment.loadTeamResources(force: Boolean = false) {
+        if (isLoadingTeamResources && !force) {
             return
         }
         val context = context ?: return
@@ -192,7 +196,7 @@ internal fun DashboardResourcesPageFragment.loadTeamResources() {
         val credentials = ProfileCredentialsStore.getStoredCredentials(context.applicationContext)
         if (teamId.isBlank() || resolvedBaseUrl.isNullOrBlank()) {
             teamResourcesItems.clear()
-            list.adapter = DashboardResourcesPageFragment.ResourceExplorerAdapter(emptyList<ResourceUi>(), resourceDownloadProgress, ::openResource, ::onSecondaryAction)
+            list.adapter = createResourceAdapter(emptyList<ResourceUi>())
             finishResourcesLoading()
             return
         }
@@ -207,12 +211,15 @@ internal fun DashboardResourcesPageFragment.loadTeamResources() {
         credentials: StoredCredentials?,
         list: RecyclerView
     ) {
+        val requestId = ++teamResourcesRequest
         lifecycleScope.launch {
             sessionCookie = runCatching {
                 AuthDependencies.provideAuthService(requireContext().applicationContext, resolvedBaseUrl)
                     .getStoredToken()
             }.getOrNull()
 
+            prepareShelf(resolvedBaseUrl)
+            if (requestId != teamResourcesRequest) return@launch
             val fetchResult = resourceSyncService.fetchTeamResources(
                 baseUrl = resolvedBaseUrl,
                 sessionCookie = sessionCookie,
@@ -223,8 +230,10 @@ internal fun DashboardResourcesPageFragment.loadTeamResources() {
                 mediaTypeFilter = selectedMediaType,
                 isSortDescending = isSortDescending,
                 limit = DashboardResourcesPageFragment.TEAM_RESOURCES_LIMIT,
-                downloadedResources = loadDownloadedResourcesFiltered()
+                downloadedResources = loadDownloadedResourcesFiltered(),
+                filters = currentResourceFilters()
             )
+            if (requestId != teamResourcesRequest) return@launch
             isLoadingTeamResources = false
             if (isAdded) {
                 processTeamResourcesResult(list, fetchResult)
@@ -240,13 +249,9 @@ private fun DashboardResourcesPageFragment.processTeamResourcesResult(
     teamResourcesItems.addAll(fetchResult.items)
     ResourceSearchEngine.sortResources(teamResourcesItems, selectedSortBy, isSortDescending)
     hasLoadedTeamResources = !fetchResult.failed
-    list.adapter = DashboardResourcesPageFragment.ResourceExplorerAdapter(
-        teamResourcesItems.toList(),
-        resourceDownloadProgress,
-        ::openResource,
-        ::onSecondaryAction
-    )
+    list.adapter = createResourceAdapter(teamResourcesItems.toList())
     finishResourcesLoading(fetchResult.failed)
+    loadResourceRatings(teamResourcesItems)
 }
 
 internal fun DashboardResourcesPageFragment.finishResourcesLoading(failed: Boolean = false) {
@@ -265,6 +270,7 @@ private fun DashboardResourcesPageFragment.updateResourcesEmptyMessage(failed: B
         when {
             isResourcesOfflineMode() -> R.string.dashboard_resources_offline_empty
             failed -> R.string.dashboard_resources_loading_error
+            isShelfOnly && shelfResourceIds.isEmpty() -> R.string.dashboard_resources_my_library_empty
             else -> R.string.dashboard_resources_empty
         }
     )

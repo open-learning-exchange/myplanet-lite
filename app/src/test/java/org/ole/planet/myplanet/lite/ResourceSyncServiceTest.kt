@@ -63,7 +63,10 @@ class ResourceSyncServiceTest {
             sortBy = eq("title"),
             sortDescending = eq(false),
             limit = eq(100),
-            skip = eq(0)
+            skip = eq(0),
+            subjectFilter = anyOrNull(),
+            levelFilter = anyOrNull(),
+            includedIds = anyOrNull()
         )).doReturn(Result.success(listOf(doc1, doc2, doc1DuplicateWithDifferentFile)))
 
         val mockFile = mock<File>()
@@ -107,7 +110,7 @@ class ResourceSyncServiceTest {
         val doc1 = ResourceDocument("id1", "Title 1", "file1.pdf", null, null, null, null)
 
         whenever(repository.fetchCommunityResources(
-            any(), anyOrNull(), any(), anyOrNull(), any(), any(), any(), any()
+            any(), anyOrNull(), any(), anyOrNull(), any(), any(), any(), any(), anyOrNull(), anyOrNull(), anyOrNull()
         )).doReturn(Result.success(listOf(doc1)))
 
         val existingKey = "id1"
@@ -164,6 +167,43 @@ class ResourceSyncServiceTest {
         assertEquals(2, result.items.size)
         assertEquals(downloadedResource, result.items[0])
         assertEquals("id2", result.items[1].id)
+    }
+
+    @Test
+    fun `fetchTeamResources keeps only shelf resources and opens the chosen attachment`() = runTest {
+        val attachment = DashboardResourcesRepository.ResourceAttachment("text/html")
+        val bundle = ResourceDocument(
+            id = "id1",
+            title = "Bundle",
+            filename = "bundle.zip",
+            createdDate = null,
+            mediaType = "HTML",
+            isDownloadable = true,
+            attachments = mapOf("css/site.css" to attachment, "web/index.html" to attachment),
+            subject = listOf("Science"),
+            level = "Graduate"
+        )
+        val other = ResourceDocument("id2", "Title 2", "file2.pdf", null, null, null, null)
+        whenever(repository.fetchTeamResources(any())).doReturn(Result.success(listOf(bundle, other)))
+
+        val result = service.fetchTeamResources(
+            baseUrl = "http://base",
+            sessionCookie = null,
+            username = "user",
+            password = "pwd",
+            teamId = "team1",
+            searchQuery = "",
+            mediaTypeFilter = null,
+            isSortDescending = false,
+            limit = 100,
+            downloadedResources = emptyList(),
+            filters = ResourceFilters(shelfIds = setOf("id1"))
+        )
+
+        val item = result.items.single()
+        assertEquals("web/index.html", item.filename)
+        assertEquals(listOf("Science"), item.subjects)
+        assertEquals(listOf("Graduate"), item.levels)
     }
 
     @Test

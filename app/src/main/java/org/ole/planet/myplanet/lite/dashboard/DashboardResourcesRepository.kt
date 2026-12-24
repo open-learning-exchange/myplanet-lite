@@ -39,7 +39,10 @@ class DashboardResourcesRepository(
         sortBy: String,
         sortDescending: Boolean,
         limit: Int = 1000,
-        skip: Int = 0
+        skip: Int = 0,
+        subjectFilter: String? = null,
+        levelFilter: String? = null,
+        includedIds: Set<String>? = null
     ): Result<List<ResourceDocument>> {
         return withContext(ioDispatcher) {
             runCatching {
@@ -47,11 +50,19 @@ class DashboardResourcesRepository(
                 if (normalizedBase.isEmpty()) {
                     throw IOException("Missing server base URL")
                 }
+                if (includedIds != null && includedIds.isEmpty()) {
+                    return@runCatching emptyList()
+                }
                 val requestUrl = "$normalizedBase/db/resources/_find"
 
                 val selectorJson = JSONObject()
-                    .put("_id", JSONObject().put($$"$gt", JSONObject.NULL))
-                    .put("privateFor", JSONObject().put($$"$exists", false))
+                if (includedIds == null) {
+                    selectorJson.put("_id", JSONObject().put($$"$gt", JSONObject.NULL))
+                        .put("privateFor", JSONObject().put($$"$exists", false))
+                } else {
+                    selectorJson.put("_id", JSONObject().put($$"$in", JSONArray(includedIds.toList())))
+                }
+                selectorJson.putCatalogFilters(subjectFilter, levelFilter)
 
                 if (searchQuery.isNotBlank()) {
                     selectorJson.put("title", JSONObject().put($$"$regex", "(?i)" + Pattern.quote(searchQuery)))
@@ -65,7 +76,10 @@ class DashboardResourcesRepository(
                 sortArray.put(JSONObject().put(sortBy, if (sortDescending) "desc" else "asc"))
 
                 val fields = JSONArray(
-                    listOf("_id", "title", "filename", "createdDate", "mediaType", "isDownloadable", "_attachments")
+                    listOf(
+                        "_id", "title", "filename", "createdDate", "mediaType", "isDownloadable", "_attachments",
+                        "subject", "level", "openWhichFile"
+                    )
                 )
                 val payload = JSONObject()
                     .put("selector", selectorJson)
@@ -219,7 +233,9 @@ class DashboardResourcesRepository(
         val mediaTypeFilter: String?,
         val sortBy: String,
         val sortDescending: Boolean,
-        val limit: Int = 1000
+        val limit: Int = 1000,
+        val subjectFilter: String? = null,
+        val levelFilter: String? = null
     )
 
     suspend fun fetchTeamResources(
@@ -254,7 +270,9 @@ class DashboardResourcesRepository(
                     mediaTypeFilter = request.mediaTypeFilter,
                     sortBy = request.sortBy,
                     sortDescending = request.sortDescending,
-                    limit = request.limit
+                    limit = request.limit,
+                    subjectFilter = request.subjectFilter,
+                    levelFilter = request.levelFilter
                 )
             }.onFailure { }
         }
@@ -306,7 +324,9 @@ class DashboardResourcesRepository(
         mediaTypeFilter: String?,
         sortBy: String,
         sortDescending: Boolean,
-        limit: Int
+        limit: Int,
+        subjectFilter: String?,
+        levelFilter: String?
     ): List<ResourceDocument> {
         val requestUrl = "$normalizedBase/db/resources/_find"
 
@@ -320,6 +340,7 @@ class DashboardResourcesRepository(
         }
         orArray.put(JSONObject().put("privateFor.teams", teamId))
         selectorJson.put($$"$or", orArray)
+        selectorJson.putCatalogFilters(subjectFilter, levelFilter)
 
         if (searchQuery.isNotBlank()) {
             selectorJson.put("title", JSONObject().put($$"$regex", "(?i)" + Pattern.quote(searchQuery)))
@@ -363,6 +384,11 @@ class DashboardResourcesRepository(
 
 
 
+    private fun JSONObject.putCatalogFilters(subject: String?, level: String?) {
+        subject?.let { put("subject", JSONObject().put($$"$in", JSONArray(listOf(it)))) }
+        level?.let { put("level", JSONObject().put($$"$in", JSONArray(listOf(it)))) }
+    }
+
     suspend fun downloadPdfToCache(
         url: String,
         authHeader: String?,
@@ -396,7 +422,10 @@ class DashboardResourcesRepository(
         @param:BirthDateString val createdDate: Long?,
         val mediaType: String?,
         val isDownloadable: Any?,
-        @param:Json(name = "_attachments") val attachments: Map<String, ResourceAttachment>?
+        @param:Json(name = "_attachments") val attachments: Map<String, ResourceAttachment>?,
+        val subject: Any? = null,
+        val level: Any? = null,
+        val openWhichFile: String? = null
     )
 
     @JsonClass(generateAdapter = true)

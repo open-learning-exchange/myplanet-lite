@@ -876,4 +876,63 @@
     <string name="delete_team_message">سيتم حذف “%1$s” وأحداث التقويم والاستبيانات الخاصة به مع إجاباتها والأصوات والموارد، وسيُزال جميع الأعضاء. يتم الاحتفاظ بالاستبيانات المعتمدة.</string>
     <string name="delete_team_success">تم حذف الفريق.</string>
     <string name="delete_team_error">تعذّر حذف الفريق. حاول مرة أخرى.</string>
+    <string name="dashboard_resources_filter_subject_label">تصفية حسب المادة</string>
+    <string name="dashboard_resources_filter_subject_all">كل المواد</string>
+    <string name="dashboard_resources_filter_level_label">تصفية حسب المستوى</string>
+    <string name="dashboard_resources_filter_level_all">كل المستويات</string>
+    <string name="dashboard_resources_my_library">مكتبتي</string>
+    <string name="dashboard_resources_my_library_empty">مكتبتك فارغة. استخدم الإشارة المرجعية في أي مورد لحفظه هنا.</string>
+    <string name="dashboard_resources_shelf_add">إضافة إلى مكتبتي</string>
+    <string name="dashboard_resources_shelf_remove">إزالة من مكتبتي</string>
+    <string name="dashboard_resources_shelf_added">تمت الإضافة إلى مكتبتك</string>
+    <string name="dashboard_resources_shelf_removed">تمت الإزالة من مكتبتك</string>
+    <string name="dashboard_resources_shelf_error">تعذر تحديث مكتبتك. حاول مرة أخرى.</string>
+    <string name="dashboard_resources_rate">تقييم</string>
+    <string name="dashboard_resources_rate_title">قيّم هذا المورد</string>
+    <string name="dashboard_resources_rate_comment">تعليق (اختياري)</string>
+    <string name="dashboard_resources_rate_submit">إرسال</string>
+    <string name="dashboard_resources_rate_success">شكرًا، تم حفظ تقييمك</string>
+    <string name="dashboard_resources_rate_error">تعذر حفظ تقييمك. حاول مرة أخرى.</string>
+    <string name="dashboard_resources_rate_requires_library">أضف المورد إلى مكتبتك قبل تقييمه</string>
+    <string name="dashboard_resources_requires_connection">اتصل بالخادم للقيام بذلك</string>
+    <string name="dashboard_resources_unsupported_format">لا يمكن فتح هذا النوع من الملفات في التطبيق</string>
+    <string name="dashboard_resources_document_error">تعذر فتح هذا الملف</string>
+    <string name="dashboard_resources_document_truncated">هذا الملف كبير جدًا. يتم عرض الجزء الأول فقط.</string>
+    <string name="dashboard_resources_document_close">إغلاق المستند</string>
+    <string name="dashboard_resources_previous_chapter">الفصل السابق</string>
+    <string name="dashboard_resources_next_chapter">الفصل التالي</string>
+    <string-array name="dashboard_resources_subjects">
+        <item>الزراعة</item>
+        <item>الفنون</item>
+        <item>الأعمال والمالية</item>
+        <item>البيئة</item>
+        <item>الغذاء والتغذية</item>
+        <item>الجغرافيا</item>
+        <item>الصحة والطب</item>
+        <item>التاريخ</item>
+        <item>التنمية البشرية</item>
+        <item>اللغات</item>
+        <item>القانون</item>
+        <item>التعلم</item>
+        <item>الأدب</item>
+        <item>الرياضيات</item>
+        <item>الموسيقى</item>
+        <item>السياسة والحكومة</item>
+        <item>المراجع</item>
+        <item>الدين</item>
+        <item>العلوم</item>
+        <item>العلوم الاجتماعية</item>
+        <item>الرياضة</item>
+        <item>التكنولوجيا</item>
+    </string-array>
+    <string-array name="dashboard_resources_levels">
+        <item>مفتوح</item>
+        <item>الابتدائي الأدنى</item>
+        <item>الابتدائي الأعلى</item>
+        <item>الثانوي الأدنى</item>
+        <item>الثانوي الأعلى</item>
+        <item>المرحلة الجامعية</item>
+        <item>الدراسات العليا</item>
+        <item>مهني</item>
+    </string-array>
 </resources>

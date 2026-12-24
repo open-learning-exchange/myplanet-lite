@@ -941,4 +941,65 @@ If you do not agree, you must select "Cancel" and stop using the application.</s
     <string name="feedback_send">Send</string>
     <string name="feedback_sent">Thank you, your feedback is submitted!</string>
     <string name="feedback_send_failed">Feedback could not be sent. Try again.</string>
+    <string name="dashboard_resources_filter_subject_label">Filter by subject</string>
+    <string name="dashboard_resources_filter_subject_all">All subjects</string>
+    <string name="dashboard_resources_filter_level_label">Filter by level</string>
+    <string name="dashboard_resources_filter_level_all">All levels</string>
+    <string name="dashboard_resources_my_library">My library</string>
+    <string name="dashboard_resources_my_library_empty">Your library is empty. Use the bookmark on a resource to save it here.</string>
+    <string name="dashboard_resources_shelf_add">Add to my library</string>
+    <string name="dashboard_resources_shelf_remove">Remove from my library</string>
+    <string name="dashboard_resources_shelf_added">Added to your library</string>
+    <string name="dashboard_resources_shelf_removed">Removed from your library</string>
+    <string name="dashboard_resources_shelf_error">Your library could not be updated. Please try again.</string>
+    <string name="dashboard_resources_rate">Rate</string>
+    <string name="dashboard_resources_rate_title">Rate this resource</string>
+    <string name="dashboard_resources_rate_comment">Comment (optional)</string>
+    <string name="dashboard_resources_rate_submit">Submit</string>
+    <string name="dashboard_resources_rate_success">Thank you, your rating was saved</string>
+    <string name="dashboard_resources_rate_error">Your rating could not be saved. Please try again.</string>
+    <string name="dashboard_resources_rate_requires_library">Add the resource to your library before rating it</string>
+    <string name="dashboard_resources_requires_connection">Connect to the server to do this</string>
+    <string name="dashboard_resources_unsupported_format">This type of file can’t be opened in the app</string>
+    <string name="dashboard_resources_document_error">This file could not be opened</string>
+    <string name="dashboard_resources_document_truncated">This file is very large. Only the first part is shown.</string>
+    <string name="dashboard_resources_document_close">Close document</string>
+    <string name="dashboard_resources_previous_chapter">Previous chapter</string>
+    <string name="dashboard_resources_next_chapter">Next chapter</string>
+    <string name="dashboard_resources_rating_value" translatable="false">★ %1$.1f (%2$d)</string>
+    <string name="dashboard_resources_chapter_counter" translatable="false">%1$d / %2$d</string>
+    <string-array name="dashboard_resources_subjects">
+        <item>Agriculture</item>
+        <item>Arts</item>
+        <item>Business and Finance</item>
+        <item>Environment</item>
+        <item>Food and Nutrition</item>
+        <item>Geography</item>
+        <item>Health and Medicine</item>
+        <item>History</item>
+        <item>Human Development</item>
+        <item>Languages</item>
+        <item>Law</item>
+        <item>Learning</item>
+        <item>Literature</item>
+        <item>Math</item>
+        <item>Music</item>
+        <item>Politics and Government</item>
+        <item>Reference</item>
+        <item>Religion</item>
+        <item>Science</item>
+        <item>Social Sciences</item>
+        <item>Sports</item>
+        <item>Technology</item>
+    </string-array>
+    <string-array name="dashboard_resources_levels">
+        <item>Open</item>
+        <item>Lower Primary</item>
+        <item>Upper Primary</item>
+        <item>Lower Secondary</item>
+        <item>Upper Secondary</item>
+        <item>Undergraduate</item>
+        <item>Graduate</item>
+        <item>Professional</item>
+    </string-array>
 </resources>

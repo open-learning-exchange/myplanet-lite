@@ -873,4 +873,63 @@ Haddii aadan oggolayn, waa inaad doorataa "Jooji" oo aad joojisaa isticmaalka ba
     <string name="delete_team_message">“%1$s”, dhacdooyinkeeda jadwalka, sahannadeeda gaarka ah iyo jawaabahooda, codadkeeda iyo kheyraadkeeda waa la tirtiri doonaa, xubnaha oo dhanna waa laga saari doonaa. Sahannada la qaatay waa la hayaa.</string>
     <string name="delete_team_success">Kooxda waa la tirtiray.</string>
     <string name="delete_team_error">Lama tirtiri karin kooxda. Isku day mar kale.</string>
+    <string name="dashboard_resources_filter_subject_label">Ku shaandhee maaddada</string>
+    <string name="dashboard_resources_filter_subject_all">Dhammaan maaddooyinka</string>
+    <string name="dashboard_resources_filter_level_label">Ku shaandhee heerka</string>
+    <string name="dashboard_resources_filter_level_all">Dhammaan heerarka</string>
+    <string name="dashboard_resources_my_library">Maktabaddayda</string>
+    <string name="dashboard_resources_my_library_empty">Maktabaddaadu waa madhan tahay. Isticmaal calaamadda khayraadka si aad halkan ugu kaydiso.</string>
+    <string name="dashboard_resources_shelf_add">Ku dar maktabaddayda</string>
+    <string name="dashboard_resources_shelf_remove">Ka saar maktabaddayda</string>
+    <string name="dashboard_resources_shelf_added">Waa lagu daray maktabaddaada</string>
+    <string name="dashboard_resources_shelf_removed">Waa laga saaray maktabaddaada</string>
+    <string name="dashboard_resources_shelf_error">Maktabaddaada lama cusboonaysiin karin. Fadlan isku day mar kale.</string>
+    <string name="dashboard_resources_rate">Qiimee</string>
+    <string name="dashboard_resources_rate_title">Qiimee khayraadkan</string>
+    <string name="dashboard_resources_rate_comment">Faallo (ikhtiyaari)</string>
+    <string name="dashboard_resources_rate_submit">Gudbi</string>
+    <string name="dashboard_resources_rate_success">Mahadsanid, qiimayntaada waa la kaydiyay</string>
+    <string name="dashboard_resources_rate_error">Qiimayntaada lama kaydin karin. Fadlan isku day mar kale.</string>
+    <string name="dashboard_resources_rate_requires_library">Khayraadka ku dar maktabaddaada ka hor intaadan qiimayn</string>
+    <string name="dashboard_resources_requires_connection">Ku xidhnow serverka si aad tan u samayso</string>
+    <string name="dashboard_resources_unsupported_format">Noocan faylka laguma furi karo abka</string>
+    <string name="dashboard_resources_document_error">Faylkan lama furi karin</string>
+    <string name="dashboard_resources_document_truncated">Faylkani aad buu u weyn yahay. Qaybta hore oo keliya ayaa la muujiyay.</string>
+    <string name="dashboard_resources_document_close">Xir dukumeentiga</string>
+    <string name="dashboard_resources_previous_chapter">Cutubka hore</string>
+    <string name="dashboard_resources_next_chapter">Cutubka xiga</string>
+    <string-array name="dashboard_resources_subjects">
+        <item>Beeraha</item>
+        <item>Farshaxanka</item>
+        <item>Ganacsiga iyo maaliyadda</item>
+        <item>Deegaanka</item>
+        <item>Cuntada iyo nafaqada</item>
+        <item>Juqraafiga</item>
+        <item>Caafimaadka iyo daawada</item>
+        <item>Taariikhda</item>
+        <item>Horumarinta aadanaha</item>
+        <item>Luqadaha</item>
+        <item>Sharciga</item>
+        <item>Barashada</item>
+        <item>Suugaanta</item>
+        <item>Xisaabta</item>
+        <item>Muusigga</item>
+        <item>Siyaasadda iyo dowladda</item>
+        <item>Tixraaca</item>
+        <item>Diinta</item>
+        <item>Sayniska</item>
+        <item>Cilmiga bulshada</item>
+        <item>Ciyaaraha</item>
+        <item>Tiknoolajiyada</item>
+    </string-array>
+    <string-array name="dashboard_resources_levels">
+        <item>Furan</item>
+        <item>Dugsiga hoose ee hore</item>
+        <item>Dugsiga hoose ee sare</item>
+        <item>Dugsiga dhexe</item>
+        <item>Dugsiga sare</item>
+        <item>Shahaadada koowaad</item>
+        <item>Shahaadada sare</item>
+        <item>Xirfadle</item>
+    </string-array>
 </resources>

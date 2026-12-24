@@ -68,11 +68,38 @@
                     android:src="@drawable/ic_sort_ascending_24" />
             </LinearLayout>
 
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Spinner
+                    android:id="@+id/resourcesSubjectSpinner"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:contentDescription="@string/dashboard_resources_filter_subject_label" />
+
+                <Spinner
+                    android:id="@+id/resourcesLevelSpinner"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:contentDescription="@string/dashboard_resources_filter_level_label" />
+            </LinearLayout>
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/resourcesMyLibraryChip"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/dashboard_resources_my_library" />
+
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/resourcesList"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="4dp"
                 android:layout_weight="1"
                 app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
         </LinearLayout>

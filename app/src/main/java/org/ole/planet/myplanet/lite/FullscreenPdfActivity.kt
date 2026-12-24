@@ -157,7 +157,7 @@ class FullscreenPdfActivity : AppCompatActivity() {
         fileDescriptor?.close()
         pdfRenderer = null
         fileDescriptor = null
-        pdfFile?.delete()
+        pdfFile?.takeIf { it.parentFile == cacheDir }?.delete()
         pdfFile = null
     }
 
