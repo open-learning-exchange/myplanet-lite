@@ -685,6 +685,9 @@
     <string name="dashboard_resources_take_photo">फोटो खिच्नुहोस्</string>
     <string name="dashboard_resources_take_video">भिडियो खिच्नुहोस्</string>
     <string name="dashboard_resources_record_audio">अडियो रेकर्ड गर्नुहोस्</string>
+    <string name="dashboard_resources_default_title_photo">फोटो - %1$s</string>
+    <string name="dashboard_resources_default_title_video">भिडियो - %1$s</string>
+    <string name="dashboard_resources_default_title_audio">अडियो रेकर्डिङ - %1$s</string>
     <string name="dashboard_resources_record_audio_accept">स्वीकार गर्नुहोस्</string>
     <string name="dashboard_resources_record_audio_cancel">रद्द गर्नुहोस्</string>
     <string name="dashboard_resources_pdf_field_title">शीर्षक</string>

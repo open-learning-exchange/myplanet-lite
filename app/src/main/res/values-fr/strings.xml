@@ -685,6 +685,9 @@ Si vous n\'êtes pas d\'accord, vous devez sélectionner « Annuler » et cess
     <string name="dashboard_resources_take_photo">Prendre une photo</string>
     <string name="dashboard_resources_take_video">Prendre une vidéo</string>
     <string name="dashboard_resources_record_audio">Enregistrer un audio</string>
+    <string name="dashboard_resources_default_title_photo">Photo - %1$s</string>
+    <string name="dashboard_resources_default_title_video">Vidéo - %1$s</string>
+    <string name="dashboard_resources_default_title_audio">Enregistrement audio - %1$s</string>
     <string name="dashboard_resources_record_audio_accept">Accepter</string>
     <string name="dashboard_resources_record_audio_cancel">Annuler</string>
     <string name="dashboard_resources_pdf_field_title">Titre</string>

@@ -35,6 +35,8 @@ import androidx.media3.transformer.Transformer
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
+import java.text.DateFormat
+import java.util.Date
 import java.util.Locale
 import kotlin.coroutines.coroutineContext
 import kotlin.coroutines.resume
@@ -51,6 +53,8 @@ object DashboardResourcesMediaUtils {
 
     const val MAX_TRANSFORMED_FILE_SIZE_BYTES = 50L * 1024 * 1024
 
+    private val CAPTURED_MEDIA_NAME = Regex("(captured_photo|captured_video|recorded_audio)_(\\d+)\\.\\w+")
+
     internal fun isTransformedFileOversized(fileLength: Long): Boolean = fileLength > MAX_TRANSFORMED_FILE_SIZE_BYTES
 
     data class ResourceUploadMetadata(
@@ -65,7 +69,7 @@ object DashboardResourcesMediaUtils {
     fun extractResourceMetadata(fragment: Fragment, uri: Uri, defaultFileName: String, isPdf: Boolean = false): ResourceUploadMetadata {
         val context = fragment.requireContext()
         val fileName = resolveFileName(context, uri).ifBlank { defaultFileName }
-        val defaultTitle = if (isPdf) {
+        val defaultTitle = capturedMediaTitle(context, fileName) ?: if (isPdf) {
             fileName.replace(Regex("\\.pdf$", RegexOption.IGNORE_CASE), "").ifBlank { fileName }
         } else {
             fileName.substringBeforeLast('.').ifBlank { fileName }
@@ -85,11 +89,23 @@ object DashboardResourcesMediaUtils {
         )
     }
 
-    fun sanitizeResourceName(name: String): String {
-        return name.replace(Regex("[^a-zA-Z0-9\\-_]"), "_")
-            .replace(Regex("_+"), "_")
-            .trim('_')
-            .ifBlank { "resource_" + System.currentTimeMillis() }
+    fun capturedMediaTitle(context: Context, fileName: String): String? {
+        val match = CAPTURED_MEDIA_NAME.matchEntire(fileName) ?: return null
+        val capturedAt = match.groupValues[2].toLongOrNull() ?: return null
+        val titleRes = when (match.groupValues[1]) {
+            "captured_photo" -> R.string.dashboard_resources_default_title_photo
+            "captured_video" -> R.string.dashboard_resources_default_title_video
+            else -> R.string.dashboard_resources_default_title_audio
+        }
+        val locale = context.resources.configuration.locales[0]
+        val formattedDate = DateFormat
+            .getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, locale)
+            .format(Date(capturedAt))
+        return context.getString(titleRes, formattedDate)
+    }
+
+    fun normalizeResourceTitle(title: String): String {
+        return title.replace(Regex("\\s+"), " ").trim()
     }
 
     fun applyWebCompatibleResourceDefaults(payload: JSONObject) {

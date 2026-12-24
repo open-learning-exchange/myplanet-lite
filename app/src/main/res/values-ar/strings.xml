@@ -689,6 +689,9 @@
     <string name="dashboard_resources_take_photo">التقاط صورة</string>
     <string name="dashboard_resources_take_video">التقاط فيديو</string>
     <string name="dashboard_resources_record_audio">تسجيل صوت</string>
+    <string name="dashboard_resources_default_title_photo">صورة - %1$s</string>
+    <string name="dashboard_resources_default_title_video">فيديو - %1$s</string>
+    <string name="dashboard_resources_default_title_audio">تسجيل صوتي - %1$s</string>
     <string name="dashboard_resources_record_audio_accept">موافقة</string>
     <string name="dashboard_resources_record_audio_cancel">إلغاء</string>
     <string name="dashboard_resources_pdf_field_title">العنوان</string>

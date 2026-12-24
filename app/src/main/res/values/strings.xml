@@ -747,6 +747,9 @@ If you do not agree, you must select "Cancel" and stop using the application.</s
     <string name="dashboard_resources_take_photo">Take photo</string>
     <string name="dashboard_resources_take_video">Take video</string>
     <string name="dashboard_resources_record_audio">Record audio</string>
+    <string name="dashboard_resources_default_title_photo">Photo - %1$s</string>
+    <string name="dashboard_resources_default_title_video">Video - %1$s</string>
+    <string name="dashboard_resources_default_title_audio">Audio recording - %1$s</string>
     <string name="dashboard_resources_record_audio_accept">Accept</string>
     <string name="dashboard_resources_record_audio_cancel">Cancel</string>
     <string name="dashboard_resources_permission_required">Permission is required to continue.</string>

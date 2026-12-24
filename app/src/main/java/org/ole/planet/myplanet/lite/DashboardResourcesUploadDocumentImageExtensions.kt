@@ -97,7 +97,7 @@ internal fun DashboardResourcesPageFragment.showPdfMetadataPopup(uri: Uri) {
                 val button = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
                 button.setOnClickListener {
                     val rawTitle = formViews.titleInput.text?.toString()?.trim().orEmpty()
-                    val title = DashboardResourcesMediaUtils.sanitizeResourceName(rawTitle)
+                    val title = DashboardResourcesMediaUtils.normalizeResourceTitle(rawTitle)
                     val description = formViews.descriptionInput.text?.toString()?.trim().orEmpty()
                     if (title.isBlank()) {
                         formViews.titleInput.error = getString(R.string.dashboard_resources_pdf_field_required)
@@ -251,7 +251,7 @@ internal fun DashboardResourcesPageFragment.showImageMetadataPopup(uri: Uri) {
                 val button = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
                 button.setOnClickListener {
                     val rawTitle = formViews.titleInput.text?.toString()?.trim().orEmpty()
-                    val title = DashboardResourcesMediaUtils.sanitizeResourceName(rawTitle)
+                    val title = DashboardResourcesMediaUtils.normalizeResourceTitle(rawTitle)
                     val description = formViews.descriptionInput.text?.toString()?.trim().orEmpty()
                     if (title.isBlank()) {
                         formViews.titleInput.error = getString(R.string.dashboard_resources_pdf_field_required)

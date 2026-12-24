@@ -705,6 +705,9 @@ Applications: Planet, myPlanet, और myPlanetLite</string>
     <string name="dashboard_resources_take_photo">फोटो लें</string>
     <string name="dashboard_resources_take_video">वीडियो लें</string>
     <string name="dashboard_resources_record_audio">ऑडियो रिकॉर्ड करें</string>
+    <string name="dashboard_resources_default_title_photo">फोटो - %1$s</string>
+    <string name="dashboard_resources_default_title_video">वीडियो - %1$s</string>
+    <string name="dashboard_resources_default_title_audio">ऑडियो रिकॉर्डिंग - %1$s</string>
     <string name="dashboard_resources_record_audio_accept">स्वीकार करें</string>
     <string name="dashboard_resources_record_audio_cancel">रद्द करें</string>
     <string name="dashboard_resources_pdf_field_title">शीर्षक</string>

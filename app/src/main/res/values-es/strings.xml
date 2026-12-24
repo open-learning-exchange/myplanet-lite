@@ -704,6 +704,9 @@ Si no está de acuerdo, debe seleccionar "Cancelar" y dejar de usar la aplicaci�
     <string name="dashboard_resources_take_photo">Tomar foto</string>
     <string name="dashboard_resources_take_video">Tomar video</string>
     <string name="dashboard_resources_record_audio">Grabar audio</string>
+    <string name="dashboard_resources_default_title_photo">Foto - %1$s</string>
+    <string name="dashboard_resources_default_title_video">Video - %1$s</string>
+    <string name="dashboard_resources_default_title_audio">Grabación de audio - %1$s</string>
     <string name="dashboard_resources_record_audio_accept">Aceptar</string>
     <string name="dashboard_resources_record_audio_cancel">Cancelar</string>
     <string name="dashboard_resources_permission_required">Se requiere permiso para continuar.</string>

@@ -111,54 +111,45 @@ class DashboardResourcesMediaUtilsTest {
     }
 
     @Test
-    fun sanitizeResourceName_validName_noChanges() {
-        assertEquals("valid_name-123", DashboardResourcesMediaUtils.sanitizeResourceName("valid_name-123"))
-    }
-
-    @Test
-    fun sanitizeResourceName_replacesSpacesWithUnderscores() {
-        assertEquals("file_name_with_spaces", DashboardResourcesMediaUtils.sanitizeResourceName("file name with spaces"))
-        assertEquals("My_Resource", DashboardResourcesMediaUtils.sanitizeResourceName("My Resource!"))
-    }
-
-    @Test
-    fun sanitizeResourceName_removesSpecialCharacters() {
-        assertEquals("file_name", DashboardResourcesMediaUtils.sanitizeResourceName("file!@#$%^&*()name"))
-        assertEquals("test-name_123", DashboardResourcesMediaUtils.sanitizeResourceName("test-name@123"))
-    }
-
-    @Test
-    fun sanitizeResourceName_collapsesMultipleUnderscores() {
+    fun normalizeResourceTitle_keepsReadableText() {
         assertEquals(
-            "file_name---with_multiple_underscores",
-            DashboardResourcesMediaUtils.sanitizeResourceName("file___name---with___multiple___underscores")
+            "Grabación de audio - 24 dic 2026, 13:43",
+            DashboardResourcesMediaUtils.normalizeResourceTitle("Grabación de audio - 24 dic 2026, 13:43")
         )
-        assertEquals("a_b_c", DashboardResourcesMediaUtils.sanitizeResourceName("a____b!!!!c"))
+        assertEquals("تسجيل صوتي", DashboardResourcesMediaUtils.normalizeResourceTitle("تسجيل صوتي"))
     }
 
     @Test
-    fun sanitizeResourceName_removesLeadingAndTrailingUnderscores() {
-        assertEquals("file_name", DashboardResourcesMediaUtils.sanitizeResourceName("___file_name___"))
-        assertEquals("trimmed", DashboardResourcesMediaUtils.sanitizeResourceName("___trimmed___"))
+    fun normalizeResourceTitle_collapsesAndTrimsWhitespace() {
+        assertEquals("My resource", DashboardResourcesMediaUtils.normalizeResourceTitle("  My \n  resource "))
     }
 
     @Test
-    fun sanitizeResourceName_emptyString_defaultsToResourcePrefix() {
-        val result = DashboardResourcesMediaUtils.sanitizeResourceName("")
-        assertTrue(result.startsWith("resource_"))
-        assertTrue(result.substringAfter("resource_").toLong() > 0)
+    fun normalizeResourceTitle_blankStaysBlank() {
+        assertEquals("", DashboardResourcesMediaUtils.normalizeResourceTitle("   "))
     }
 
     @Test
-    fun sanitizeResourceName_blankString_defaultsToResourcePrefix() {
-        val result = DashboardResourcesMediaUtils.sanitizeResourceName("   ")
-        assertTrue(result.startsWith("resource_"))
-        assertTrue(result.substringAfter("resource_").toLong() > 0)
+    fun capturedMediaTitle_usesReadableTitlePerMediaType() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val expectedPrefixes = mapOf(
+            "recorded_audio_1796908533962.m4a" to "Audio recording - ",
+            "captured_photo_1796908533962.jpg" to "Photo - ",
+            "captured_video_1796908533962.mp4" to "Video - "
+        )
+        expectedPrefixes.forEach { (fileName, prefix) ->
+            val title = DashboardResourcesMediaUtils.capturedMediaTitle(context, fileName).orEmpty()
+            assertTrue(title, title.startsWith(prefix))
+            assertTrue(title, title.contains("2026"))
+            assertTrue(title, !title.contains("1796908533962"))
+        }
     }
 
     @Test
-    fun sanitizeResourceName_onlySpecialCharacters_defaultsToResourcePrefix() {
-        assertTrue(DashboardResourcesMediaUtils.sanitizeResourceName("!!!").startsWith("resource_"))
+    fun capturedMediaTitle_otherFilesReturnNull() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        assertNull(DashboardResourcesMediaUtils.capturedMediaTitle(context, "lesson_1.mp3"))
+        assertNull(DashboardResourcesMediaUtils.capturedMediaTitle(context, "captured_photo_trip.jpg"))
     }
 
     @Test

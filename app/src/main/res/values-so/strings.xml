@@ -686,6 +686,9 @@ Haddii aadan oggolayn, waa inaad doorataa "Jooji" oo aad joojisaa isticmaalka ba
     <string name="dashboard_resources_take_photo">Qaado sawir</string>
     <string name="dashboard_resources_take_video">Qaado fiidiyow</string>
     <string name="dashboard_resources_record_audio">Duub cod</string>
+    <string name="dashboard_resources_default_title_photo">Sawir - %1$s</string>
+    <string name="dashboard_resources_default_title_video">Fiidiyow - %1$s</string>
+    <string name="dashboard_resources_default_title_audio">Duubis cod - %1$s</string>
     <string name="dashboard_resources_record_audio_accept">Aqbal</string>
     <string name="dashboard_resources_record_audio_cancel">Jooji</string>
     <string name="dashboard_resources_pdf_field_title">Cinwaan</string>
