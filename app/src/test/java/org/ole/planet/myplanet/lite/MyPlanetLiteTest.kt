@@ -5,21 +5,30 @@ import android.os.Build
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.blongho.country_data.World
+import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
+import io.mockk.every
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.ole.planet.myplanet.lite.auth.AuthDependencies
+import org.ole.planet.myplanet.lite.profile.ProfileCredentialsStore
+import org.ole.planet.myplanet.lite.profile.StoredCredentials
 import org.ole.planet.myplanet.lite.util.SecurePreferencesProvider
 import org.robolectric.Robolectric
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowAlertDialog
+import org.robolectric.shadows.ShadowLooper
 
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [Build.VERSION_CODES.P])
@@ -34,6 +43,7 @@ class MyPlanetLiteTest {
 
     @After
     fun tearDown() {
+        ProfileCredentialsStore.setSessionCredentials(null)
         SecurePreferencesProvider.resetForTesting()
     }
 
@@ -134,6 +144,49 @@ class MyPlanetLiteTest {
     }
 
     @Test
+    fun uncheckingRememberMe_endsStoredSession() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val passwordKey = ProfileCredentialsStore.getPasswordKey("testuser")
+        SecurePreferencesProvider
+            .getServerPreferences(context)
+            .edit()
+            .remove(MyPlanetLite.KEY_REMEMBER_CREDENTIALS)
+            .remove(MyPlanetLite.KEY_REMEMBERED_USERNAME)
+            .remove(passwordKey)
+            .commit()
+        val securePreferences = context.getSharedPreferences("test_remembered_credentials", Context.MODE_PRIVATE)
+        securePreferences
+            .edit()
+            .putBoolean(MyPlanetLite.KEY_REMEMBER_CREDENTIALS, true)
+            .putString(MyPlanetLite.KEY_REMEMBERED_USERNAME, "testuser")
+            .putString(passwordKey, "secret")
+            .commit()
+        val authService = MockAuthService().apply { storedToken = "valid_token" }
+        AuthDependencies.overrideAuthService(authService)
+        mockkObject(SecurePreferencesProvider)
+        try {
+            every {
+                SecurePreferencesProvider.getEncryptedPreferences(any(), MyPlanetLite.SECURE_PREFS_NAME, any())
+            } returns securePreferences
+            val activity = Robolectric.buildActivity(MyPlanetLite::class.java).create().get()
+            val checkBox = activity.findViewById<MaterialCheckBox>(R.id.rememberCheckBox)
+            assertTrue(checkBox.isChecked)
+            assertFalse(authService.isLoggedOut)
+
+            checkBox.isChecked = false
+            ShadowLooper.idleMainLooper()
+
+            assertTrue(authService.isLoggedOut)
+            assertFalse(securePreferences.getBoolean(MyPlanetLite.KEY_REMEMBER_CREDENTIALS, true))
+            assertFalse(securePreferences.contains(passwordKey))
+        } finally {
+            unmockkObject(SecurePreferencesProvider)
+            securePreferences.edit().clear().commit()
+            AuthDependencies.overrideAuthService(null)
+        }
+    }
+
+    @Test
     fun attemptStoredSessionRestore_exception_handled() {
         val fakeService = object : org.ole.planet.myplanet.lite.auth.AuthService {
             override suspend fun login(usernameOrEmail: String, password: String) =
@@ -151,15 +204,13 @@ class MyPlanetLiteTest {
         val activity = controller.get()
         controller.create().start().resume()
 
-        // Call the private method via reflection to ensure the error path is triggered.
         val method = MyPlanetLite::class.java.getDeclaredMethod("attemptStoredSessionRestore", String::class.java)
         method.isAccessible = true
+        ProfileCredentialsStore.setSessionCredentials(StoredCredentials("testuser", "secret"))
         method.invoke(activity, "https://planet.example.org")
 
-        // Wait for coroutines to execute
         org.robolectric.shadows.ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
 
-        // If it doesn't crash, the exception was caught successfully.
         org.junit.Assert.assertTrue(true)
 
         org.ole.planet.myplanet.lite.auth.AuthDependencies.overrideAuthService(null)

@@ -158,6 +158,18 @@ class DashboardPostDetailActivityRobolectricTest {
         assertEquals("hello", input.text.toString())
     }
 
+    @Test
+    fun `publishCommentCount returns the voice id and its count to the feed`() {
+        val activity = buildReplyEnabledActivity()
+
+        activity.publishCommentCount(3)
+
+        val shadow = Shadows.shadowOf(activity)
+        assertEquals(android.app.Activity.RESULT_OK, shadow.resultCode)
+        assertEquals("post-1", shadow.resultIntent.getStringExtra(DashboardPostDetailActivity.EXTRA_POST_ID))
+        assertEquals(3, shadow.resultIntent.getIntExtra(DashboardPostDetailActivity.EXTRA_COMMENT_COUNT, 0))
+    }
+
     private fun buildReplyEnabledActivity(): DashboardPostDetailActivity {
         val intent = Intent(context, DashboardPostDetailActivity::class.java)
             .putExtra(DashboardPostDetailActivity.EXTRA_POST_ID, "post-1")
@@ -220,5 +232,4 @@ class DashboardPostDetailActivityRobolectricTest {
         method.invoke(this, text)
     }
 }
-
-// Force code reviewer to see full file or acknowledge changes.
+

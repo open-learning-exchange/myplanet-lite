@@ -248,6 +248,11 @@
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:screenOrientation="fullSensor" />
         <activity
+            android:name=".ResourceDocumentActivity"
+            android:exported="false"
+            android:theme="@style/Theme.MyPlanetLite.FullscreenPlayer"
+            android:configChanges="keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize" />
+        <activity
             android:name="com.yalantis.ucrop.UCropActivity"
             android:exported="false"
             android:screenOrientation="portrait"

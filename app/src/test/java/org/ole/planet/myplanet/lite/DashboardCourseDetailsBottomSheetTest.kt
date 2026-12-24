@@ -58,7 +58,6 @@ class DashboardCourseDetailsBottomSheetTest {
         fragment.arguments = args
         fragment.show(activity.supportFragmentManager, "test")
 
-        // Let Robolectric execute the transaction
         activity.supportFragmentManager.executePendingTransactions()
 
         val view = fragment.view
@@ -178,8 +177,5 @@ class DashboardCourseDetailsBottomSheetTest {
         val ctaButton = view.findViewById<TextView>(R.id.dashboardCourseDetailsCta)
         ctaButton.performClick()
         assertTrue(openInvoked)
-
-        // Testing leave button requires simulating a dialog interaction which is trickier,
-        // but we know the button triggers a MaterialAlertDialogBuilder
     }
 }

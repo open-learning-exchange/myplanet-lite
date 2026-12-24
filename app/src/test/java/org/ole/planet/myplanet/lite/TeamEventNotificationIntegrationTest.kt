@@ -94,7 +94,6 @@ class TeamEventNotificationIntegrationTest {
             assertEquals(0, queue.retry(base, credentials, null))
             assertEquals(1, eventPosts.get())
             assertEquals(2, shelfPosts.get())
-            // Repeated save input after success cannot create a second event update.
             model.save("team-1", TeamEventDraft("Updated", "Agenda", day, null, "", ""), "event-1")
             assertEquals(1, eventPosts.get())
         }

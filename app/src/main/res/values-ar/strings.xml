@@ -689,6 +689,9 @@
     <string name="dashboard_resources_take_photo">التقاط صورة</string>
     <string name="dashboard_resources_take_video">التقاط فيديو</string>
     <string name="dashboard_resources_record_audio">تسجيل صوت</string>
+    <string name="dashboard_resources_default_title_photo">صورة - %1$s</string>
+    <string name="dashboard_resources_default_title_video">فيديو - %1$s</string>
+    <string name="dashboard_resources_default_title_audio">تسجيل صوتي - %1$s</string>
     <string name="dashboard_resources_record_audio_accept">موافقة</string>
     <string name="dashboard_resources_record_audio_cancel">إلغاء</string>
     <string name="dashboard_resources_pdf_field_title">العنوان</string>
@@ -727,6 +730,20 @@
     <string name="dashboard_enterprise_tasks_cannot_complete">لا يمكن إكمال المهمة</string>
     <string name="dashboard_enterprise_tasks_pending_checklist">أكمل جميع عناصر القائمة المعلقة قبل إكمال هذه المهمة.</string>
     <string name="create_enterprise_title">إنشاء مؤسسة</string>
+    <string name="create_enterprise_name_label">اسم المؤسسة</string>
+    <string name="create_enterprise_public_label">مؤسسة عامة</string>
+    <string name="create_enterprise_name_required">أدخل اسم المؤسسة.</string>
+    <string name="create_enterprise_cover_description">صورة غلاف المؤسسة</string>
+    <string name="enterprise_join_action">الانضمام إلى المؤسسة</string>
+    <string name="enterprise_leave_action">مغادرة المؤسسة</string>
+    <string name="enterprise_bookmark_action">وضع إشارة مرجعية على المؤسسة</string>
+    <string name="enterprise_leader_badge">أنت قائد المؤسسة</string>
+    <string name="enterprise_manage_actions">خيارات المؤسسة</string>
+    <string name="enterprise_cancel_join_message">هل تريد إلغاء طلب الانضمام إلى هذه المؤسسة؟</string>
+    <string name="enterprise_delete_title">حذف المؤسسة؟</string>
+    <string name="enterprise_delete_success">تم حذف المؤسسة.</string>
+    <string name="enterprise_delete_error">تعذّر حذف المؤسسة. حاول مرة أخرى.</string>
+    <string name="dashboard_enterprise_finance_actions">خيارات المعاملة</string>
     <string name="create_enterprise_mission_label">المهمة (اختياري)</string>
     <string name="create_enterprise_services_label">الخدمات المقدمة (اختياري)</string>
     <string name="create_enterprise_rules_label">القواعد (اختياري)</string>
@@ -739,6 +756,13 @@
     <string name="dashboard_profile_menu_privacy_policy">سياسة الخصوصية</string>
     <string name="dashboard_courses_missing_credentials">إعدادات الخادم أو بيانات الاعتماد مفقودة</string>
     <string name="dashboard_courses_loading_error">تعذر تحميل الدورات</string>
+    <string name="dashboard_courses_empty">لا توجد دورات في هذا القسم.</string>
+    <string name="dashboard_courses_search_empty">لا توجد دورات تطابق بحثك.</string>
+    <string name="dashboard_courses_offline_empty">أنت غير متصل. ستظهر الدورات التي تم تنزيلها هنا.</string>
+    <string name="dashboard_courses_all_offline">تتطلب الدورات المتاحة اتصالاً بالإنترنت.</string>
+    <string name="dashboard_resources_empty">لم يتم العثور على موارد.</string>
+    <string name="dashboard_resources_offline_empty">أنت غير متصل. ستظهر الموارد التي تم تنزيلها هنا.</string>
+    <string name="dashboard_resources_loading_error">تعذر تحميل الموارد</string>
     <string name="dashboard_resources_permission_required">الإذن مطلوب للمتابعة.</string>
     <string name="dashboard_enterprise_finance_title">المالية</string>
     <string name="dashboard_enterprise_finance_add_receipt">إضافة إيصال</string>
@@ -855,4 +879,63 @@
     <string name="delete_team_message">سيتم حذف “%1$s” وأحداث التقويم والاستبيانات الخاصة به مع إجاباتها والأصوات والموارد، وسيُزال جميع الأعضاء. يتم الاحتفاظ بالاستبيانات المعتمدة.</string>
     <string name="delete_team_success">تم حذف الفريق.</string>
     <string name="delete_team_error">تعذّر حذف الفريق. حاول مرة أخرى.</string>
+    <string name="dashboard_resources_filter_subject_label">تصفية حسب المادة</string>
+    <string name="dashboard_resources_filter_subject_all">كل المواد</string>
+    <string name="dashboard_resources_filter_level_label">تصفية حسب المستوى</string>
+    <string name="dashboard_resources_filter_level_all">كل المستويات</string>
+    <string name="dashboard_resources_my_library">مكتبتي</string>
+    <string name="dashboard_resources_my_library_empty">مكتبتك فارغة. استخدم الإشارة المرجعية في أي مورد لحفظه هنا.</string>
+    <string name="dashboard_resources_shelf_add">إضافة إلى مكتبتي</string>
+    <string name="dashboard_resources_shelf_remove">إزالة من مكتبتي</string>
+    <string name="dashboard_resources_shelf_added">تمت الإضافة إلى مكتبتك</string>
+    <string name="dashboard_resources_shelf_removed">تمت الإزالة من مكتبتك</string>
+    <string name="dashboard_resources_shelf_error">تعذر تحديث مكتبتك. حاول مرة أخرى.</string>
+    <string name="dashboard_resources_rate">تقييم</string>
+    <string name="dashboard_resources_rate_title">قيّم هذا المورد</string>
+    <string name="dashboard_resources_rate_comment">تعليق (اختياري)</string>
+    <string name="dashboard_resources_rate_submit">إرسال</string>
+    <string name="dashboard_resources_rate_success">شكرًا، تم حفظ تقييمك</string>
+    <string name="dashboard_resources_rate_error">تعذر حفظ تقييمك. حاول مرة أخرى.</string>
+    <string name="dashboard_resources_rate_requires_library">أضف المورد إلى مكتبتك قبل تقييمه</string>
+    <string name="dashboard_resources_requires_connection">اتصل بالخادم للقيام بذلك</string>
+    <string name="dashboard_resources_unsupported_format">لا يمكن فتح هذا النوع من الملفات في التطبيق</string>
+    <string name="dashboard_resources_document_error">تعذر فتح هذا الملف</string>
+    <string name="dashboard_resources_document_truncated">هذا الملف كبير جدًا. يتم عرض الجزء الأول فقط.</string>
+    <string name="dashboard_resources_document_close">إغلاق المستند</string>
+    <string name="dashboard_resources_previous_chapter">الفصل السابق</string>
+    <string name="dashboard_resources_next_chapter">الفصل التالي</string>
+    <string-array name="dashboard_resources_subjects">
+        <item>الزراعة</item>
+        <item>الفنون</item>
+        <item>الأعمال والمالية</item>
+        <item>البيئة</item>
+        <item>الغذاء والتغذية</item>
+        <item>الجغرافيا</item>
+        <item>الصحة والطب</item>
+        <item>التاريخ</item>
+        <item>التنمية البشرية</item>
+        <item>اللغات</item>
+        <item>القانون</item>
+        <item>التعلم</item>
+        <item>الأدب</item>
+        <item>الرياضيات</item>
+        <item>الموسيقى</item>
+        <item>السياسة والحكومة</item>
+        <item>المراجع</item>
+        <item>الدين</item>
+        <item>العلوم</item>
+        <item>العلوم الاجتماعية</item>
+        <item>الرياضة</item>
+        <item>التكنولوجيا</item>
+    </string-array>
+    <string-array name="dashboard_resources_levels">
+        <item>مفتوح</item>
+        <item>الابتدائي الأدنى</item>
+        <item>الابتدائي الأعلى</item>
+        <item>الثانوي الأدنى</item>
+        <item>الثانوي الأعلى</item>
+        <item>المرحلة الجامعية</item>
+        <item>الدراسات العليا</item>
+        <item>مهني</item>
+    </string-array>
 </resources>

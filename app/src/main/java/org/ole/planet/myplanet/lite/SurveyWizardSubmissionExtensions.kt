@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2025-12-12
- */
-
 package org.ole.planet.myplanet.lite
 
 import android.widget.Toast
@@ -122,8 +116,9 @@ internal fun SurveyWizardFragment.submitSurvey() {
     }
     val fullName =
         listOfNotNull(profile?.firstName, profile?.middleName, profile?.lastName)
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
             .joinToString(" ")
-            .trim()
             .takeIf { it.isNotBlank() }
             ?: username
             ?: ANONYMOUS_RESPONDENT_NAME
@@ -187,8 +182,6 @@ internal fun SurveyWizardFragment.submitPublicSurvey(
                     getString(R.string.dashboard_survey_wizard_completed),
                     Toast.LENGTH_SHORT,
                 ).show()
-            // After a public (deep-link) survey, route home: SplashScreen sends a logged-in
-            // user to the dashboard and an anonymous respondent to the login screen.
             navigateHomeAfterPublicSurvey()
         } else {
             showValidationMessage(R.string.dashboard_survey_wizard_submission_failed)
@@ -207,8 +200,6 @@ internal suspend fun SurveyWizardFragment.fetchExistingSubmissionOrNull(
     }
     if (courseId == null) {
         if (isExam) return null
-        // A survey sent to the user from Planet waits as a pending submission: answer that one so the
-        // sender sees it completed instead of a second, separate response
         return submissionRepository
             .fetchExistingSubmission(
                 base,
@@ -250,13 +241,13 @@ internal fun SurveyWizardFragment.buildSurveySubmission(params: SurveySubmission
     val rawProfile = parseProfileRawDocument(profile?.rawDocument)
     val fallbackUserId = username?.let { "org.couchdb.user:$it" }
     val resolvedUserId = rawProfile?.optString("_id").takeIf { !it.isNullOrBlank() } ?: fallbackUserId
-    // user.name is the account name in Planet; the full name is only for anonymous respondents
     val resolvedUserName =
         rawProfile?.optString("name").takeIf { !it.isNullOrBlank() }
             ?: username?.takeIf { it.isNotBlank() }
             ?: listOfNotNull(respondent.firstName, respondent.middleName, respondent.lastName)
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
                 .joinToString(" ")
-                .trim()
                 .takeIf { it.isNotBlank() }
             ?: fullName
     val resolvedPlanetCode = rawProfile?.optString("planetCode").takeIf { !it.isNullOrBlank() } ?: serverCode

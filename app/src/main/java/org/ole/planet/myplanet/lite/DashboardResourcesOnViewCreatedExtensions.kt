@@ -14,6 +14,7 @@ import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.TextView
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -44,6 +45,7 @@ internal fun DashboardResourcesPageFragment.setupResourcesView(view: View) {
     setupTypeSpinner(typeSpinner)
     setupSortBySpinner(sortBySpinner)
     setupSortOrderToggle(sortOrderToggle)
+    setupLibraryFilters(view)
     setupFab(fab)
     setupList(list)
     setupSwipeRefresh(swipeRefresh)
@@ -51,7 +53,6 @@ internal fun DashboardResourcesPageFragment.setupResourcesView(view: View) {
     refreshContent()
 }
 
-/** Searches only when the user presses the keyboard's Search key. */
 private fun DashboardResourcesPageFragment.setupSearchInput(searchInput: TextInputEditText) {
     searchInput.hint = getString(R.string.dashboard_resources_filter_name_hint)
     searchInput.setOnEditorActionListener { _, actionId, event ->
@@ -171,7 +172,11 @@ private fun DashboardResourcesPageFragment.setupFab(fab: FloatingActionButton) {
 }
 
 private fun DashboardResourcesPageFragment.setupList(list: RecyclerView) {
-    list.layoutManager = LinearLayoutManager(requireContext())
+    val spanCount = list.resources.getInteger(R.integer.dashboard_resources_span_count)
+    list.layoutManager = GridLayoutManager(requireContext(), spanCount)
+    if (list.itemDecorationCount == 0) {
+        list.addItemDecoration(VoicesGridSpacingDecoration(spanCount))
+    }
     list.addOnScrollListener(object : RecyclerView.OnScrollListener() {
         override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
             super.onScrolled(recyclerView, dx, dy)
@@ -190,6 +195,7 @@ private fun DashboardResourcesPageFragment.setupList(list: RecyclerView) {
 
 private fun DashboardResourcesPageFragment.setupSwipeRefresh(swipeRefresh: SwipeRefreshLayout) {
     swipeRefresh.setOnRefreshListener {
+        hasLoadedShelf = false
         refreshContent(forceRefresh = true)
     }
 }

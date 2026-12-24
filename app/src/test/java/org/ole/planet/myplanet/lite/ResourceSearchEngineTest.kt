@@ -56,7 +56,6 @@ class ResourceSearchEngineTest {
 
     @Test
     fun `test filterByTabQueryAndType with different tabs`() {
-        // Test community resources
         val communityResources = ResourceSearchEngine.filterByTabQueryAndType(
             resources = resources,
             isTeamResourcesTab = false,
@@ -66,7 +65,6 @@ class ResourceSearchEngineTest {
         assertEquals(2, communityResources.size)
         assertTrue(communityResources.all { !it.isTeamResource })
 
-        // Test team resources
         val teamResources = ResourceSearchEngine.filterByTabQueryAndType(
             resources = resources,
             isTeamResourcesTab = true,
@@ -79,7 +77,6 @@ class ResourceSearchEngineTest {
 
     @Test
     fun `test filterByTabQueryAndType with query`() {
-        // Query matching name
         val queryNameResources = ResourceSearchEngine.filterByTabQueryAndType(
             resources = resources,
             isTeamResourcesTab = false,
@@ -89,7 +86,6 @@ class ResourceSearchEngineTest {
         assertEquals(1, queryNameResources.size)
         assertEquals("1", queryNameResources[0].id)
 
-        // Query matching filename
         val queryFilenameResources = ResourceSearchEngine.filterByTabQueryAndType(
             resources = resources,
             isTeamResourcesTab = true,
@@ -137,14 +133,12 @@ class ResourceSearchEngineTest {
     fun `test sortResources by NAME`() {
         val listToSort = resources.toMutableList()
 
-        // Ascending
         ResourceSearchEngine.sortResources(listToSort, ResourceSortBy.NAME, isSortDescending = false)
         assertEquals("First Resource", listToSort[0].name)
         assertEquals("Fourth Team Pdf", listToSort[1].name)
         assertEquals("Second Resource", listToSort[2].name)
         assertEquals("Third Audio", listToSort[3].name)
 
-        // Descending
         ResourceSearchEngine.sortResources(listToSort, ResourceSortBy.NAME, isSortDescending = true)
         assertEquals("Third Audio", listToSort[0].name)
         assertEquals("Second Resource", listToSort[1].name)
@@ -156,14 +150,12 @@ class ResourceSearchEngineTest {
     fun `test sortResources by DATE`() {
         val listToSort = resources.toMutableList()
 
-        // Ascending
         ResourceSearchEngine.sortResources(listToSort, ResourceSortBy.DATE, isSortDescending = false)
         assertEquals("First Resource", listToSort[0].name)
         assertEquals("Second Resource", listToSort[1].name)
         assertEquals("Third Audio", listToSort[2].name)
         assertEquals("Fourth Team Pdf", listToSort[3].name)
 
-        // Descending
         ResourceSearchEngine.sortResources(listToSort, ResourceSortBy.DATE, isSortDescending = true)
         assertEquals("Fourth Team Pdf", listToSort[0].name)
         assertEquals("Third Audio", listToSort[1].name)
@@ -173,16 +165,13 @@ class ResourceSearchEngineTest {
 
     @Test
     fun `test parseIsDownloadable`() {
-        // Boolean
         assertTrue(ResourceSearchEngine.parseIsDownloadable(true))
         assertFalse(ResourceSearchEngine.parseIsDownloadable(false))
 
-        // Number
         assertTrue(ResourceSearchEngine.parseIsDownloadable(1))
         assertTrue(ResourceSearchEngine.parseIsDownloadable(10))
         assertFalse(ResourceSearchEngine.parseIsDownloadable(0))
 
-        // String
         assertTrue(ResourceSearchEngine.parseIsDownloadable("true"))
         assertTrue(ResourceSearchEngine.parseIsDownloadable("TRUE"))
         assertTrue(ResourceSearchEngine.parseIsDownloadable("1"))
@@ -194,7 +183,6 @@ class ResourceSearchEngineTest {
         assertFalse(ResourceSearchEngine.parseIsDownloadable("no"))
         assertFalse(ResourceSearchEngine.parseIsDownloadable("random"))
 
-        // Null and other types
         assertFalse(ResourceSearchEngine.parseIsDownloadable(null))
         assertFalse(ResourceSearchEngine.parseIsDownloadable(Any()))
     }

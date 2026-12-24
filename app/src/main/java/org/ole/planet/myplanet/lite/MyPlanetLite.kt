@@ -1,9 +1,4 @@
 @file:Suppress("DEPRECATION")
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2025-12-28
- */
 
 package org.ole.planet.myplanet.lite
 import android.content.Context
@@ -51,6 +46,9 @@ import org.ole.planet.myplanet.lite.util.SecurePreferencesProvider
 import kotlin.math.roundToInt
 
 class MyPlanetLite : BaseActivity() {
+    override val requiresSession: Boolean
+        get() = false
+
     internal var originalLogoWidth = 0
     internal var originalLogoHeight = 0
     internal var shrunkLogoSizePx = 0

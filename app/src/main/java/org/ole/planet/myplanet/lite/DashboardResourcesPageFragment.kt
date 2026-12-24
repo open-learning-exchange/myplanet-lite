@@ -8,9 +8,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -19,7 +17,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.os.BundleCompat
-import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
@@ -28,18 +25,16 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import org.ole.planet.myplanet.lite.dashboard.DashboardResourceLibraryRepository
 import org.ole.planet.myplanet.lite.dashboard.DashboardResourcesRepository
 import org.ole.planet.myplanet.lite.dashboard.DashboardTeamSelectionPreferences
-import org.ole.planet.myplanet.lite.databinding.ItemDashboardResourceExplorerBinding
+import org.ole.planet.myplanet.lite.dashboard.ResourceRating
 
 class DashboardResourcesPageFragment : Fragment(R.layout.fragment_dashboard_resources_page) {
     companion object {
         private const val ARG_IS_TEAM_RESOURCES = "arg_is_team_resources"
-        // Pages of 50, like iOS: asking for 1000 full documents at once made the
-        // community list slow and could time out, which left it empty.
         internal const val MAIN_RESOURCES_PAGE_SIZE = 50
         internal const val TEAM_RESOURCES_LIMIT = 1000
-        private const val DOUBLE_TAP_WINDOW_MS = 350L
         private const val DOWNLOADED_PREFS = "dashboard_resources_downloads"
         private const val KEY_DOWNLOADED_RESOURCES = "downloaded_resources_json"
 
@@ -61,6 +56,7 @@ class DashboardResourcesPageFragment : Fragment(R.layout.fragment_dashboard_reso
     internal var searchProgressView: View? = null
     internal var addResourceFab: FloatingActionButton? = null
     internal val repository = DashboardResourcesRepository()
+    internal val libraryRepository by lazy { DashboardResourceLibraryRepository() }
     internal val downloadService by lazy {
         ResourceDownloadService(requireContext().applicationContext, DOWNLOADED_PREFS, KEY_DOWNLOADED_RESOURCES)
     }
@@ -81,6 +77,15 @@ class DashboardResourcesPageFragment : Fragment(R.layout.fragment_dashboard_reso
     internal var searchQuery: String = ""
     internal var selectedMediaType: String? = null
     internal var isSortDescending: Boolean = false
+    internal var selectedSubject: String? = null
+    internal var selectedLevel: String? = null
+    internal var isShelfOnly: Boolean = false
+    internal var shelfResourceIds: Set<String> = emptySet()
+    internal var hasLoadedShelf: Boolean = false
+    internal val shelfUpdatesInFlight = mutableSetOf<String>()
+    internal val resourceRatings = mutableMapOf<String, ResourceRating>()
+    internal var mainResourcesRequest = 0
+    internal var teamResourcesRequest = 0
     internal var selectedSortBy: ResourceSortBy = ResourceSortBy.NAME
     internal var latestPhotoUri: Uri? = null
     private var pendingPermissionAction: ResourceMenuAction? = null
@@ -207,117 +212,6 @@ class DashboardResourcesPageFragment : Fragment(R.layout.fragment_dashboard_reso
         addResourceFab = null
     }
 
-    internal class ResourceExplorerAdapter(
-        initialResources: List<ResourceUi>,
-        private val downloadProgressByKey: Map<String, Int?>,
-        private val onViewResource: (ResourceUi) -> Unit,
-        private val onSecondaryAction: (ResourceUi) -> Unit
-    ) : androidx.recyclerview.widget.ListAdapter<ResourceUi, ResourceExplorerAdapter.ResourceViewHolder>(
-        org.ole.planet.myplanet.lite.util.DiffUtils.itemCallback(
-            areItemsTheSame = { old, new -> old.uniqueKey() == new.uniqueKey() },
-            getChangePayload = { _, _ -> Any() }
-        )
-    ) {
-
-        init {
-            submitList(initialResources)
-        }
-
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ResourceViewHolder {
-            val inflater = LayoutInflater.from(parent.context)
-            val binding = ItemDashboardResourceExplorerBinding.inflate(inflater, parent, false)
-            return ResourceViewHolder(binding)
-        }
-
-        override fun onBindViewHolder(holder: ResourceViewHolder, position: Int) {
-            val item = getItem(position)
-            val key = item.uniqueKey()
-            holder.bind(item, downloadProgressByKey[key], downloadProgressByKey.containsKey(key), onViewResource, onSecondaryAction)
-        }
-
-        override fun onBindViewHolder(holder: ResourceViewHolder, position: Int, payloads: MutableList<Any>) {
-            if (payloads.isNotEmpty()) {
-                val item = getItem(position)
-                val key = item.uniqueKey()
-                holder.bind(item, downloadProgressByKey[key], downloadProgressByKey.containsKey(key), onViewResource, onSecondaryAction)
-            } else {
-                super.onBindViewHolder(holder, position, payloads)
-            }
-        }
-
-        fun replaceResources(newResources: List<ResourceUi>) {
-            submitList(newResources.toList())
-        }
-
-        fun notifyResourceChanged(item: ResourceUi) {
-            val index = currentList.indexOfFirst { it.uniqueKey() == item.uniqueKey() }
-            if (index >= 0) {
-                notifyItemChanged(index, Any())
-            }
-        }
-
-        class ResourceViewHolder(
-            private val binding: ItemDashboardResourceExplorerBinding
-        ) : RecyclerView.ViewHolder(binding.root) {
-            private var lastRootTapAt: Long = 0L
-
-            fun bind(
-                item: ResourceUi,
-                downloadProgress: Int?,
-                isDownloading: Boolean,
-                onViewResource: (ResourceUi) -> Unit,
-                onSecondaryAction: (ResourceUi) -> Unit
-            ) {
-                binding.resourceName.text = item.name
-                binding.resourceType.text = item.type
-                binding.resourceDate.text = item.date
-                val type = item.type.lowercase()
-                val iconRes = when {
-                    type.contains("audio") -> R.drawable.ic_course_step_audio_24
-                    type.contains("video") -> R.drawable.ic_course_step_video_24
-                    type.contains("image") -> R.drawable.ic_course_step_image_24
-                    else -> R.drawable.ic_course_step_pdf_24
-                }
-                binding.resourceTypeIcon.setImageResource(iconRes)
-                binding.resourceTypeIcon.contentDescription = item.type
-                binding.resourceViewButton.setOnClickListener {
-                    onViewResource(item)
-                }
-                binding.root.setOnClickListener {
-                    val now = System.currentTimeMillis()
-                    if (now - lastRootTapAt <= DOUBLE_TAP_WINDOW_MS) {
-                        onViewResource(item)
-                    }
-                    lastRootTapAt = now
-                }
-                val (secondaryIcon, secondaryDescriptionRes) = if (item.isDownloaded) {
-                    R.drawable.ic_dashboard_delete_24 to R.string.dashboard_resources_action_delete
-                } else {
-                    R.drawable.ic_survey_download_24 to R.string.dashboard_resources_download
-                }
-                binding.resourceSecondaryActionButton.setImageResource(secondaryIcon)
-                binding.resourceSecondaryActionButton.contentDescription =
-                    binding.root.context.getString(secondaryDescriptionRes)
-                binding.resourceSecondaryActionButton.setOnClickListener {
-                    if (!isDownloading) {
-                        onSecondaryAction(item)
-                    }
-                }
-                binding.resourceSecondaryActionButton.alpha =
-                    if (isDownloading || (!item.isDownloaded && !item.isDownloadable)) 0.4f else 1f
-                binding.resourceSecondaryActionButton.isEnabled = !isDownloading
-                binding.resourceDownloadProgress.isVisible = isDownloading
-                if (isDownloading) {
-                    binding.resourceDownloadProgress.max = 100
-                    binding.resourceDownloadProgress.isIndeterminate = downloadProgress == null
-                    if (downloadProgress != null) {
-                        binding.resourceDownloadProgress.progress = downloadProgress
-                    }
-                }
-            }
-        }
-    }
-
     internal fun hasSelectedTeam(): Boolean {
         val teamId = DashboardTeamSelectionPreferences.getSelectedTeamId(requireContext())
         val teamName = DashboardTeamSelectionPreferences.getSelectedTeamName(requireContext())
@@ -393,7 +287,7 @@ class DashboardResourcesPageFragment : Fragment(R.layout.fragment_dashboard_reso
         val adapter = list.adapter as? ResourceExplorerAdapter
         val source = if (isTeamResourcesTab) teamResourcesItems else mainResourcesItems
         if (adapter == null) {
-            list.adapter = ResourceExplorerAdapter(source.toList(), resourceDownloadProgress, ::openResource, ::onSecondaryAction)
+            list.adapter = createResourceAdapter(source.toList())
         } else {
             adapter.replaceResources(source)
         }
@@ -404,7 +298,8 @@ class DashboardResourcesPageFragment : Fragment(R.layout.fragment_dashboard_reso
             downloadService = downloadService,
             isTeamResourcesTab = isTeamResourcesTab,
             searchQuery = searchQuery,
-            selectedMediaType = selectedMediaType
+            selectedMediaType = selectedMediaType,
+            filters = currentResourceFilters()
         )
     }
 

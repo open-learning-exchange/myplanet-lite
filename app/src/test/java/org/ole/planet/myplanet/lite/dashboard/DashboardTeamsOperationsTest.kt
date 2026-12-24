@@ -107,7 +107,6 @@ class DashboardTeamsOperationsTest {
         """.trimIndent()
         mockWebServer.enqueue(MockResponse().setBody(requestsResponse).setResponseCode(200))
 
-        // Profiles fetch fails
         mockWebServer.enqueue(MockResponse().setResponseCode(500))
 
         val baseUrl = mockWebServer.url("/").toString()
@@ -122,9 +121,42 @@ class DashboardTeamsOperationsTest {
         assertEquals(1, details.size)
         val detail = details[0]
         assertEquals("testuser2", detail.username)
-        assertEquals("testuser2", detail.fullName) // Falls back to username
+        assertEquals("testuser2", detail.fullName)
         assertFalse(detail.hasAvatar)
         assertEquals("req2", detail.request.id)
+    }
+
+    @Test
+    fun fetchTeamMemberDetails_skipsBlankNameParts() {
+        val memberships = """
+            {
+                "docs": [
+                    {"_id": "m1", "userId": "org.couchdb.user:jumbo", "teamId": "team1"},
+                    {"_id": "m2", "userId": "org.couchdb.user:ana", "teamId": "team1"},
+                    {"_id": "m3", "userId": "org.couchdb.user:empty", "teamId": "team1"}
+                ]
+            }
+        """.trimIndent()
+        mockWebServer.enqueue(MockResponse().setBody(memberships))
+        val profiles = """
+            {
+                "docs": [
+                    {"_id": "org.couchdb.user:jumbo", "firstName": "Jumbo", "middleName": "", "lastName": "Tester"},
+                    {"_id": "org.couchdb.user:ana", "firstName": "Ana ", "middleName": "Luz", "lastName": "Tester"},
+                    {"_id": "org.couchdb.user:empty", "firstName": "", "middleName": " ", "lastName": ""}
+                ]
+            }
+        """.trimIndent()
+        mockWebServer.enqueue(MockResponse().setBody(profiles))
+
+        val details = operations.fetchTeamMemberDetails(
+            mockWebServer.url("/").toString(),
+            StoredCredentials("u", "p"),
+            "cookie",
+            "team1",
+        )
+
+        assertEquals(listOf("Jumbo Tester", "Ana Luz Tester", "empty"), details.map { it.fullName })
     }
 
     @Test

@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2025-11-15
- */
-
 package org.ole.planet.myplanet.lite
 
 import android.annotation.SuppressLint
@@ -19,6 +13,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.lifecycleScope
 import com.squareup.moshi.Moshi
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -27,16 +22,22 @@ import okhttp3.OkHttpClient
 import org.json.JSONObject
 import org.ole.planet.myplanet.lite.auth.AuthDependencies
 import org.ole.planet.myplanet.lite.dashboard.ServerConnectivityRepository
+import org.ole.planet.myplanet.lite.profile.AvatarUpdateNotifier
 import org.ole.planet.myplanet.lite.profile.ProfileCredentialsStore
 import org.ole.planet.myplanet.lite.profile.UserProfileDatabase
 import org.ole.planet.myplanet.lite.profile.UserProfileSync
 import org.ole.planet.myplanet.lite.util.AppNavigator
+import org.ole.planet.myplanet.lite.util.ApplicationScope
 import org.ole.planet.myplanet.lite.util.IntentUtils
 import org.ole.planet.myplanet.lite.util.SecurePreferencesProvider
 import org.ole.planet.myplanet.lite.util.putPlanetAppId
 import java.util.UUID
+import kotlin.time.Duration.Companion.milliseconds
 
 class SplashScreen : BaseActivity() {
+    override val requiresSession: Boolean
+        get() = false
+
     private val connectivityClient: OkHttpClient by lazy { OkHttpClient.Builder().build() }
     private val connectivityMoshi: Moshi by lazy { Moshi.Builder().build() }
     private val serverConnectivityRepository: ServerConnectivityRepository by lazy {
@@ -56,6 +57,9 @@ class SplashScreen : BaseActivity() {
             finish()
             return
         }
+        if (savedInstanceState == null && isLauncherIntent(intent)) {
+            ProfileCredentialsStore.setSessionCredentials(null)
+        }
         applyDeviceOrientationLock()
         cacheDeviceIdentifiers()
         enableEdgeToEdge()
@@ -63,20 +67,18 @@ class SplashScreen : BaseActivity() {
         setupEdgeToEdgePadding(findViewById(R.id.main))
         startLogoAnimation()
         lifecycleScope.launch {
-            delay(SPLASH_DELAY_MS)
-            routeToNextActivity()
+            val launchMode = async { attemptDirectDashboardLaunch() }
+            delay(SPLASH_DELAY_MS.milliseconds)
+            routeToNextActivity(launchMode.await())
         }
     }
 
-    private fun shouldReturnToExistingTask(launchIntent: Intent?): Boolean {
-        if (isTaskRoot) {
-            return false
-        }
-        val isLauncherIntent =
-            launchIntent?.action == Intent.ACTION_MAIN &&
-                launchIntent.hasCategory(Intent.CATEGORY_LAUNCHER)
-        return isLauncherIntent
-    }
+    private fun shouldReturnToExistingTask(launchIntent: Intent?): Boolean =
+        !isTaskRoot && isLauncherIntent(launchIntent)
+
+    private fun isLauncherIntent(launchIntent: Intent?): Boolean =
+        launchIntent?.action == Intent.ACTION_MAIN &&
+            launchIntent.hasCategory(Intent.CATEGORY_LAUNCHER)
 
     private fun startLogoAnimation() {
         animateLogo()
@@ -140,8 +142,7 @@ class SplashScreen : BaseActivity() {
         }
     }
 
-    private suspend fun routeToNextActivity() {
-        val launchMode = attemptDirectDashboardLaunch()
+    private fun routeToNextActivity(launchMode: DashboardLaunchMode) {
         val postId = AppNavigator.extractPostId(intent)
 
         when (launchMode) {
@@ -168,25 +169,53 @@ class SplashScreen : BaseActivity() {
         if (storedToken.isNullOrBlank()) {
             return DashboardLaunchMode.NONE
         }
+        if (!hasUsableCredentials()) {
+            authService.logout()
+            withContext(Dispatchers.IO) { userProfileDatabase.clearProfile() }
+            return DashboardLaunchMode.NONE
+        }
         val cachedUsername =
             withContext(Dispatchers.IO) {
-                userProfileDatabase.getProfile()?.username
+                userProfileDatabase.getProfile(includeLargeFields = false)?.username
             }?.takeIf { it.isNotBlank() } ?: return DashboardLaunchMode.NONE
-        val isServerReachable =
-            withContext(Dispatchers.IO) {
-                serverConnectivityRepository.checkServerConnectivity(baseUrl).reachable
+
+        val sessionStatus = userProfileSync.validateSession(baseUrl, cachedUsername, storedToken)
+        return when (sessionStatus) {
+            UserProfileSync.SessionStatus.VALID -> {
+                refreshProfileInBackground(baseUrl, cachedUsername, storedToken)
+                DashboardLaunchMode.ONLINE
             }
-        if (!isServerReachable) {
-            return DashboardLaunchMode.OFFLINE
+            UserProfileSync.SessionStatus.INVALID -> {
+                authService.logout()
+                DashboardLaunchMode.NONE
+            }
+            UserProfileSync.SessionStatus.UNREACHABLE -> DashboardLaunchMode.OFFLINE
+            UserProfileSync.SessionStatus.UNKNOWN -> {
+                val refreshed = userProfileSync.refreshProfile(baseUrl, cachedUsername, storedToken)
+                if (refreshed) {
+                    ApplicationScope.io.launch { recordRememberedLoginActivity(baseUrl, storedToken) }
+                    DashboardLaunchMode.ONLINE
+                } else {
+                    authService.logout()
+                    DashboardLaunchMode.NONE
+                }
+            }
+        }
+    }
+
+    private suspend fun hasUsableCredentials(): Boolean =
+        withContext(Dispatchers.IO) {
+            ProfileCredentialsStore.getStoredCredentials(applicationContext) != null
         }
 
-        val refreshed = userProfileSync.refreshProfile(baseUrl, cachedUsername, storedToken)
-        return if (refreshed) {
-            recordRememberedLoginActivity(baseUrl, storedToken)
-            DashboardLaunchMode.ONLINE
-        } else {
-            authService.logout()
-            DashboardLaunchMode.NONE
+    private fun refreshProfileInBackground(baseUrl: String, username: String, sessionCookie: String) {
+        val sync = userProfileSync
+        ApplicationScope.io.launch {
+            launch { recordRememberedLoginActivity(baseUrl, sessionCookie) }
+            val refreshed = sync.refreshProfile(baseUrl, username, sessionCookie)
+            if (refreshed) {
+                withContext(Dispatchers.Main) { AvatarUpdateNotifier.notifyAvatarUpdated(username) }
+            }
         }
     }
 

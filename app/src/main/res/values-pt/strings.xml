@@ -689,6 +689,13 @@ Se você não concordar, deve selecionar "Cancelar" e parar de usar o aplicativo
     <string name="dashboard_course_details_close">Fechar</string>
     <string name="dashboard_courses_missing_credentials">Configuração do servidor ou credenciais ausentes</string>
     <string name="dashboard_courses_loading_error">Não foi possível carregar cursos</string>
+    <string name="dashboard_courses_empty">Não há cursos disponíveis nesta seção.</string>
+    <string name="dashboard_courses_search_empty">Nenhum curso corresponde à sua pesquisa.</string>
+    <string name="dashboard_courses_offline_empty">Você está offline. Os cursos baixados aparecerão aqui.</string>
+    <string name="dashboard_courses_all_offline">Os cursos disponíveis exigem conexão.</string>
+    <string name="dashboard_resources_empty">Nenhum recurso encontrado.</string>
+    <string name="dashboard_resources_offline_empty">Você está offline. Os recursos baixados aparecerão aqui.</string>
+    <string name="dashboard_resources_loading_error">Não foi possível carregar os recursos</string>
     <string name="create_voice_image_options_title">Opções da imagem</string>
     <string name="create_voice_image_option_view">Ver imagem</string>
     <string name="create_voice_image_option_delete">Excluir imagem</string>
@@ -721,6 +728,9 @@ Se você não concordar, deve selecionar "Cancelar" e parar de usar o aplicativo
     <string name="dashboard_resources_take_photo">Tirar foto</string>
     <string name="dashboard_resources_take_video">Gravar vídeo</string>
     <string name="dashboard_resources_record_audio">Gravar áudio</string>
+    <string name="dashboard_resources_default_title_photo">Foto - %1$s</string>
+    <string name="dashboard_resources_default_title_video">Vídeo - %1$s</string>
+    <string name="dashboard_resources_default_title_audio">Gravação de áudio - %1$s</string>
     <string name="dashboard_resources_record_audio_accept">Aceitar</string>
     <string name="dashboard_resources_record_audio_cancel">Cancelar</string>
     <string name="dashboard_resources_pdf_field_title">Título</string>
@@ -759,6 +769,20 @@ Se você não concordar, deve selecionar "Cancelar" e parar de usar o aplicativo
     <string name="dashboard_enterprise_tasks_cannot_complete">Não é possível concluir a tarefa</string>
     <string name="dashboard_enterprise_tasks_pending_checklist">Conclua todos os itens pendentes antes de concluir esta tarefa.</string>
     <string name="create_enterprise_title">Criar empresa</string>
+    <string name="create_enterprise_name_label">Nome da empresa</string>
+    <string name="create_enterprise_public_label">Empresa pública</string>
+    <string name="create_enterprise_name_required">Digite o nome da empresa.</string>
+    <string name="create_enterprise_cover_description">Imagem de capa da empresa</string>
+    <string name="enterprise_join_action">Entrar na empresa</string>
+    <string name="enterprise_leave_action">Sair da empresa</string>
+    <string name="enterprise_bookmark_action">Favoritar empresa</string>
+    <string name="enterprise_leader_badge">Você é o líder da empresa</string>
+    <string name="enterprise_manage_actions">Opções da empresa</string>
+    <string name="enterprise_cancel_join_message">Deseja cancelar sua solicitação para entrar nesta empresa?</string>
+    <string name="enterprise_delete_title">Excluir empresa?</string>
+    <string name="enterprise_delete_success">Empresa excluída.</string>
+    <string name="enterprise_delete_error">Não foi possível excluir a empresa. Tente novamente.</string>
+    <string name="dashboard_enterprise_finance_actions">Opções da transação</string>
     <string name="create_enterprise_mission_label">Missão (opcional)</string>
     <string name="create_enterprise_services_label">Serviços oferecidos (opcional)</string>
     <string name="create_enterprise_rules_label">Regras (opcional)</string>
@@ -884,4 +908,63 @@ Se você não concordar, deve selecionar "Cancelar" e parar de usar o aplicativo
     <string name="delete_team_message">“%1$s”, seus eventos do calendário, suas pesquisas próprias com as respostas, suas vozes e seus recursos serão excluídos, e todos os membros serão removidos. As pesquisas adotadas são mantidas.</string>
     <string name="delete_team_success">Equipe excluída.</string>
     <string name="delete_team_error">Não foi possível excluir a equipe. Tente novamente.</string>
+    <string name="dashboard_resources_filter_subject_label">Filtrar por matéria</string>
+    <string name="dashboard_resources_filter_subject_all">Todas as matérias</string>
+    <string name="dashboard_resources_filter_level_label">Filtrar por nível</string>
+    <string name="dashboard_resources_filter_level_all">Todos os níveis</string>
+    <string name="dashboard_resources_my_library">Minha biblioteca</string>
+    <string name="dashboard_resources_my_library_empty">Sua biblioteca está vazia. Use o marcador de um recurso para salvá-lo aqui.</string>
+    <string name="dashboard_resources_shelf_add">Adicionar à minha biblioteca</string>
+    <string name="dashboard_resources_shelf_remove">Remover da minha biblioteca</string>
+    <string name="dashboard_resources_shelf_added">Adicionado à sua biblioteca</string>
+    <string name="dashboard_resources_shelf_removed">Removido da sua biblioteca</string>
+    <string name="dashboard_resources_shelf_error">Não foi possível atualizar sua biblioteca. Tente novamente.</string>
+    <string name="dashboard_resources_rate">Avaliar</string>
+    <string name="dashboard_resources_rate_title">Avalie este recurso</string>
+    <string name="dashboard_resources_rate_comment">Comentário (opcional)</string>
+    <string name="dashboard_resources_rate_submit">Enviar</string>
+    <string name="dashboard_resources_rate_success">Obrigado, sua avaliação foi salva</string>
+    <string name="dashboard_resources_rate_error">Não foi possível salvar sua avaliação. Tente novamente.</string>
+    <string name="dashboard_resources_rate_requires_library">Adicione o recurso à sua biblioteca antes de avaliá-lo</string>
+    <string name="dashboard_resources_requires_connection">Conecte-se ao servidor para fazer isso</string>
+    <string name="dashboard_resources_unsupported_format">Este tipo de arquivo não pode ser aberto no aplicativo</string>
+    <string name="dashboard_resources_document_error">Não foi possível abrir este arquivo</string>
+    <string name="dashboard_resources_document_truncated">Este arquivo é muito grande. Apenas a primeira parte é exibida.</string>
+    <string name="dashboard_resources_document_close">Fechar documento</string>
+    <string name="dashboard_resources_previous_chapter">Capítulo anterior</string>
+    <string name="dashboard_resources_next_chapter">Próximo capítulo</string>
+    <string-array name="dashboard_resources_subjects">
+        <item>Agricultura</item>
+        <item>Artes</item>
+        <item>Negócios e finanças</item>
+        <item>Meio ambiente</item>
+        <item>Alimentação e nutrição</item>
+        <item>Geografia</item>
+        <item>Saúde e medicina</item>
+        <item>História</item>
+        <item>Desenvolvimento humano</item>
+        <item>Idiomas</item>
+        <item>Direito</item>
+        <item>Aprendizagem</item>
+        <item>Literatura</item>
+        <item>Matemática</item>
+        <item>Música</item>
+        <item>Política e governo</item>
+        <item>Referência</item>
+        <item>Religião</item>
+        <item>Ciência</item>
+        <item>Ciências sociais</item>
+        <item>Esportes</item>
+        <item>Tecnologia</item>
+    </string-array>
+    <string-array name="dashboard_resources_levels">
+        <item>Aberto</item>
+        <item>Primário inferior</item>
+        <item>Primário superior</item>
+        <item>Secundário inferior</item>
+        <item>Secundário superior</item>
+        <item>Graduação</item>
+        <item>Pós-graduação</item>
+        <item>Profissional</item>
+    </string-array>
 </resources>

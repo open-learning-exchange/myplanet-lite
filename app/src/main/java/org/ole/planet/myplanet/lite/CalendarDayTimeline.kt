@@ -14,7 +14,6 @@ import java.time.format.DateTimeFormatter
 
 internal data class CalendarHourBand(val first: Int, val last: Int, val occupied: Boolean)
 
-/** Empty intermediate hours share one compact band; leading and trailing hours are omitted. */
 internal fun calendarHourBands(occupied: Set<Int>): List<CalendarHourBand> {
     val hours = occupied.filter { it in 0..23 }.sorted()
     return buildList {
@@ -27,7 +26,6 @@ internal fun calendarHourBands(occupied: Set<Int>): List<CalendarHourBand> {
     }
 }
 
-/** Compact agenda: all-day reminders stay above the time axis. */
 internal object CalendarDayTimeline {
     fun render(container: LinearLayout, date: LocalDate, events: List<TeamCalendarEvent>, card: (TeamCalendarEvent) -> View) {
         val context = container.context

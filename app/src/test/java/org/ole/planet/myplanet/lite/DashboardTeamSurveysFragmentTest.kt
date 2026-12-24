@@ -78,7 +78,6 @@ class DashboardTeamSurveysFragmentTest {
     @Test
     fun testLoadSurveys_MissingServer() {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
-        // Ensure no server URL is stored
         whenever(mockPrefs.getString("server_url", null)).thenReturn(null)
         val bundle = Bundle().apply {
             putString("arg_team_id", "team123")
@@ -100,9 +99,7 @@ class DashboardTeamSurveysFragmentTest {
     @Test
     fun testLoadSurveys_MissingTeam() {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
-        // Mock server URL so it passes the first check
         whenever(mockPrefs.getString("server_url", null)).thenReturn("http://test.com")
-        // No team arguments
         launchFragmentInContainer<DashboardTeamSurveysFragment>(
             themeResId = R.style.Theme_MyPlanetLite
         ).use { scenario ->
@@ -118,9 +115,7 @@ class DashboardTeamSurveysFragmentTest {
     @Test
     fun testLoadSurveys_MissingCredentials() {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
-        // Mock server URL
         whenever(mockPrefs.getString("server_url", null)).thenReturn("http://test.com")
-        // Clear session credentials that were set in setUp
         ProfileCredentialsStore.setSessionCredentials(null)
         val bundle = Bundle().apply {
             putString("arg_team_id", "team123")
@@ -143,7 +138,6 @@ class DashboardTeamSurveysFragmentTest {
     fun testLoadSurveys_FetchError_EmptyCache() {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
 
-        // Mock server to return 500
         mockWebServer.enqueue(MockResponse().setResponseCode(500))
         val baseUrl = mockWebServer.url("/").toString()
         whenever(mockPrefs.getString("server_url", null)).thenReturn(baseUrl)
@@ -201,9 +195,7 @@ class DashboardTeamSurveysFragmentTest {
             themeResId = R.style.Theme_MyPlanetLite
         ).use { scenario ->
             scenario.onFragment { fragment ->
-                // Ensure fragment is initialized
                 fragment.view?.let {
-                    // Call the method to verify it runs without crashing and updates internal state.
                     val pagerAdapterField = fragment.javaClass.getDeclaredField("pagerAdapter")
                     pagerAdapterField.isAccessible = true
                     val adapter = pagerAdapterField.get(fragment)
@@ -211,7 +203,6 @@ class DashboardTeamSurveysFragmentTest {
                     val updateMethod = adapter.javaClass.getDeclaredMethod("updateSavedSurveys", Set::class.java, Map::class.java)
                     updateMethod.isAccessible = true
 
-                    // First we need to submit some items to verify the update modifies them
                     val submitMethod = adapter.javaClass.getDeclaredMethod(
                         "submit",
                         List::class.java,
@@ -238,14 +229,12 @@ class DashboardTeamSurveysFragmentTest {
                         emptyList<org.ole.planet.myplanet.lite.dashboard.DashboardSurveyDraftStore.DraftEntry>()
                     )
 
-                    // Now perform the update
                     updateMethod.invoke(
                         adapter,
                         setOf("doc1"),
                         mapOf("doc1" to "1-abc")
                     )
 
-                    // Verify the items are updated
                     val teamItemsField = adapter.javaClass.getDeclaredField("teamItems")
                     teamItemsField.isAccessible = true
                     val teamItems = teamItemsField.get(adapter) as List<*>

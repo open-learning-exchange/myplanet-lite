@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2026-07-08
- */
-
 package org.ole.planet.myplanet.lite.dashboard
 
 import android.app.Activity
@@ -24,6 +18,7 @@ import org.ole.planet.myplanet.lite.profile.ProfileCredentialsStore
 import org.ole.planet.myplanet.lite.profile.StoredCredentials
 import org.ole.planet.myplanet.lite.profile.UserProfile
 import org.ole.planet.myplanet.lite.profile.UserProfileDatabase
+import org.ole.planet.myplanet.lite.util.RelativeTimeRefresher
 
 internal fun DashboardPostDetailActivity.setupAdapter() {
     adapter =
@@ -67,6 +62,7 @@ internal fun DashboardPostDetailActivity.setupAdapter() {
 
     recyclerView.layoutManager = LinearLayoutManager(this)
     recyclerView.adapter = adapter
+    lifecycle.addObserver(RelativeTimeRefresher(this, adapter))
     submitItems(currentComments)
 }
 
@@ -172,6 +168,9 @@ internal suspend fun DashboardPostDetailActivity.loadComments(postId: String) {
             val sorted = docs.sortedBy { it.time ?: 0L }
             val mapped = sorted.mapNotNull { mapToCommentItem(it) }
             updateItems(mapped)
+            publishCommentCount(
+                if (docs.size < COMMENTS_LIMIT) mapped.size else maxOf(totalCommentCount, mapped.size),
+            )
         }.onFailure {
             Toast
                 .makeText(
@@ -192,6 +191,15 @@ internal fun DashboardPostDetailActivity.updateItems(comments: List<PostDetailIt
         )
     currentComments = comments
     submitItems(currentComments)
+}
+
+internal fun DashboardPostDetailActivity.publishCommentCount(count: Int) {
+    totalCommentCount = count.coerceAtLeast(0)
+    val data =
+        Intent()
+            .putExtra(DashboardPostDetailActivity.EXTRA_POST_ID, headerItem.id)
+            .putExtra(DashboardPostDetailActivity.EXTRA_COMMENT_COUNT, totalCommentCount)
+    setResult(Activity.RESULT_OK, data)
 }
 
 internal fun DashboardPostDetailActivity.refreshHeaderActions() {
@@ -284,6 +292,7 @@ internal fun DashboardPostDetailActivity.attemptDeleteComment(comment: PostDetai
                     .show()
                 currentComments = currentComments.filterNot { it.id == comment.id }
                 updateItems(currentComments)
+                publishCommentCount(totalCommentCount - 1)
             }.onFailure {
                 Toast
                     .makeText(this@attemptDeleteComment, R.string.dashboard_comment_delete_error, Toast.LENGTH_SHORT)

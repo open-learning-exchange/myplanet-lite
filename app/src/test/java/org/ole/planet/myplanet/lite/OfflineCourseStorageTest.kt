@@ -126,7 +126,7 @@ class OfflineCourseStorageTest {
         assertEquals("Test Course", loadedCourse.title)
         assertEquals("Test description", loadedCourse.description)
         assertEquals("/path/to/cover", loadedCourse.coverPath)
-        assertEquals(4.5, loadedCourse.rating, 0.01)
+        assertEquals(4.5, loadedCourse.rating!!, 0.01)
         assertEquals(10, loadedCourse.progressPercent)
         assertEquals(0, loadedCourse.currentStep)
 
@@ -158,6 +158,44 @@ class OfflineCourseStorageTest {
         assertEquals(2, question?.choices?.size)
 
         assertNull(step.exam)
+    }
+
+    @Test
+    fun `unknown rating and progress stay unknown after saving`() {
+        val course = createDummyCourse("unknown").copy(rating = null, progressPercent = null, currentStep = null)
+        OfflineCourseStorage.saveCourseManifest(context, course, OfflineCourseStorage.DownloadSource.MY_COURSES)
+
+        val loaded = OfflineCourseStorage.loadDownloadedCourses(context).single()
+
+        assertNull(loaded.rating)
+        assertNull(loaded.progressPercent)
+    }
+
+    @Test
+    fun `a course that was not started keeps its zero progress`() {
+        val course = createDummyCourse("not-started").copy(progressPercent = 0, currentStep = null)
+        OfflineCourseStorage.saveCourseManifest(context, course, OfflineCourseStorage.DownloadSource.MY_COURSES)
+
+        assertEquals(0, OfflineCourseStorage.loadDownloadedCourses(context).single().progressPercent)
+    }
+
+    @Test
+    fun `made-up values in older manifests are ignored`() {
+        writeManifest("random", """{"id":"random","rating":4.7,"progressPercent":88}""")
+        writeManifest("started", """{"id":"started","rating":3.6,"progressPercent":50,"currentStep":1}""")
+
+        val loaded = OfflineCourseStorage.loadDownloadedCourses(context).associateBy { it.id }
+
+        assertNull(loaded.getValue("random").rating)
+        assertNull(loaded.getValue("random").progressPercent)
+        assertNull(loaded.getValue("started").rating)
+        assertEquals(50, loaded.getValue("started").progressPercent)
+    }
+
+    private fun writeManifest(courseId: String, json: String) {
+        val dir = File(File(context.filesDir, ".offline_courses"), courseId)
+        dir.mkdirs()
+        File(dir, "course.json").writeText(json)
     }
 
     @Test

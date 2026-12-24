@@ -15,6 +15,8 @@ object OfflineCourseStorage {
     private const val ROOT_DIR = ".offline_courses"
     private const val MANIFEST = "course.json"
 
+    private const val KEY_RATING = "averageRating"
+
     fun isCourseDownloaded(context: Context, courseId: String): Boolean {
         return manifestFile(context, courseId).exists()
     }
@@ -192,7 +194,7 @@ object OfflineCourseStorage {
             .put("title", course.title)
             .put("description", course.description)
             .put("coverPath", course.coverPath)
-            .put("rating", course.rating)
+            .put(KEY_RATING, course.rating)
             .put("progressPercent", course.progressPercent)
             .put("currentStep", course.currentStep)
             .put("downloadSource", source.name)
@@ -230,15 +232,19 @@ object OfflineCourseStorage {
             )
         }
 
+        val currentStep = json.optInt("currentStep", -1).takeIf { it >= 0 }
+        val progressPercent = json.optInt("progressPercent", -1)
+            .takeIf { it == 0 || (it > 0 && currentStep != null) }
+
         return CourseItem(
             id = json.optString("id"),
             title = json.optString("title"),
             description = json.optString("description"),
             coverPath = json.optString("coverPath").takeIf { it.isNotBlank() },
             steps = steps,
-            rating = json.optDouble("rating", 4.0),
-            progressPercent = json.optInt("progressPercent", 0),
-            currentStep = json.optInt("currentStep", -1).takeIf { it >= 0 },
+            rating = json.optDouble(KEY_RATING).takeUnless { it.isNaN() },
+            progressPercent = progressPercent,
+            currentStep = currentStep,
             downloadSource = runCatching {
                 DownloadSource.valueOf(json.optString("downloadSource", DownloadSource.MY_COURSES.name))
             }.getOrDefault(DownloadSource.MY_COURSES)

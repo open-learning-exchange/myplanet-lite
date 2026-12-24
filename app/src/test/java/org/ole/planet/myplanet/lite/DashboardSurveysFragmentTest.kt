@@ -53,7 +53,6 @@ class DashboardSurveysFragmentTest {
                 val contentContainer = view.findViewById<View>(R.id.dashboardSurveysContentContainer)
                 assertTrue(emptyView.visibility == View.VISIBLE)
                 assertTrue(contentContainer.visibility == View.GONE)
-                // Verify empty view text is correct
                 val emptyTextView = emptyView as android.widget.TextView
                 assertEquals(fragment.getString(R.string.dashboard_teams_select_team_hint), emptyTextView.text.toString())
             }
@@ -72,7 +71,6 @@ class DashboardSurveysFragmentTest {
                 val contentContainer = view.findViewById<View>(R.id.dashboardSurveysContentContainer)
                 assertTrue(emptyView.visibility == View.GONE)
                 assertTrue(contentContainer.visibility == View.VISIBLE)
-                // Execute pending transactions
                 fragment.childFragmentManager.executePendingTransactions()
                 val teamFragment = fragment.childFragmentManager.findFragmentById(R.id.dashboardSurveysContentContainer)
                 assertNotNull(teamFragment)
@@ -84,7 +82,6 @@ class DashboardSurveysFragmentTest {
 
     @Test
     fun `onResume updates content when team selection changes`() {
-        // Start with team 1
         DashboardTeamSelectionPreferences.setSelectedTeam(context, "team-123", "Team Alpha")
         launchFragmentInContainer<DashboardSurveysFragment>(
             themeResId = R.style.Theme_MyPlanetLite,
@@ -94,10 +91,8 @@ class DashboardSurveysFragmentTest {
                 fragment.childFragmentManager.executePendingTransactions()
                 val teamFragment = fragment.childFragmentManager.findFragmentById(R.id.dashboardSurveysContentContainer)
                 assertTrue((teamFragment as DashboardTeamSurveysFragment).isSurveyFeedFor("team-123", "Team Alpha"))
-                // Change team preference behind the scenes
                 DashboardTeamSelectionPreferences.setSelectedTeam(context, "team-456", "Team Beta")
             }
-            // Trigger onResume by moving state
             scenario.moveToState(Lifecycle.State.STARTED)
             scenario.moveToState(Lifecycle.State.RESUMED)
             scenario.onFragment { fragment ->

@@ -1,9 +1,3 @@
-/*
-Author: Walfre López Prado
-Email: loppra@plataformasinformaticas.com
-Creation date: 2026-08-09
- */
-
 package org.ole.planet.myplanet.lite.dashboard
 
 import com.squareup.moshi.Json
@@ -422,10 +416,8 @@ suspend fun DashboardCoursesRepository.downloadCourseResourcesImpl(
             }
 
             val resourceResults = resourceJobs.awaitAll()
-            // Wait for markdown jobs to complete
             markdownJobs.awaitAll()
 
-            // Return false if any resource download failed
             !resourceResults.contains(false) && coverJob?.await() != false
         }
     }

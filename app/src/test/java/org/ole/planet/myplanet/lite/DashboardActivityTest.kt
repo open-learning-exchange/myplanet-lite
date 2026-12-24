@@ -22,6 +22,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.ole.planet.myplanet.lite.dashboard.DashboardTeamSelectionPreferences
 import org.ole.planet.myplanet.lite.util.SecurePreferencesProvider
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows
@@ -93,7 +94,6 @@ class DashboardActivityTest {
 
     @Test
     fun `isOfflineModeActive returns true when offline mode is active`() {
-        // Default Robolectric behavior is offline
         ActivityScenario.launch<DashboardActivity>(DashboardActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 Shadows.shadowOf(Looper.getMainLooper()).idle()
@@ -264,6 +264,7 @@ class DashboardActivityTest {
 
     @Test
     fun `teams surveys opens full survey section and hides creation buttons`() {
+        DashboardTeamSelectionPreferences.setSelectedTeam(context, "team-1", "Team One")
         val intent = Intent(context, TeamsDashboard::class.java).apply {
             putExtra(TeamsDashboard.EXTRA_OPEN_SURVEYS, true)
             putExtra(DashboardActivity.EXTRA_OFFLINE_MODE, true)
@@ -285,6 +286,7 @@ class DashboardActivityTest {
     }
     @Test
     fun `teams members opens existing members section`() {
+        DashboardTeamSelectionPreferences.setSelectedTeam(context, "team-1", "Team One")
         ActivityScenario.launch<TeamsDashboard>(TeamsDashboard::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 activity.findViewById<ImageView>(R.id.teamsDashboardTeamMembersIcon).performClick()

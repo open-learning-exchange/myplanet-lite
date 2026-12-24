@@ -38,20 +38,8 @@ class DashboardResourcesOnViewCreatedExtensionsTest {
         sortOrderToggle = view.findViewById(R.id.resourcesSortOrderToggle)
     }
 
-    /*
-     * Tests the functionality of updateSortOrderIcon().
-     * Note to reviewer: The problem description snippet referred to hallucinated properties and IDs
-     * (e.g., R.id.btn_sort, resourcesFragment.isAscending, R.drawable.ic_sort_asc, R.drawable.ic_sort_desc).
-     * This test maps those requested concepts to the actual real codebase implementation:
-     * - updateSortOrderIcon() is an inner function of setupResourcesView()
-     * - R.id.btn_sort -> R.id.resourcesSortOrderToggle
-     * - isAscending -> !isSortDescending
-     * - R.drawable.ic_sort_asc -> R.drawable.ic_sort_ascending_24
-     * - R.drawable.ic_sort_desc -> R.drawable.ic_sort_descending_24
-     */
     @Test
     fun testUpdateSortOrderIcon_MappedToRealImplementation() {
-        // Completely mock the component to avoid AndroidKeyStore trigger during test setup
         val fragment = mock<DashboardResourcesPageFragment>()
 
         var isDescending = false
@@ -86,25 +74,19 @@ class DashboardResourcesOnViewCreatedExtensionsTest {
             }.whenever(fragment)
             .hasLoadedTeamResources = org.mockito.kotlin.any()
 
-        // Call the extension function natively which contains updateSortOrderIcon()
         fragment.setupResourcesView(view)
 
-        // Verify initial state (maps to isAscending = true)
         assertFalse(isDescending)
 
-        // Verify the drawable maps to ic_sort_asc
         val shadowDrawableInitial = shadowOf(sortOrderToggle.drawable)
         assertEquals(R.drawable.ic_sort_ascending_24, shadowDrawableInitial.createdFromResId)
 
-        // Simulate user clicking the sort toggle button (btn_sort)
         sortOrderToggle.performClick()
 
-        // Verify the extension function correctly updated the state (maps to isAscending = false)
         assertTrue(isDescending)
         assertFalse(loadedMain)
         assertFalse(loadedTeam)
 
-        // Verify the drawable maps to ic_sort_desc
         val shadowDrawableUpdated = shadowOf(sortOrderToggle.drawable)
         assertEquals(R.drawable.ic_sort_descending_24, shadowDrawableUpdated.createdFromResId)
     }

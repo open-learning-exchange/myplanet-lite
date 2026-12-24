@@ -61,7 +61,6 @@ class DashboardImagePreviewAdapterTest {
         val photoView = viewHolder.itemView.findViewById<PhotoView>(R.id.previewPhotoView)
         val progressBar = viewHolder.itemView.findViewById<ProgressBar>(R.id.previewPageLoading)
 
-        // Mock image loader to invoke the callback with success = true
         doAnswer { invocation ->
             val callback = invocation.getArgument<((Boolean) -> Unit)?>(2)
             callback?.invoke(true)
@@ -85,7 +84,6 @@ class DashboardImagePreviewAdapterTest {
         val progressBar = viewHolder.itemView.findViewById<ProgressBar>(R.id.previewPageLoading)
         val errorView = viewHolder.itemView.findViewById<TextView>(R.id.previewPageError)
 
-        // Mock image loader to invoke the callback with success = false
         doAnswer { invocation ->
             val callback = invocation.getArgument<((Boolean) -> Unit)?>(2)
             callback?.invoke(false)

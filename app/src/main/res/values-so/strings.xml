@@ -686,6 +686,9 @@ Haddii aadan oggolayn, waa inaad doorataa "Jooji" oo aad joojisaa isticmaalka ba
     <string name="dashboard_resources_take_photo">Qaado sawir</string>
     <string name="dashboard_resources_take_video">Qaado fiidiyow</string>
     <string name="dashboard_resources_record_audio">Duub cod</string>
+    <string name="dashboard_resources_default_title_photo">Sawir - %1$s</string>
+    <string name="dashboard_resources_default_title_video">Fiidiyow - %1$s</string>
+    <string name="dashboard_resources_default_title_audio">Duubis cod - %1$s</string>
     <string name="dashboard_resources_record_audio_accept">Aqbal</string>
     <string name="dashboard_resources_record_audio_cancel">Jooji</string>
     <string name="dashboard_resources_pdf_field_title">Cinwaan</string>
@@ -724,6 +727,20 @@ Haddii aadan oggolayn, waa inaad doorataa "Jooji" oo aad joojisaa isticmaalka ba
     <string name="dashboard_enterprise_tasks_cannot_complete">Hawsha lama dhammaystiri karo</string>
     <string name="dashboard_enterprise_tasks_pending_checklist">Dhammaystir dhammaan qodobada harsan ka hor intaadan hawshan dhammaystirin.</string>
     <string name="create_enterprise_title">Abuur shirkad</string>
+    <string name="create_enterprise_name_label">Magaca shirkadda</string>
+    <string name="create_enterprise_public_label">Shirkad dadweyne</string>
+    <string name="create_enterprise_name_required">Geli magaca shirkadda.</string>
+    <string name="create_enterprise_cover_description">Sawirka daboolka shirkadda</string>
+    <string name="enterprise_join_action">Ku biir shirkadda</string>
+    <string name="enterprise_leave_action">Ka bax shirkadda</string>
+    <string name="enterprise_bookmark_action">Ku calaamadee shirkadda</string>
+    <string name="enterprise_leader_badge">Adiga ayaa ah hoggaamiyaha shirkadda</string>
+    <string name="enterprise_manage_actions">Doorashooyinka shirkadda</string>
+    <string name="enterprise_cancel_join_message">Ma rabtaa inaad kansasho codsigaaga ku biirista shirkaddan?</string>
+    <string name="enterprise_delete_title">Tirtir shirkadda?</string>
+    <string name="enterprise_delete_success">Shirkadda waa la tirtiray.</string>
+    <string name="enterprise_delete_error">Lama tirtiri karin shirkadda. Isku day mar kale.</string>
+    <string name="dashboard_enterprise_finance_actions">Doorashooyinka macaamilka</string>
     <string name="create_enterprise_mission_label">Himilada (ikhtiyaari)</string>
     <string name="create_enterprise_services_label">Adeegyada la bixiyo (ikhtiyaari)</string>
     <string name="create_enterprise_rules_label">Xeerarka (ikhtiyaari)</string>
@@ -736,6 +753,13 @@ Haddii aadan oggolayn, waa inaad doorataa "Jooji" oo aad joojisaa isticmaalka ba
     <string name="dashboard_profile_menu_privacy_policy">Siyaasadda asturnaanta</string>
     <string name="dashboard_courses_missing_credentials">Habaynta server-ka ama aqoonsiyada ayaa maqan</string>
     <string name="dashboard_courses_loading_error">Koorsooyinka lama soo dejin karo</string>
+    <string name="dashboard_courses_empty">Qaybtan koorso kama jiro.</string>
+    <string name="dashboard_courses_search_empty">Ma jiro koorso ku habboon raadintaada.</string>
+    <string name="dashboard_courses_offline_empty">Khadka kama jirtid. Koorsooyinka la soo dejiyey halkan ayay ka muuqan doonaan.</string>
+    <string name="dashboard_courses_all_offline">Koorsooyinka la heli karo waxay u baahan yihiin internet.</string>
+    <string name="dashboard_resources_empty">Wax ilo ah lama helin.</string>
+    <string name="dashboard_resources_offline_empty">Khadka kama jirtid. Ilaha la soo dejiyey halkan ayay ka muuqan doonaan.</string>
+    <string name="dashboard_resources_loading_error">Khayraadka lama soo dejin karo</string>
     <string name="dashboard_resources_permission_required">Oggolaansho ayaa loo baahan yahay si loo sii wado.</string>
     <string name="dashboard_enterprise_finance_title">Maaliyadda</string>
     <string name="dashboard_enterprise_finance_add_receipt">Ku dar rasiid</string>
@@ -852,4 +876,63 @@ Haddii aadan oggolayn, waa inaad doorataa "Jooji" oo aad joojisaa isticmaalka ba
     <string name="delete_team_message">“%1$s”, dhacdooyinkeeda jadwalka, sahannadeeda gaarka ah iyo jawaabahooda, codadkeeda iyo kheyraadkeeda waa la tirtiri doonaa, xubnaha oo dhanna waa laga saari doonaa. Sahannada la qaatay waa la hayaa.</string>
     <string name="delete_team_success">Kooxda waa la tirtiray.</string>
     <string name="delete_team_error">Lama tirtiri karin kooxda. Isku day mar kale.</string>
+    <string name="dashboard_resources_filter_subject_label">Ku shaandhee maaddada</string>
+    <string name="dashboard_resources_filter_subject_all">Dhammaan maaddooyinka</string>
+    <string name="dashboard_resources_filter_level_label">Ku shaandhee heerka</string>
+    <string name="dashboard_resources_filter_level_all">Dhammaan heerarka</string>
+    <string name="dashboard_resources_my_library">Maktabaddayda</string>
+    <string name="dashboard_resources_my_library_empty">Maktabaddaadu waa madhan tahay. Isticmaal calaamadda khayraadka si aad halkan ugu kaydiso.</string>
+    <string name="dashboard_resources_shelf_add">Ku dar maktabaddayda</string>
+    <string name="dashboard_resources_shelf_remove">Ka saar maktabaddayda</string>
+    <string name="dashboard_resources_shelf_added">Waa lagu daray maktabaddaada</string>
+    <string name="dashboard_resources_shelf_removed">Waa laga saaray maktabaddaada</string>
+    <string name="dashboard_resources_shelf_error">Maktabaddaada lama cusboonaysiin karin. Fadlan isku day mar kale.</string>
+    <string name="dashboard_resources_rate">Qiimee</string>
+    <string name="dashboard_resources_rate_title">Qiimee khayraadkan</string>
+    <string name="dashboard_resources_rate_comment">Faallo (ikhtiyaari)</string>
+    <string name="dashboard_resources_rate_submit">Gudbi</string>
+    <string name="dashboard_resources_rate_success">Mahadsanid, qiimayntaada waa la kaydiyay</string>
+    <string name="dashboard_resources_rate_error">Qiimayntaada lama kaydin karin. Fadlan isku day mar kale.</string>
+    <string name="dashboard_resources_rate_requires_library">Khayraadka ku dar maktabaddaada ka hor intaadan qiimayn</string>
+    <string name="dashboard_resources_requires_connection">Ku xidhnow serverka si aad tan u samayso</string>
+    <string name="dashboard_resources_unsupported_format">Noocan faylka laguma furi karo abka</string>
+    <string name="dashboard_resources_document_error">Faylkan lama furi karin</string>
+    <string name="dashboard_resources_document_truncated">Faylkani aad buu u weyn yahay. Qaybta hore oo keliya ayaa la muujiyay.</string>
+    <string name="dashboard_resources_document_close">Xir dukumeentiga</string>
+    <string name="dashboard_resources_previous_chapter">Cutubka hore</string>
+    <string name="dashboard_resources_next_chapter">Cutubka xiga</string>
+    <string-array name="dashboard_resources_subjects">
+        <item>Beeraha</item>
+        <item>Farshaxanka</item>
+        <item>Ganacsiga iyo maaliyadda</item>
+        <item>Deegaanka</item>
+        <item>Cuntada iyo nafaqada</item>
+        <item>Juqraafiga</item>
+        <item>Caafimaadka iyo daawada</item>
+        <item>Taariikhda</item>
+        <item>Horumarinta aadanaha</item>
+        <item>Luqadaha</item>
+        <item>Sharciga</item>
+        <item>Barashada</item>
+        <item>Suugaanta</item>
+        <item>Xisaabta</item>
+        <item>Muusigga</item>
+        <item>Siyaasadda iyo dowladda</item>
+        <item>Tixraaca</item>
+        <item>Diinta</item>
+        <item>Sayniska</item>
+        <item>Cilmiga bulshada</item>
+        <item>Ciyaaraha</item>
+        <item>Tiknoolajiyada</item>
+    </string-array>
+    <string-array name="dashboard_resources_levels">
+        <item>Furan</item>
+        <item>Dugsiga hoose ee hore</item>
+        <item>Dugsiga hoose ee sare</item>
+        <item>Dugsiga dhexe</item>
+        <item>Dugsiga sare</item>
+        <item>Shahaadada koowaad</item>
+        <item>Shahaadada sare</item>
+        <item>Xirfadle</item>
+    </string-array>
 </resources>

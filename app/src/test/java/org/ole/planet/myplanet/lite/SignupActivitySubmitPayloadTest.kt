@@ -69,7 +69,7 @@ class SignupActivitySubmitPayloadTest {
         val activity = controller.get()
 
         activity.usernameInput.setText("testuser")
-        activity.serverBaseUrl = "" // Causes buildUsernameLookupUrl to return null
+        activity.serverBaseUrl = ""
 
         val deferred = async { activity.submitSignupPayload() }
 
@@ -88,10 +88,9 @@ class SignupActivitySubmitPayloadTest {
         val url = mockWebServer.url("/").toString()
         activity.serverBaseUrl = url
 
-        // Setup valid inputs to pass buildSignupPayload
         activity.passwordInput.setText("password123")
         activity.confirmPasswordInput.setText("password123")
-        activity.genderGroup.check(R.id.signupGenderMale) // Need to select a gender for buildSignupPayload to not return null
+        activity.genderGroup.check(R.id.signupGenderMale)
 
         mockWebServer.enqueue(MockResponse().setResponseCode(200))
 
@@ -113,8 +112,6 @@ class SignupActivitySubmitPayloadTest {
         activity.usernameInput.setText("testuser")
         val url = mockWebServer.url("/").toString()
         activity.serverBaseUrl = url
-
-        // Gender is not selected, buildSignupPayload will return null
 
         val deferred = async { activity.submitSignupPayload() }
 

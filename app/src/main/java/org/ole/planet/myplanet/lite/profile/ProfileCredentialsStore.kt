@@ -1,9 +1,4 @@
 @file:Suppress("DEPRECATION")
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2025-11-17
- */
 
 package org.ole.planet.myplanet.lite.profile
 
@@ -14,10 +9,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.ole.planet.myplanet.lite.MyPlanetLite
 import org.ole.planet.myplanet.lite.util.SecurePreferencesProvider
-
-/*
- * Reads the credentials that were persisted after login so the profile screen can refresh data.
- */
 
 data class CurrentUserSession(val credentials: StoredCredentials, val profile: UserProfile?)
 
@@ -67,7 +58,6 @@ object ProfileCredentialsStore {
             val dynamicKey = getPasswordKey(username)
             password = securePrefs.getString(dynamicKey, null)?.takeIf { it.isNotBlank() }
 
-            // Migration
             if (password == null) {
                 val legacyPassword = securePrefs.getString("remembered_password", null)?.takeIf { it.isNotBlank() }
                 if (legacyPassword != null) {

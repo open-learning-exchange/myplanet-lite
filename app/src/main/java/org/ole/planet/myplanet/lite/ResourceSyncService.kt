@@ -6,8 +6,13 @@ import org.ole.planet.myplanet.lite.util.DateUtils
 
 internal data class MainResourcesFetchResult(
     val page: List<ResourceUi>,
-    /** Documents the server returned, before dropping the ones already listed. */
-    val serverCount: Int = page.size
+    val serverCount: Int = page.size,
+    val failed: Boolean = false
+)
+
+internal data class TeamResourcesFetchResult(
+    val items: List<ResourceUi>,
+    val failed: Boolean = false
 )
 
 internal class ResourceSyncService(
@@ -22,7 +27,8 @@ internal class ResourceSyncService(
         isSortDescending: Boolean,
         skip: Int,
         limit: Int,
-        existingKeys: Set<String>
+        existingKeys: Set<String>,
+        filters: ResourceFilters = ResourceFilters()
     ): MainResourcesFetchResult {
         val result = repository.fetchCommunityResources(
             baseUrl = baseUrl,
@@ -32,7 +38,10 @@ internal class ResourceSyncService(
             sortBy = "title",
             sortDescending = isSortDescending,
             skip = skip,
-            limit = limit
+            limit = limit,
+            subjectFilter = filters.subject,
+            levelFilter = filters.level,
+            includedIds = filters.shelfIds
         )
         val page = result.getOrDefault(emptyList())
         val mutableKeys = existingKeys.toMutableSet()
@@ -45,7 +54,7 @@ internal class ResourceSyncService(
                 true
             }
         }
-        return MainResourcesFetchResult(items, serverCount = page.size)
+        return MainResourcesFetchResult(items, serverCount = page.size, failed = result.isFailure)
     }
 
     suspend fun fetchTeamResources(
@@ -58,8 +67,9 @@ internal class ResourceSyncService(
         mediaTypeFilter: String?,
         isSortDescending: Boolean,
         limit: Int,
-        downloadedResources: List<ResourceUi>
-    ): List<ResourceUi> {
+        downloadedResources: List<ResourceUi>,
+        filters: ResourceFilters = ResourceFilters()
+    ): TeamResourcesFetchResult {
         val result = repository.fetchTeamResources(
             DashboardResourcesRepository.TeamResourcesRequest(
                 baseUrl = baseUrl,
@@ -71,13 +81,15 @@ internal class ResourceSyncService(
                 mediaTypeFilter = mediaTypeFilter,
                 sortBy = "title",
                 sortDescending = isSortDescending,
-                limit = limit
+                limit = limit,
+                subjectFilter = filters.subject,
+                levelFilter = filters.level
             )
         )
         val page = result.getOrDefault(emptyList())
         val allRemoteItems = page.map { resource ->
             mapToUiModel(resource, isTeamResource = true)
-        }
+        }.filter { filters.shelfIds == null || it.id in filters.shelfIds }
         val remoteKeys = allRemoteItems.map { it.resourceIdentityKey() }.toSet()
         val downloaded = downloadedResources.filter { remoteKeys.contains(it.resourceIdentityKey()) }
         val existingKeys = downloaded.map { it.resourceIdentityKey() }.toMutableSet()
@@ -88,7 +100,7 @@ internal class ResourceSyncService(
                 true
             }
         }
-        return downloaded + remoteItems
+        return TeamResourcesFetchResult(downloaded + remoteItems, failed = result.isFailure)
     }
 
     suspend fun downloadResource(
@@ -123,7 +135,7 @@ internal class ResourceSyncService(
         isTeamResource: Boolean
     ): ResourceUi {
         val id = resource.id?.trim().orEmpty()
-        val filename = resource.filename?.trim().orEmpty()
+        val filename = entryFilename(resource)
         return ResourceUi(
             id = id,
             filename = filename,
@@ -135,7 +147,23 @@ internal class ResourceSyncService(
             createdDate = resource.createdDate,
             isDownloaded = downloadService.findLocalResourceFile(id, filename, isTeamResource = isTeamResource)?.exists() == true,
             isDownloadable = ResourceSearchEngine.parseIsDownloadable(resource.isDownloadable),
-            isTeamResource = isTeamResource
+            isTeamResource = isTeamResource,
+            subjects = ResourceCatalog.parseValues(resource.subject),
+            levels = ResourceCatalog.parseValues(resource.level)
         )
+    }
+
+    private fun entryFilename(resource: DashboardResourcesRepository.ResourceDocument): String {
+        val attachments = resource.attachments?.keys.orEmpty()
+        val filename = resource.filename?.trim().orEmpty()
+        val chosen = resource.openWhichFile?.trim().orEmpty()
+        return when {
+            chosen in attachments -> chosen
+            attachments.isEmpty() || filename in attachments -> filename
+            else ->
+                attachments.firstOrNull { it.substringAfterLast('/').equals("index.html", ignoreCase = true) }
+                    ?: attachments.firstOrNull { ResourceFormat.detect(null, it) == ResourceFormat.HTML }
+                    ?: attachments.first()
+        }
     }
 }

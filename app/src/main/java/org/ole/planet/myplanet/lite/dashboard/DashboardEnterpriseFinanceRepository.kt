@@ -93,7 +93,6 @@ class DashboardEnterpriseFinanceRepository(
                 .put("teamId", snapshot.enterpriseId)
                 .put("teamType", snapshot.enterpriseType)
                 .put("teamPlanetCode", snapshot.enterprisePlanetCode)
-            // Planet's updateAdditionalDocs stamps both dates on finance documents
             val now = System.currentTimeMillis()
             if (!document.has("createdDate")) document.put("createdDate", now)
             document.put("updatedDate", now)

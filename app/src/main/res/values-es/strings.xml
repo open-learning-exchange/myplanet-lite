@@ -704,6 +704,9 @@ Si no está de acuerdo, debe seleccionar "Cancelar" y dejar de usar la aplicaci�
     <string name="dashboard_resources_take_photo">Tomar foto</string>
     <string name="dashboard_resources_take_video">Tomar video</string>
     <string name="dashboard_resources_record_audio">Grabar audio</string>
+    <string name="dashboard_resources_default_title_photo">Foto - %1$s</string>
+    <string name="dashboard_resources_default_title_video">Video - %1$s</string>
+    <string name="dashboard_resources_default_title_audio">Grabación de audio - %1$s</string>
     <string name="dashboard_resources_record_audio_accept">Aceptar</string>
     <string name="dashboard_resources_record_audio_cancel">Cancelar</string>
     <string name="dashboard_resources_permission_required">Se requiere permiso para continuar.</string>
@@ -743,6 +746,20 @@ Si no está de acuerdo, debe seleccionar "Cancelar" y dejar de usar la aplicaci�
     <string name="dashboard_enterprise_tasks_cannot_complete">No se puede finalizar la tarea</string>
     <string name="dashboard_enterprise_tasks_pending_checklist">Completa todos los elementos pendientes antes de finalizar esta tarea.</string>
     <string name="create_enterprise_title">Crear empresa</string>
+    <string name="create_enterprise_name_label">Nombre de la empresa</string>
+    <string name="create_enterprise_public_label">Empresa pública</string>
+    <string name="create_enterprise_name_required">Ingresa el nombre de la empresa.</string>
+    <string name="create_enterprise_cover_description">Imagen de portada de la empresa</string>
+    <string name="enterprise_join_action">Unirte a la empresa</string>
+    <string name="enterprise_leave_action">Salir de la empresa</string>
+    <string name="enterprise_bookmark_action">Marcar empresa</string>
+    <string name="enterprise_leader_badge">Eres el líder de la empresa</string>
+    <string name="enterprise_manage_actions">Opciones de la empresa</string>
+    <string name="enterprise_cancel_join_message">¿Deseas cancelar tu solicitud para unirte a esta empresa?</string>
+    <string name="enterprise_delete_title">¿Eliminar empresa?</string>
+    <string name="enterprise_delete_success">Empresa eliminada.</string>
+    <string name="enterprise_delete_error">No se pudo eliminar la empresa. Inténtalo de nuevo.</string>
+    <string name="dashboard_enterprise_finance_actions">Opciones de la transacción</string>
     <string name="create_enterprise_mission_label">Misión (opcional)</string>
     <string name="create_enterprise_services_label">Servicios ofrecidos (opcional)</string>
     <string name="create_enterprise_rules_label">Reglas (opcional)</string>
@@ -752,6 +769,13 @@ Si no está de acuerdo, debe seleccionar "Cancelar" y dejar de usar la aplicaci�
     <string name="create_enterprise_error">No se pudo crear la empresa.</string>
     <string name="dashboard_courses_missing_credentials">Falta la configuración del servidor o las credenciales</string>
     <string name="dashboard_courses_loading_error">No se pudieron cargar los cursos</string>
+    <string name="dashboard_courses_empty">No hay cursos disponibles en esta sección.</string>
+    <string name="dashboard_courses_search_empty">No hay cursos que coincidan con tu búsqueda.</string>
+    <string name="dashboard_courses_offline_empty">Estás sin conexión. Aquí aparecerán los cursos descargados.</string>
+    <string name="dashboard_courses_all_offline">Los cursos disponibles requieren conexión.</string>
+    <string name="dashboard_resources_empty">No se encontraron recursos.</string>
+    <string name="dashboard_resources_offline_empty">Estás sin conexión. Aquí aparecerán los recursos descargados.</string>
+    <string name="dashboard_resources_loading_error">No se pudieron cargar los recursos</string>
     <string name="dashboard_enterprise_finance_title">Finanzas</string>
     <string name="dashboard_enterprise_finance_add_receipt">Agregar recibo</string>
     <string name="dashboard_enterprise_finance_start_date">Fecha inicial</string><string name="dashboard_enterprise_finance_end_date">Fecha final</string><string name="dashboard_enterprise_finance_reset_dates">Restablecer rango de fechas</string>
@@ -887,4 +911,63 @@ Si no está de acuerdo, debe seleccionar "Cancelar" y dejar de usar la aplicaci�
     <string name="feedback_send">Enviar</string>
     <string name="feedback_sent">¡Gracias, tus comentarios fueron enviados!</string>
     <string name="feedback_send_failed">No se pudieron enviar los comentarios. Intenta de nuevo.</string>
+    <string name="dashboard_resources_filter_subject_label">Filtrar por materia</string>
+    <string name="dashboard_resources_filter_subject_all">Todas las materias</string>
+    <string name="dashboard_resources_filter_level_label">Filtrar por nivel</string>
+    <string name="dashboard_resources_filter_level_all">Todos los niveles</string>
+    <string name="dashboard_resources_my_library">Mi biblioteca</string>
+    <string name="dashboard_resources_my_library_empty">Tu biblioteca está vacía. Usa el marcador de un recurso para guardarlo aquí.</string>
+    <string name="dashboard_resources_shelf_add">Agregar a mi biblioteca</string>
+    <string name="dashboard_resources_shelf_remove">Quitar de mi biblioteca</string>
+    <string name="dashboard_resources_shelf_added">Agregado a tu biblioteca</string>
+    <string name="dashboard_resources_shelf_removed">Quitado de tu biblioteca</string>
+    <string name="dashboard_resources_shelf_error">No se pudo actualizar tu biblioteca. Inténtalo de nuevo.</string>
+    <string name="dashboard_resources_rate">Calificar</string>
+    <string name="dashboard_resources_rate_title">Califica este recurso</string>
+    <string name="dashboard_resources_rate_comment">Comentario (opcional)</string>
+    <string name="dashboard_resources_rate_submit">Enviar</string>
+    <string name="dashboard_resources_rate_success">Gracias, tu calificación se guardó</string>
+    <string name="dashboard_resources_rate_error">No se pudo guardar tu calificación. Inténtalo de nuevo.</string>
+    <string name="dashboard_resources_rate_requires_library">Agrega el recurso a tu biblioteca antes de calificarlo</string>
+    <string name="dashboard_resources_requires_connection">Conéctate al servidor para hacer esto</string>
+    <string name="dashboard_resources_unsupported_format">Este tipo de archivo no se puede abrir en la aplicación</string>
+    <string name="dashboard_resources_document_error">No se pudo abrir este archivo</string>
+    <string name="dashboard_resources_document_truncated">Este archivo es muy grande. Solo se muestra la primera parte.</string>
+    <string name="dashboard_resources_document_close">Cerrar documento</string>
+    <string name="dashboard_resources_previous_chapter">Capítulo anterior</string>
+    <string name="dashboard_resources_next_chapter">Capítulo siguiente</string>
+    <string-array name="dashboard_resources_subjects">
+        <item>Agricultura</item>
+        <item>Artes</item>
+        <item>Negocios y finanzas</item>
+        <item>Medio ambiente</item>
+        <item>Alimentación y nutrición</item>
+        <item>Geografía</item>
+        <item>Salud y medicina</item>
+        <item>Historia</item>
+        <item>Desarrollo humano</item>
+        <item>Idiomas</item>
+        <item>Derecho</item>
+        <item>Aprendizaje</item>
+        <item>Literatura</item>
+        <item>Matemáticas</item>
+        <item>Música</item>
+        <item>Política y gobierno</item>
+        <item>Referencia</item>
+        <item>Religión</item>
+        <item>Ciencia</item>
+        <item>Ciencias sociales</item>
+        <item>Deportes</item>
+        <item>Tecnología</item>
+    </string-array>
+    <string-array name="dashboard_resources_levels">
+        <item>Abierto</item>
+        <item>Primaria baja</item>
+        <item>Primaria alta</item>
+        <item>Secundaria baja</item>
+        <item>Secundaria alta</item>
+        <item>Pregrado</item>
+        <item>Posgrado</item>
+        <item>Profesional</item>
+    </string-array>
 </resources>

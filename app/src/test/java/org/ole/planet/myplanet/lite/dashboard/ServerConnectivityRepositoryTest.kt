@@ -49,7 +49,7 @@ class ServerConnectivityRepositoryTest {
     @Test
     fun checkServerConnectivity_networkError_returnsUnreachable() {
         val baseUrl = mockWebServer.url("/").toString()
-        mockWebServer.shutdown() // Simulate connection failure
+        mockWebServer.shutdown()
         val result = repository.checkServerConnectivity(baseUrl)
         assertFalse(result.reachable)
     }
@@ -232,7 +232,6 @@ class ServerConnectivityRepositoryTest {
         val baseUrl = mockWebServer.url("/login_activities").toString()
         val payload = JSONObject().apply { put("testKey", "testValue") }
 
-        // This should not throw an exception, fulfilling the "Intentionally ignoring response" contract
         repository.recordLoginActivity(baseUrl, payload, "test-cookie")
 
         val request = mockWebServer.takeRequest()

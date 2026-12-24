@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2025-11-24
- */
-
 package org.ole.planet.myplanet.lite.dashboard
 
 import com.squareup.moshi.Json
@@ -206,7 +200,6 @@ class DashboardSurveySubmissionsRepository(
         @param:Json(name = "deviceName") val deviceName: String? = null,
         @param:Json(name = "customDeviceName") val customDeviceName: String? = null,
         @param:Json(name = PlanetAppIdentity.FIELD_NAME) val app: String?,
-        // Who sent the survey to the user in Planet; kept when the user answers that sent survey
         @param:Json(name = "sender") val sender: String? = null,
     )
 

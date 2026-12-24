@@ -48,13 +48,11 @@ class ServerConnectivityRepository(
             ?.toString()
     }
 
-    /** Posts the login and returns the saved document's URL, so the logout time can be written later. */
     suspend fun recordLoginActivity(requestUrl: String, payload: JSONObject, sessionCookie: String?): String? {
         val id = postActivity(requestUrl, payload, sessionCookie, authHeader = null)?.optString("id")
         return id?.takeIf { it.isNotBlank() }?.let { requestUrl.trimEnd('/') + "/" + it }
     }
 
-    /** Writes `logoutTime` on a login document, as myPlanet does when the user logs out. */
     suspend fun recordLogoutTime(documentUrl: String, sessionCookie: String?): Boolean =
         withContext(ioDispatcher) {
             runCatching {

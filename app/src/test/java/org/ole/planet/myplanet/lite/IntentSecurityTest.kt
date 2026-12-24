@@ -14,8 +14,6 @@ class IntentSecurityTest {
 
     @Test
     fun extractDeepLinkPostId_withOpaqueUri_returnsNull() {
-        // An opaque URI like mailto: or tel: will cause UnsupportedOperationException
-        // if we try to call getQueryParameter on it.
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("mailto:test@test.com"))
         val result = IntentUtils.extractDeepLinkPostId(intent)
         assertNull("Opaque URIs should safely return null", result)

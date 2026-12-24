@@ -685,6 +685,9 @@ Si vous n\'êtes pas d\'accord, vous devez sélectionner « Annuler » et cess
     <string name="dashboard_resources_take_photo">Prendre une photo</string>
     <string name="dashboard_resources_take_video">Prendre une vidéo</string>
     <string name="dashboard_resources_record_audio">Enregistrer un audio</string>
+    <string name="dashboard_resources_default_title_photo">Photo - %1$s</string>
+    <string name="dashboard_resources_default_title_video">Vidéo - %1$s</string>
+    <string name="dashboard_resources_default_title_audio">Enregistrement audio - %1$s</string>
     <string name="dashboard_resources_record_audio_accept">Accepter</string>
     <string name="dashboard_resources_record_audio_cancel">Annuler</string>
     <string name="dashboard_resources_pdf_field_title">Titre</string>
@@ -723,6 +726,20 @@ Si vous n\'êtes pas d\'accord, vous devez sélectionner « Annuler » et cess
     <string name="dashboard_enterprise_tasks_cannot_complete">Impossible de terminer la tâche</string>
     <string name="dashboard_enterprise_tasks_pending_checklist">Terminez tous les éléments en attente avant de terminer cette tâche.</string>
     <string name="create_enterprise_title">Créer une entreprise</string>
+    <string name="create_enterprise_name_label">Nom de l’entreprise</string>
+    <string name="create_enterprise_public_label">Entreprise publique</string>
+    <string name="create_enterprise_name_required">Saisissez un nom d’entreprise.</string>
+    <string name="create_enterprise_cover_description">Image de couverture de l’entreprise</string>
+    <string name="enterprise_join_action">Rejoindre l’entreprise</string>
+    <string name="enterprise_leave_action">Quitter l’entreprise</string>
+    <string name="enterprise_bookmark_action">Mettre l’entreprise en favori</string>
+    <string name="enterprise_leader_badge">Vous êtes le responsable de l’entreprise</string>
+    <string name="enterprise_manage_actions">Options de l’entreprise</string>
+    <string name="enterprise_cancel_join_message">Voulez-vous annuler votre demande pour rejoindre cette entreprise ?</string>
+    <string name="enterprise_delete_title">Supprimer l’entreprise ?</string>
+    <string name="enterprise_delete_success">Entreprise supprimée.</string>
+    <string name="enterprise_delete_error">Impossible de supprimer l’entreprise. Réessayez.</string>
+    <string name="dashboard_enterprise_finance_actions">Options de la transaction</string>
     <string name="create_enterprise_mission_label">Mission (facultatif)</string>
     <string name="create_enterprise_services_label">Services proposés (facultatif)</string>
     <string name="create_enterprise_rules_label">Règles (facultatif)</string>
@@ -735,6 +752,13 @@ Si vous n\'êtes pas d\'accord, vous devez sélectionner « Annuler » et cess
     <string name="dashboard_profile_menu_privacy_policy">Politique de confidentialité</string>
     <string name="dashboard_courses_missing_credentials">Configuration du serveur ou identifiants manquants</string>
     <string name="dashboard_courses_loading_error">Impossible de charger les cours</string>
+    <string name="dashboard_courses_empty">Aucun cours disponible dans cette section.</string>
+    <string name="dashboard_courses_search_empty">Aucun cours ne correspond à votre recherche.</string>
+    <string name="dashboard_courses_offline_empty">Vous êtes hors ligne. Les cours téléchargés apparaîtront ici.</string>
+    <string name="dashboard_courses_all_offline">Les cours disponibles nécessitent une connexion.</string>
+    <string name="dashboard_resources_empty">Aucune ressource trouvée.</string>
+    <string name="dashboard_resources_offline_empty">Vous êtes hors ligne. Les ressources téléchargées apparaîtront ici.</string>
+    <string name="dashboard_resources_loading_error">Impossible de charger les ressources</string>
     <string name="dashboard_resources_permission_required">Une autorisation est requise pour continuer.</string>
     <string name="dashboard_enterprise_finance_title">Finances</string>
     <string name="dashboard_enterprise_finance_add_receipt">Ajouter un reçu</string>
@@ -851,4 +875,63 @@ Si vous n\'êtes pas d\'accord, vous devez sélectionner « Annuler » et cess
     <string name="delete_team_message">« %1$s », ses événements du calendrier, ses propres sondages avec leurs réponses, ses voix et ses ressources seront supprimés, et tous ses membres seront retirés. Les sondages adoptés sont conservés.</string>
     <string name="delete_team_success">Équipe supprimée.</string>
     <string name="delete_team_error">Impossible de supprimer l\'équipe. Réessayez.</string>
+    <string name="dashboard_resources_filter_subject_label">Filtrer par matière</string>
+    <string name="dashboard_resources_filter_subject_all">Toutes les matières</string>
+    <string name="dashboard_resources_filter_level_label">Filtrer par niveau</string>
+    <string name="dashboard_resources_filter_level_all">Tous les niveaux</string>
+    <string name="dashboard_resources_my_library">Ma bibliothèque</string>
+    <string name="dashboard_resources_my_library_empty">Votre bibliothèque est vide. Utilisez le signet d’une ressource pour l’enregistrer ici.</string>
+    <string name="dashboard_resources_shelf_add">Ajouter à ma bibliothèque</string>
+    <string name="dashboard_resources_shelf_remove">Retirer de ma bibliothèque</string>
+    <string name="dashboard_resources_shelf_added">Ajouté à votre bibliothèque</string>
+    <string name="dashboard_resources_shelf_removed">Retiré de votre bibliothèque</string>
+    <string name="dashboard_resources_shelf_error">Impossible de mettre à jour votre bibliothèque. Veuillez réessayer.</string>
+    <string name="dashboard_resources_rate">Noter</string>
+    <string name="dashboard_resources_rate_title">Notez cette ressource</string>
+    <string name="dashboard_resources_rate_comment">Commentaire (facultatif)</string>
+    <string name="dashboard_resources_rate_submit">Envoyer</string>
+    <string name="dashboard_resources_rate_success">Merci, votre note a été enregistrée</string>
+    <string name="dashboard_resources_rate_error">Impossible d’enregistrer votre note. Veuillez réessayer.</string>
+    <string name="dashboard_resources_rate_requires_library">Ajoutez la ressource à votre bibliothèque avant de la noter</string>
+    <string name="dashboard_resources_requires_connection">Connectez-vous au serveur pour faire cela</string>
+    <string name="dashboard_resources_unsupported_format">Ce type de fichier ne peut pas être ouvert dans l’application</string>
+    <string name="dashboard_resources_document_error">Impossible d’ouvrir ce fichier</string>
+    <string name="dashboard_resources_document_truncated">Ce fichier est très volumineux. Seule la première partie est affichée.</string>
+    <string name="dashboard_resources_document_close">Fermer le document</string>
+    <string name="dashboard_resources_previous_chapter">Chapitre précédent</string>
+    <string name="dashboard_resources_next_chapter">Chapitre suivant</string>
+    <string-array name="dashboard_resources_subjects">
+        <item>Agriculture</item>
+        <item>Arts</item>
+        <item>Affaires et finance</item>
+        <item>Environnement</item>
+        <item>Alimentation et nutrition</item>
+        <item>Géographie</item>
+        <item>Santé et médecine</item>
+        <item>Histoire</item>
+        <item>Développement humain</item>
+        <item>Langues</item>
+        <item>Droit</item>
+        <item>Apprentissage</item>
+        <item>Littérature</item>
+        <item>Mathématiques</item>
+        <item>Musique</item>
+        <item>Politique et gouvernement</item>
+        <item>Référence</item>
+        <item>Religion</item>
+        <item>Sciences</item>
+        <item>Sciences sociales</item>
+        <item>Sports</item>
+        <item>Technologie</item>
+    </string-array>
+    <string-array name="dashboard_resources_levels">
+        <item>Ouvert</item>
+        <item>Primaire inférieur</item>
+        <item>Primaire supérieur</item>
+        <item>Secondaire inférieur</item>
+        <item>Secondaire supérieur</item>
+        <item>Premier cycle universitaire</item>
+        <item>Cycles supérieurs</item>
+        <item>Professionnel</item>
+    </string-array>
 </resources>

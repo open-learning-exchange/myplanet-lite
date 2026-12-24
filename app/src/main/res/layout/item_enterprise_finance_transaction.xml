@@ -11,6 +11,6 @@
             <TextView android:id="@+id/financeTransactionAmount" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="end" android:textAppearance="?attr/textAppearanceHeadline6" />
             <TextView android:id="@+id/financeTransactionBalance" android:layout_width="wrap_content" android:layout_height="wrap_content" android:alpha="0.72" android:gravity="end" android:textAppearance="?attr/textAppearanceSubtitle2" />
         </LinearLayout>
-        <ImageButton android:id="@+id/financeTransactionActions" android:layout_width="48dp" android:layout_height="48dp" android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="@string/dashboard_post_actions_menu_content_description" android:paddingTop="12dp" android:paddingEnd="5dp" android:paddingStart="5dp" android:src="@drawable/ic_more_vert_24" android:translationX="8dp" android:translationY="-8dp" app:tint="?attr/colorOnSurface" />
+        <ImageButton android:id="@+id/financeTransactionActions" android:layout_width="48dp" android:layout_height="48dp" android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="@string/dashboard_enterprise_finance_actions" android:paddingTop="12dp" android:paddingEnd="5dp" android:paddingStart="5dp" android:src="@drawable/ic_more_vert_24" android:translationX="8dp" android:translationY="-8dp" app:tint="?attr/colorOnSurface" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2025-12-28
- */
-
 package org.ole.planet.myplanet.lite.dashboard
 
 import android.graphics.Bitmap
@@ -47,8 +41,6 @@ class DashboardAvatarLoader(
         )
 
     init {
-        // Clear "missing" skips whenever a loader is created so fresh base URLs or fixed
-        // endpoints can attempt avatar fetches again.
         synchronized(missingAvatars) { missingAvatars.clear() }
     }
 
@@ -144,7 +136,7 @@ class DashboardAvatarLoader(
     }
 
     companion object {
-        private const val CACHE_SIZE_BYTES = 2 * 1024 * 1024 // 2MB cache for avatars
+        private const val CACHE_SIZE_BYTES = 2 * 1024 * 1024
         private val missingAvatars = mutableSetOf<String>()
         private val sharedCache =
             object : LruCache<String, Bitmap>(CACHE_SIZE_BYTES) {

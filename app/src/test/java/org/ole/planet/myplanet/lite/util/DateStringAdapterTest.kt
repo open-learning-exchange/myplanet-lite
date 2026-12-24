@@ -47,7 +47,6 @@ class DateStringAdapterTest {
 
     @Test
     fun `fromJson uses fallback toLongOrNull when SimpleDateFormat throws ParseException`() {
-        // This input fails the initial SimpleDateFormat parsing but is a valid Long, hitting the catch block.
         val input = "1700000000000"
         val expected = 1700000000000L
         val result = adapter.fromJson(input)
@@ -63,7 +62,6 @@ class DateStringAdapterTest {
 
     @Test
     fun `fromJson returns null when SimpleDateFormat throws ParseException and toLongOrNull fails`() {
-        // This input throws ParseException during parse, hits the catch block, and fails toLongOrNull.
         val input = "invalid-date-and-not-numeric"
         val result = adapter.fromJson(input)
         assertNull(result)

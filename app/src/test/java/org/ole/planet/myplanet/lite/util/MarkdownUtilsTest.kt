@@ -92,9 +92,6 @@ class MarkdownUtilsTest {
     @Test
     fun resolveOfflineMarkdownImages_withMarkdownAndHtmlImages_resolvesCorrectly() {
         val markdown = "![alt](image1.png) <img src=\"image2.png\" alt=\"html\">"
-        // Without mocking Static, let's see what happens.
-        // It returns null natively because context has no files.
-        // So fallback should work.
         val result = MarkdownUtils.resolveOfflineMarkdownImages(mockContext, markdown, "course123", "http://base")
         val expected = "![alt](http://base/db/image1.png) ![html](http://base/db/image2.png)"
         assertEquals(expected, result)

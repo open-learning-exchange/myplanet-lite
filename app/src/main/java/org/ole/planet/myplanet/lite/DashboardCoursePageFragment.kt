@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2025-12-28
- */
-
 package org.ole.planet.myplanet.lite
 
 import android.os.Bundle
@@ -165,11 +159,11 @@ class DashboardCoursePageFragment : Fragment(R.layout.fragment_dashboard_courses
     }
 
     private fun setupRecyclerView() {
-        val spanCount = 2
+        val spanCount = resources.getInteger(R.integer.dashboard_courses_span_count)
         val layoutManager = GridLayoutManager(requireContext(), spanCount)
         layoutManager.spanSizeLookup =
             object : GridLayoutManager.SpanSizeLookup() {
-                override fun getSpanSize(position: Int): Int = if (adapter.isHeader(position)) spanCount else 1
+                override fun getSpanSize(position: Int): Int = if (adapter.isFullWidth(position)) spanCount else 1
             }
 
         recyclerView.layoutManager = layoutManager

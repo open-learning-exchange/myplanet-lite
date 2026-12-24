@@ -111,54 +111,45 @@ class DashboardResourcesMediaUtilsTest {
     }
 
     @Test
-    fun sanitizeResourceName_validName_noChanges() {
-        assertEquals("valid_name-123", DashboardResourcesMediaUtils.sanitizeResourceName("valid_name-123"))
-    }
-
-    @Test
-    fun sanitizeResourceName_replacesSpacesWithUnderscores() {
-        assertEquals("file_name_with_spaces", DashboardResourcesMediaUtils.sanitizeResourceName("file name with spaces"))
-        assertEquals("My_Resource", DashboardResourcesMediaUtils.sanitizeResourceName("My Resource!"))
-    }
-
-    @Test
-    fun sanitizeResourceName_removesSpecialCharacters() {
-        assertEquals("file_name", DashboardResourcesMediaUtils.sanitizeResourceName("file!@#$%^&*()name"))
-        assertEquals("test-name_123", DashboardResourcesMediaUtils.sanitizeResourceName("test-name@123"))
-    }
-
-    @Test
-    fun sanitizeResourceName_collapsesMultipleUnderscores() {
+    fun normalizeResourceTitle_keepsReadableText() {
         assertEquals(
-            "file_name---with_multiple_underscores",
-            DashboardResourcesMediaUtils.sanitizeResourceName("file___name---with___multiple___underscores")
+            "Grabación de audio - 24 dic 2026, 13:43",
+            DashboardResourcesMediaUtils.normalizeResourceTitle("Grabación de audio - 24 dic 2026, 13:43")
         )
-        assertEquals("a_b_c", DashboardResourcesMediaUtils.sanitizeResourceName("a____b!!!!c"))
+        assertEquals("تسجيل صوتي", DashboardResourcesMediaUtils.normalizeResourceTitle("تسجيل صوتي"))
     }
 
     @Test
-    fun sanitizeResourceName_removesLeadingAndTrailingUnderscores() {
-        assertEquals("file_name", DashboardResourcesMediaUtils.sanitizeResourceName("___file_name___"))
-        assertEquals("trimmed", DashboardResourcesMediaUtils.sanitizeResourceName("___trimmed___"))
+    fun normalizeResourceTitle_collapsesAndTrimsWhitespace() {
+        assertEquals("My resource", DashboardResourcesMediaUtils.normalizeResourceTitle("  My \n  resource "))
     }
 
     @Test
-    fun sanitizeResourceName_emptyString_defaultsToResourcePrefix() {
-        val result = DashboardResourcesMediaUtils.sanitizeResourceName("")
-        assertTrue(result.startsWith("resource_"))
-        assertTrue(result.substringAfter("resource_").toLong() > 0)
+    fun normalizeResourceTitle_blankStaysBlank() {
+        assertEquals("", DashboardResourcesMediaUtils.normalizeResourceTitle("   "))
     }
 
     @Test
-    fun sanitizeResourceName_blankString_defaultsToResourcePrefix() {
-        val result = DashboardResourcesMediaUtils.sanitizeResourceName("   ")
-        assertTrue(result.startsWith("resource_"))
-        assertTrue(result.substringAfter("resource_").toLong() > 0)
+    fun capturedMediaTitle_usesReadableTitlePerMediaType() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val expectedPrefixes = mapOf(
+            "recorded_audio_1796908533962.m4a" to "Audio recording - ",
+            "captured_photo_1796908533962.jpg" to "Photo - ",
+            "captured_video_1796908533962.mp4" to "Video - "
+        )
+        expectedPrefixes.forEach { (fileName, prefix) ->
+            val title = DashboardResourcesMediaUtils.capturedMediaTitle(context, fileName).orEmpty()
+            assertTrue(title, title.startsWith(prefix))
+            assertTrue(title, title.contains("2026"))
+            assertTrue(title, !title.contains("1796908533962"))
+        }
     }
 
     @Test
-    fun sanitizeResourceName_onlySpecialCharacters_defaultsToResourcePrefix() {
-        assertTrue(DashboardResourcesMediaUtils.sanitizeResourceName("!!!").startsWith("resource_"))
+    fun capturedMediaTitle_otherFilesReturnNull() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        assertNull(DashboardResourcesMediaUtils.capturedMediaTitle(context, "lesson_1.mp3"))
+        assertNull(DashboardResourcesMediaUtils.capturedMediaTitle(context, "captured_photo_trip.jpg"))
     }
 
     @Test
@@ -990,7 +981,6 @@ class DashboardResourcesMediaUtilsTest {
         `when`(fragment.resources).thenReturn(resources)
         `when`(resources.getStringArray(R.array.signup_language_options)).thenReturn(arrayOf("English", "Spanish"))
 
-        // Mock URI display name
         `when`(context.contentResolver).thenReturn(contentResolver)
         val cursor = mock(Cursor::class.java)
         `when`(contentResolver.query(uri, null, null, null, null)).thenReturn(cursor)
@@ -998,11 +988,9 @@ class DashboardResourcesMediaUtilsTest {
         `when`(cursor.moveToFirst()).thenReturn(true)
         `when`(cursor.getString(0)).thenReturn("test_file.mp4")
 
-        // Mock Credentials
         val credentials = StoredCredentials("test_user", "test_pass")
         ProfileCredentialsStore.setSessionCredentials(credentials)
 
-        // Mock Server Preferences
         val sharedPrefs = mock(android.content.SharedPreferences::class.java)
         `when`(sharedPrefs.getString("server_code", null)).thenReturn("test_planet")
         SecurePreferencesProvider.injectedPreferences = sharedPrefs
@@ -1016,7 +1004,6 @@ class DashboardResourcesMediaUtilsTest {
         assertEquals("test_user", result.username)
         assertEquals("test_planet", result.planetCode)
 
-        // Cleanup
         ProfileCredentialsStore.setSessionCredentials(null)
         SecurePreferencesProvider.injectedPreferences = null
     }
@@ -1039,7 +1026,6 @@ class DashboardResourcesMediaUtilsTest {
         `when`(fragment.resources).thenReturn(resources)
         `when`(resources.getStringArray(R.array.signup_language_options)).thenReturn(arrayOf("English"))
 
-        // Mock URI with empty display name to use default
         `when`(context.contentResolver).thenReturn(contentResolver)
         val cursor = mock(Cursor::class.java)
         `when`(contentResolver.query(uri, null, null, null, null)).thenReturn(cursor)
@@ -1048,7 +1034,6 @@ class DashboardResourcesMediaUtilsTest {
         `when`(cursor.getString(0)).thenReturn("")
 
 
-        // Mock empty credentials
         ProfileCredentialsStore.setSessionCredentials(null)
         val mockPrefs = mock(android.content.SharedPreferences::class.java)
         val mockEditor = mock(android.content.SharedPreferences.Editor::class.java)
@@ -1056,7 +1041,6 @@ class DashboardResourcesMediaUtilsTest {
         `when`(mockEditor.putString(org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyString())).thenReturn(mockEditor)
         `when`(mockEditor.remove(org.mockito.ArgumentMatchers.anyString())).thenReturn(mockEditor)
 
-        // Needed for credentials fallback to securePrefs
         `when`(mockPrefs.getString("remembered_username", null)).thenReturn(null)
         `when`(mockPrefs.getString(org.ole.planet.myplanet.lite.dashboard.DashboardServerPreferences.KEY_SERVER_CODE, null)).thenReturn("")
         `when`(mockPrefs.getString("server_code", null)).thenReturn(null)
@@ -1073,11 +1057,6 @@ class DashboardResourcesMediaUtilsTest {
 
         SecurePreferencesProvider.injectedPreferences = null
     }
-
-
-    // Testing oversized file size for transcodeAudio and transcodeVideoToMp4 requires integration with Transformer
-    // which is hard to unit test thoroughly with robolectric without a proper mock of the static MediaItem / Transformer.
-    // However, we can test that copyUriToTempFile correctly cleans up on exception.
 
 
     @Test

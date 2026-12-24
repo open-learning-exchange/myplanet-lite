@@ -109,12 +109,10 @@ class TeamsFragmentTest {
         )
 
         launchFragmentInContainer<TeamsFragment>(themeResId = R.style.Theme_MyPlanetLite).use { scenario ->
-            // Let init finish
             testDispatcher.scheduler.advanceUntilIdle()
             ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
 
             scenario.onFragment { fragment ->
-                // Injecting a mock repository via reflection so we can forcefully fail fetchMemberships which is called first inside fetchAllTeamsData
                 val mockRepository = mock(DashboardTeamsRepository::class.java)
                 runBlocking {
                     val result = Result.failure<List<MembershipDocument>>(Exception("Network failure"))
@@ -128,12 +126,10 @@ class TeamsFragmentTest {
 
                 org.ole.planet.myplanet.lite.dashboard.DashboardTeamsDependencies.overrideRepository(mockRepository)
 
-                // Set baseUrl properly in the preferences (it might be failing because we used KEY_SERVER_URL directly instead of what getServerBaseUrl uses)
                 val baseField = TeamsFragment::class.java.getDeclaredField("baseUrl")
                 baseField.isAccessible = true
                 baseField.set(fragment, server.url("/").toString())
 
-                // Let's call loadTeams using reflection
                 val loadTeamsMethod = TeamsFragment::class.java.getDeclaredMethod("loadTeams")
                 loadTeamsMethod.isAccessible = true
                 loadTeamsMethod.invoke(fragment)
@@ -144,7 +140,6 @@ class TeamsFragmentTest {
                 val emptyView = fragment.view?.findViewById<TextView>(R.id.teamsEmptyView)
                 assertNotNull(emptyView)
 
-                // Assert that the error view is displayed with the correct error message
                 assertTrue("Expected emptyView to be visible, but it wasn't. Text: ${emptyView?.text}", emptyView!!.isVisible)
                 assertEquals(fragment.getString(R.string.dashboard_teams_error_loading), emptyView.text.toString())
             }
@@ -153,7 +148,6 @@ class TeamsFragmentTest {
         server.shutdown()
     }
 
-    // --- Fakes ---
     class FakeSharedPreferences : SharedPreferences {
         private val data = mutableMapOf<String, Any?>()
 

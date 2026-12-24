@@ -42,7 +42,6 @@ class VoiceImageFactoryTest {
 
     @Test
     fun testCreatePendingVoiceImage_smallImage() {
-        // Create a small bitmap
         val bitmap = Bitmap.createBitmap(100, 100, Bitmap.Config.ARGB_8888)
         val imageFile = File(context.cacheDir, "small.png")
         FileOutputStream(imageFile).use {
@@ -66,7 +65,6 @@ class VoiceImageFactoryTest {
 
     @Test
     fun testCreatePendingVoiceImage_largeImage() {
-        // Create a large bitmap
         val bitmap = Bitmap.createBitmap(2000, 1500, Bitmap.Config.ARGB_8888)
         val imageFile = File(context.cacheDir, "large.png")
         FileOutputStream(imageFile).use {
@@ -84,11 +82,9 @@ class VoiceImageFactoryTest {
         assertNotNull(pendingImage)
         assertTrue(pendingImage.file.exists())
 
-        // Let's decode the compressed image to verify its size is scaled down
         val decoded = android.graphics.BitmapFactory.decodeByteArray(pendingImage.jpegBytes, 0, pendingImage.jpegBytes.size)
         assertTrue(decoded.width <= 1280)
         assertTrue(decoded.height <= 1280)
-        // Since max side is 2000 (width), scaled width should be 1280, height should be 1500 * (1280/2000) = 960
         assertEquals(1280, decoded.width)
         assertEquals(960, decoded.height)
         decoded.recycle()

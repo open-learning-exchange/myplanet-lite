@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2025-11-17
- */
-
 package org.ole.planet.myplanet.lite.profile
 
 import android.content.ContentValues
@@ -13,6 +7,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteException
 import android.database.sqlite.SQLiteOpenHelper
 import org.ole.planet.myplanet.lite.util.getStringOrNull
+import androidx.core.database.sqlite.transaction
 
 private const val DATABASE_NAME = ".user_profile_data.db"
 private const val LEGACY_DATABASE_NAME = "user_profile.db"
@@ -106,11 +101,10 @@ class UserProfileDatabase private constructor(
 
     fun saveProfile(profile: UserProfile) {
         val db = writableDatabase
-        db.beginTransaction()
-        try {
-            db.delete(TABLE_PROFILE, null, null)
-            val values =
-                ContentValues().apply {
+        db.transaction {
+            try {
+                delete(TABLE_PROFILE, null, null)
+                val values = ContentValues().apply {
                     put(COLUMN_ID, PROFILE_ROW_ID)
                     put(COLUMN_USERNAME, profile.username)
                     put(COLUMN_FIRST_NAME, profile.firstName)
@@ -128,20 +122,17 @@ class UserProfileDatabase private constructor(
                     put(COLUMN_RAW_DOCUMENT, profile.rawDocument)
                     put(COLUMN_IS_USER_ADMIN, if (profile.isUserAdmin) 1 else 0)
                 }
-            db.insertOrThrow(TABLE_PROFILE, null, values)
-            db.setTransactionSuccessful()
-        } finally {
-            db.endTransaction()
+                insertOrThrow(TABLE_PROFILE, null, values)
+            } finally { }
         }
     }
 
-    fun getProfile(): UserProfile? {
-        val db =
-            try {
-                readableDatabase
-            } catch (e: IllegalStateException) {
-                return null
-            }
+    fun getProfile(includeLargeFields: Boolean = true): UserProfile? {
+        val db = try {
+            readableDatabase
+        } catch (e: IllegalStateException) {
+            return null
+        }
         var cursor: Cursor? = null
         return try {
             cursor =
@@ -171,10 +162,12 @@ class UserProfileDatabase private constructor(
                     birthDate = cursor.getStringOrNull(COLUMN_BIRTH_DATE),
                     gender = cursor.getStringOrNull(COLUMN_GENDER),
                     level = cursor.getStringOrNull(COLUMN_LEVEL),
-                    avatarImage = if (avatarIsNull) null else readBlobInChunks(db, COLUMN_AVATAR, avatarLength),
+                    avatarImage =
+                        if (!includeLargeFields || avatarIsNull) null else readBlobInChunks(db, COLUMN_AVATAR, avatarLength),
                     revision = cursor.getStringOrNull(COLUMN_REVISION),
                     derivedKey = cursor.getStringOrNull(COLUMN_DERIVED_KEY),
-                    rawDocument = if (rawIsNull) null else readTextInChunks(db, COLUMN_RAW_DOCUMENT, rawLength),
+                    rawDocument =
+                        if (!includeLargeFields || rawIsNull) null else readTextInChunks(db, COLUMN_RAW_DOCUMENT, rawLength),
                     isUserAdmin = cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_IS_USER_ADMIN)) != 0,
                 )
             } else {

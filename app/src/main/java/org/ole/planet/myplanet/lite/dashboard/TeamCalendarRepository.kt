@@ -19,7 +19,6 @@ internal class CalendarHttpException(val status: Int) : IOException("Calendar re
 
 internal class CalendarAccessDeniedException : IOException()
 
-// Planet community calendars use code@parentCode instead of a team document ID.
 internal fun communityCalendarCode(calendarId: String): String? =
     calendarId.split('@').takeIf { it.size == 2 && it.all(String::isNotBlank) }?.first()
 
@@ -106,7 +105,6 @@ internal class TeamCalendarRepository(
             document.put("createdBy", createdBy).put("sourcePlanet", sourcePlanet)
                 .put("createdDate", System.currentTimeMillis())
                 .put("link", JSONObject().put("teams", teamId))
-                // myPlanet also stores the team at the top level of the event
                 .put("teamId", teamId)
                 .put("sync", JSONObject().put("type", type).put("planetCode", planetCode))
             val response = request(root + "meetups", document, credentials, cookie)

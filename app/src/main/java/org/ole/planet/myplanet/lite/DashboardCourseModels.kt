@@ -6,8 +6,6 @@ import org.ole.planet.myplanet.lite.dashboard.DashboardSurveysRepository.SurveyD
 import org.ole.planet.myplanet.lite.util.CourseStepGating
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
-import java.security.SecureRandom
-import kotlin.random.asKotlinRandom
 
 data class CourseItem(
     val id: String,
@@ -15,8 +13,8 @@ data class CourseItem(
     val description: String,
     val coverPath: String?,
     val steps: List<LessonStep>,
-    val rating: Double,
-    val progressPercent: Int,
+    val rating: Double?,
+    val progressPercent: Int?,
     val currentStep: Int?,
     val downloadSource: OfflineCourseStorage.DownloadSource = OfflineCourseStorage.DownloadSource.MY_COURSES
 ) {
@@ -53,23 +51,36 @@ data class CourseCategory(
     val name: String
 )
 
+fun List<CourseDocument>.toCourseItems(
+    defaultTitle: String,
+    progressByCourse: Map<String, Int>?,
+    ratingByCourse: Map<String, Double>
+): List<CourseItem> =
+    filter { !it.id.isNullOrBlank() }
+        .distinctBy { it.id }
+        .map { course ->
+            course.toCourseItem(
+                defaultTitle = defaultTitle,
+                stepNum = progressByCourse?.let { it[course.id] ?: 0 },
+                rating = ratingByCourse[course.id]
+            )
+        }
+
 fun CourseDocument.toCourseItem(
     defaultTitle: String,
-    stepNum: Int?
+    stepNum: Int?,
+    rating: Double? = null
 ): CourseItem {
     val mappedSteps = steps.mapNotNull { it.toLessonStep() }
-    val random = SecureRandom(id.orEmpty().toByteArray()).asKotlinRandom()
     val completedSteps = if (mappedSteps.isNotEmpty() && stepNum != null) {
         stepNum.coerceAtLeast(0).coerceAtMost(mappedSteps.size)
     } else {
         null
     }
-    val progressPercent = if (mappedSteps.isNotEmpty() && completedSteps != null) {
-        (completedSteps * 100.0 / mappedSteps.size)
+    val progressPercent = completedSteps?.let {
+        (it * 100.0 / mappedSteps.size)
             .toInt()
             .coerceIn(0, 100)
-    } else {
-        random.nextInt(15, 95)
     }
     return CourseItem(
         id = id.orEmpty(),
@@ -77,9 +88,9 @@ fun CourseDocument.toCourseItem(
         description = description.orEmpty(),
         coverPath = courseCoverAttachmentPath(),
         steps = mappedSteps,
-        rating = random.nextDouble(3.5, 5.0),
+        rating = rating,
         progressPercent = progressPercent,
-        currentStep = completedSteps?.minus(1)?.coerceIn(0, mappedSteps.lastIndex)
+        currentStep = completedSteps?.takeIf { it > 0 }?.minus(1)
     )
 }
 

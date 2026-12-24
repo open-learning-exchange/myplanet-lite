@@ -72,7 +72,6 @@ class PrivacyPolicyActivityTest {
 
         val toolbar: MaterialToolbar = activity.findViewById(R.id.privacyPolicyToolbar)
 
-        // Find the navigation button (usually an ImageButton)
         var navigationButton: ImageButton? = null
         for (i in 0 until toolbar.childCount) {
             val child = toolbar.getChildAt(i)

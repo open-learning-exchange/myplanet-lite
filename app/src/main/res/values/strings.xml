@@ -708,6 +708,13 @@ If you do not agree, you must select "Cancel" and stop using the application.</s
     <string name="dashboard_course_details_close">Close</string>
     <string name="dashboard_courses_missing_credentials">Missing server configuration or credentials</string>
     <string name="dashboard_courses_loading_error">Unable to load courses</string>
+    <string name="dashboard_courses_empty">No courses are available in this section.</string>
+    <string name="dashboard_courses_search_empty">No courses match your search.</string>
+    <string name="dashboard_courses_offline_empty">You are offline. Downloaded courses will appear here.</string>
+    <string name="dashboard_courses_all_offline">Available courses require a connection.</string>
+    <string name="dashboard_resources_empty">No resources found.</string>
+    <string name="dashboard_resources_offline_empty">You are offline. Downloaded resources will appear here.</string>
+    <string name="dashboard_resources_loading_error">Unable to load resources</string>
     <string name="create_voice_image_options_title">Image options</string>
     <string name="create_voice_image_option_view">View image</string>
     <string name="create_voice_image_option_delete">Delete image</string>
@@ -740,6 +747,9 @@ If you do not agree, you must select "Cancel" and stop using the application.</s
     <string name="dashboard_resources_take_photo">Take photo</string>
     <string name="dashboard_resources_take_video">Take video</string>
     <string name="dashboard_resources_record_audio">Record audio</string>
+    <string name="dashboard_resources_default_title_photo">Photo - %1$s</string>
+    <string name="dashboard_resources_default_title_video">Video - %1$s</string>
+    <string name="dashboard_resources_default_title_audio">Audio recording - %1$s</string>
     <string name="dashboard_resources_record_audio_accept">Accept</string>
     <string name="dashboard_resources_record_audio_cancel">Cancel</string>
     <string name="dashboard_resources_permission_required">Permission is required to continue.</string>
@@ -778,6 +788,20 @@ If you do not agree, you must select "Cancel" and stop using the application.</s
     <string name="dashboard_enterprise_tasks_cannot_complete">Task cannot be completed</string>
     <string name="dashboard_enterprise_tasks_pending_checklist">Complete all pending checklist items before completing this task.</string>
     <string name="create_enterprise_title">Create enterprise</string>
+    <string name="create_enterprise_name_label">Enterprise name</string>
+    <string name="create_enterprise_public_label">Public enterprise</string>
+    <string name="create_enterprise_name_required">Enter an enterprise name.</string>
+    <string name="create_enterprise_cover_description">Enterprise cover image</string>
+    <string name="enterprise_join_action">Join enterprise</string>
+    <string name="enterprise_leave_action">Leave enterprise</string>
+    <string name="enterprise_bookmark_action">Bookmark enterprise</string>
+    <string name="enterprise_leader_badge">You are the enterprise leader</string>
+    <string name="enterprise_manage_actions">Enterprise options</string>
+    <string name="enterprise_cancel_join_message">Do you want to cancel your request to join this enterprise?</string>
+    <string name="enterprise_delete_title">Delete enterprise?</string>
+    <string name="enterprise_delete_success">Enterprise deleted.</string>
+    <string name="enterprise_delete_error">We couldn’t delete the enterprise. Try again.</string>
+    <string name="dashboard_enterprise_finance_actions">Transaction options</string>
     <string name="create_enterprise_mission_label">Mission (optional)</string>
     <string name="create_enterprise_services_label">Services offered (optional)</string>
     <string name="create_enterprise_rules_label">Rules (optional)</string>
@@ -920,4 +944,65 @@ If you do not agree, you must select "Cancel" and stop using the application.</s
     <string name="feedback_send">Send</string>
     <string name="feedback_sent">Thank you, your feedback is submitted!</string>
     <string name="feedback_send_failed">Feedback could not be sent. Try again.</string>
+    <string name="dashboard_resources_filter_subject_label">Filter by subject</string>
+    <string name="dashboard_resources_filter_subject_all">All subjects</string>
+    <string name="dashboard_resources_filter_level_label">Filter by level</string>
+    <string name="dashboard_resources_filter_level_all">All levels</string>
+    <string name="dashboard_resources_my_library">My library</string>
+    <string name="dashboard_resources_my_library_empty">Your library is empty. Use the bookmark on a resource to save it here.</string>
+    <string name="dashboard_resources_shelf_add">Add to my library</string>
+    <string name="dashboard_resources_shelf_remove">Remove from my library</string>
+    <string name="dashboard_resources_shelf_added">Added to your library</string>
+    <string name="dashboard_resources_shelf_removed">Removed from your library</string>
+    <string name="dashboard_resources_shelf_error">Your library could not be updated. Please try again.</string>
+    <string name="dashboard_resources_rate">Rate</string>
+    <string name="dashboard_resources_rate_title">Rate this resource</string>
+    <string name="dashboard_resources_rate_comment">Comment (optional)</string>
+    <string name="dashboard_resources_rate_submit">Submit</string>
+    <string name="dashboard_resources_rate_success">Thank you, your rating was saved</string>
+    <string name="dashboard_resources_rate_error">Your rating could not be saved. Please try again.</string>
+    <string name="dashboard_resources_rate_requires_library">Add the resource to your library before rating it</string>
+    <string name="dashboard_resources_requires_connection">Connect to the server to do this</string>
+    <string name="dashboard_resources_unsupported_format">This type of file can’t be opened in the app</string>
+    <string name="dashboard_resources_document_error">This file could not be opened</string>
+    <string name="dashboard_resources_document_truncated">This file is very large. Only the first part is shown.</string>
+    <string name="dashboard_resources_document_close">Close document</string>
+    <string name="dashboard_resources_previous_chapter">Previous chapter</string>
+    <string name="dashboard_resources_next_chapter">Next chapter</string>
+    <string name="dashboard_resources_rating_value" translatable="false">★ %1$.1f (%2$d)</string>
+    <string name="dashboard_resources_chapter_counter" translatable="false">%1$d / %2$d</string>
+    <string-array name="dashboard_resources_subjects">
+        <item>Agriculture</item>
+        <item>Arts</item>
+        <item>Business and Finance</item>
+        <item>Environment</item>
+        <item>Food and Nutrition</item>
+        <item>Geography</item>
+        <item>Health and Medicine</item>
+        <item>History</item>
+        <item>Human Development</item>
+        <item>Languages</item>
+        <item>Law</item>
+        <item>Learning</item>
+        <item>Literature</item>
+        <item>Math</item>
+        <item>Music</item>
+        <item>Politics and Government</item>
+        <item>Reference</item>
+        <item>Religion</item>
+        <item>Science</item>
+        <item>Social Sciences</item>
+        <item>Sports</item>
+        <item>Technology</item>
+    </string-array>
+    <string-array name="dashboard_resources_levels">
+        <item>Open</item>
+        <item>Lower Primary</item>
+        <item>Upper Primary</item>
+        <item>Lower Secondary</item>
+        <item>Upper Secondary</item>
+        <item>Undergraduate</item>
+        <item>Graduate</item>
+        <item>Professional</item>
+    </string-array>
 </resources>

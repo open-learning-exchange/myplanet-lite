@@ -221,7 +221,6 @@ class DashboardAvatarLoaderTest {
 
         waitForIo()
 
-        // Verify that setImageBitmap is not called with any bitmap (or it failed gracefully)
         verify(imageView).setImageResource(R.drawable.ic_person_placeholder_24)
         verify(imageView).tag = "erroruser"
     }

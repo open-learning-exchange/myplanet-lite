@@ -8,6 +8,7 @@ import android.view.View
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.GravityCompat
 import androidx.core.view.isVisible
@@ -36,6 +37,7 @@ class TeamsDashboard : BaseActivity(), CreateTeamDialogFragment.Listener {
     private var avatarUpdateListener: AvatarUpdateNotifier.Listener? = null
 
     private var selectedNavigationIndex = 0
+    private var navigationIcons: Map<Int, ImageView> = emptyMap()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -83,31 +85,40 @@ class TeamsDashboard : BaseActivity(), CreateTeamDialogFragment.Listener {
     }
 
     private fun setupBottomNavigation() {
-        // Keep saved section identifiers stable when adding navigation destinations.
-        val sections = listOf(0, 1, 6, 2, 3, 4, 5)
-        val icons = listOf<ImageView>(
-            findViewById(R.id.teamsDashboardMyTeamsIcon),
-            findViewById(R.id.teamsDashboardHomeIcon),
-            findViewById(R.id.teamsDashboardCalendarIcon),
-            findViewById(R.id.teamsDashboardSurveysIcon),
-            findViewById(R.id.teamsDashboardTeamMembersIcon),
-            findViewById(R.id.teamsDashboardCoursesIcon),
-            findViewById(R.id.teamsDashboardResourcesIcon),
+        navigationIcons = mapOf(
+            0 to findViewById(R.id.teamsDashboardMyTeamsIcon),
+            1 to findViewById(R.id.teamsDashboardHomeIcon),
+            6 to findViewById(R.id.teamsDashboardCalendarIcon),
+            2 to findViewById(R.id.teamsDashboardSurveysIcon),
+            3 to findViewById(R.id.teamsDashboardTeamMembersIcon),
+            4 to findViewById(R.id.teamsDashboardCoursesIcon),
+            5 to findViewById(R.id.teamsDashboardResourcesIcon),
         )
-        fun updateSelection() {
-            showSelectedSection()
-            icons.forEachIndexed { index, icon ->
-                icon.alpha = if (sections[index] == selectedNavigationIndex) 1f else 0.5f
-                icon.isSelected = sections[index] == selectedNavigationIndex
-            }
+        navigationIcons.forEach { (section, icon) ->
+            icon.setOnClickListener { selectSection(section) }
         }
-        icons.forEachIndexed { index, icon ->
-            icon.setOnClickListener {
-                selectedNavigationIndex = sections[index]
-                updateSelection()
-            }
+        selectSection(selectedNavigationIndex)
+    }
+
+    private fun selectSection(section: Int) {
+        val needsTeam = requiresTeamSelection(section)
+        selectedNavigationIndex = if (needsTeam) 0 else section
+        showSelectedSection()
+        navigationIcons.forEach { (index, icon) ->
+            icon.alpha = if (index == selectedNavigationIndex) 1f else 0.5f
+            icon.isSelected = index == selectedNavigationIndex
         }
-        updateSelection()
+        if (needsTeam) {
+            Toast.makeText(this, R.string.dashboard_teams_select_team_hint, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun requiresTeamSelection(section: Int): Boolean {
+        if (section == 0) return false
+        val hasTeam = DashboardTeamSelectionPreferences.getSelectedTeamId(this) != null &&
+            DashboardTeamSelectionPreferences.getSelectedTeamName(this) != null
+        val showsDownloads = section == 4 || section == 5
+        return !hasTeam && !(showsDownloads && isOfflineModeActive())
     }
 
     private fun showSelectedSection() {
@@ -212,7 +223,11 @@ class TeamsDashboard : BaseActivity(), CreateTeamDialogFragment.Listener {
 
     override fun onResume() {
         super.onResume()
-        if (selectedNavigationIndex == 1) showTeamVoices()
+        if (requiresTeamSelection(selectedNavigationIndex)) {
+            selectSection(selectedNavigationIndex)
+        } else if (selectedNavigationIndex == 1) {
+            showTeamVoices()
+        }
     }
 
     override fun onTeamCreated(teamId: String) {

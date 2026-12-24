@@ -7,7 +7,6 @@ import okhttp3.Interceptor
 import okhttp3.Response
 import okio.Buffer
 
-/** Logs actual survey requests, including outbox retries, without exposing session secrets. */
 internal class SurveySubmissionLoggingInterceptor(
     private val write: (String) -> Unit = { Log.d(TAG, it); Unit },
 ) : Interceptor {
@@ -15,7 +14,6 @@ internal class SurveySubmissionLoggingInterceptor(
         val request = chain.request()
         val id = nextId.incrementAndGet()
         fun log(message: String) {
-            // Diagnostics must never prevent a submission from being sent.
             val _ = runCatching { write("[$id] $message") }
         }
         val safeUrl = request.url.newBuilder().username("").password("").build()
@@ -31,7 +29,6 @@ internal class SurveySubmissionLoggingInterceptor(
             val buffer = Buffer()
             request.body?.writeTo(buffer)
             val json = buffer.readUtf8()
-            // Keep Unicode payloads below Logcat's per-entry limit.
             val chunks = buildList {
                 var start = 0
                 while (start < json.length) {

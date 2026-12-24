@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2026-12-11
- */
-
 package org.ole.planet.myplanet.lite
 
 import android.app.Dialog
@@ -33,7 +27,6 @@ import org.ole.planet.myplanet.lite.dashboard.TeamUpdate
 import org.ole.planet.myplanet.lite.dashboard.coverImagePath
 import org.ole.planet.myplanet.lite.profile.ProfileCredentialsStore
 
-/** Lets a team's leader change its details, reusing the create-team form like Planet's edit dialog. */
 class EditTeamDialogFragment : DialogFragment() {
     private lateinit var content: View
     private lateinit var nameLayout: TextInputLayout
@@ -83,6 +76,10 @@ class EditTeamDialogFragment : DialogFragment() {
         publicSwitch = content.findViewById(R.id.createTeamPublic)
         progress = content.findViewById(R.id.createTeamProgress)
         if (enterpriseMode) {
+            nameLayout.hint = getString(R.string.create_enterprise_name_label)
+            content.findViewById<MaterialSwitch>(R.id.createTeamPublic).setText(R.string.create_enterprise_public_label)
+            content.findViewById<View>(R.id.createTeamCover).contentDescription =
+                getString(R.string.create_enterprise_cover_description)
             content.findViewById<TextInputLayout>(R.id.createTeamDescriptionLayout)
                 .hint = getString(R.string.create_enterprise_mission_label)
         }
@@ -100,7 +97,6 @@ class EditTeamDialogFragment : DialogFragment() {
         publicSwitch.isChecked = args.getBoolean(ARG_PUBLIC)
     }
 
-    /** Loads the team's current cover into the preview, unless a new image was already picked. */
     private fun showCurrentCover() {
         val path = args.getString(ARG_COVER_PATH) ?: return
         val context = requireContext().applicationContext
@@ -110,7 +106,6 @@ class EditTeamDialogFragment : DialogFragment() {
         val preview: ImageView = content.findViewById(R.id.createTeamCover)
         lifecycleScope.launch {
             val sessionCookie = AuthDependencies.provideAuthService(context, baseUrl).getStoredToken()
-            // Loaded off-screen first so a late download never replaces an image the user just picked.
             val loading = ImageView(context)
             DashboardPostImageLoader(baseUrl, sessionCookie, lifecycleScope, authorizationHeader = authorization)
                 .bind(loading, path) { success ->
@@ -126,7 +121,9 @@ class EditTeamDialogFragment : DialogFragment() {
         val name = nameInput.text?.toString()?.trim().orEmpty()
         nameLayout.error = null
         if (name.isBlank()) {
-            nameLayout.error = getString(R.string.create_team_name_required)
+            nameLayout.error = getString(
+                if (enterpriseMode) R.string.create_enterprise_name_required else R.string.create_team_name_required,
+            )
             return
         }
         val context = requireContext().applicationContext

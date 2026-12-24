@@ -16,6 +16,8 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import io.noties.markwon.Markwon
 import org.ole.planet.myplanet.lite.R
+import org.ole.planet.myplanet.lite.util.DateUtils
+import org.ole.planet.myplanet.lite.util.RelativeTimeRefresher
 
 class PostDetailAdapter(
     private val markwon: Markwon,
@@ -81,6 +83,15 @@ class PostDetailAdapter(
         }
     }
 
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int, payloads: MutableList<Any>) {
+        val item = getItem(position)
+        when {
+            !RelativeTimeRefresher.isTimeOnly(payloads) -> super.onBindViewHolder(holder, position, payloads)
+            holder is HeaderViewHolder && item is PostDetailItem.Header -> holder.bindTime(item)
+            holder is CommentViewHolder && item is PostDetailItem.Comment -> holder.bindTime(item)
+        }
+    }
+
     private class HeaderViewHolder(
         view: View,
         private val markwon: Markwon,
@@ -103,10 +114,14 @@ class PostDetailAdapter(
         private val dividerView: View = view.findViewById(R.id.postDetailDivider)
         private val overflowMenu: View = view.findViewById(R.id.postDetailOverflowMenu)
 
+        fun bindTime(item: PostDetailItem.Header) {
+            val relativeTime = DateUtils.formatRelativeTime(itemView.context, item.timestamp)
+            metadataView.text = DateUtils.buildMetadata(item.username, relativeTime)
+        }
+
         fun bind(item: PostDetailItem.Header) {
             authorView.text = item.author
-            val relativeTime = org.ole.planet.myplanet.lite.util.DateUtils.formatRelativeTime(itemView.context, item.timestamp)
-            metadataView.text = org.ole.planet.myplanet.lite.util.DateUtils.buildMetadata(item.username, relativeTime)
+            bindTime(item)
             if (item.message.isNullOrBlank()) {
                 bodyView.isVisible = false
                 bodyView.text = ""
@@ -217,10 +232,14 @@ class PostDetailAdapter(
         private val dividerView: View = view.findViewById(R.id.commentDivider)
         private val overflowMenu: View = view.findViewById(R.id.commentOverflowMenu)
 
+        fun bindTime(item: PostDetailItem.Comment) {
+            val relativeTime = DateUtils.formatRelativeTime(itemView.context, item.timestamp)
+            metadataView.text = DateUtils.buildMetadata(item.username, relativeTime)
+        }
+
         fun bind(item: PostDetailItem.Comment, isLast: Boolean) {
             authorView.text = item.author
-            val relativeTime = org.ole.planet.myplanet.lite.util.DateUtils.formatRelativeTime(itemView.context, item.timestamp)
-            metadataView.text = org.ole.planet.myplanet.lite.util.DateUtils.buildMetadata(item.username, relativeTime)
+            bindTime(item)
             if (item.message.isNullOrBlank()) {
                 bodyView.isVisible = false
                 bodyView.text = ""

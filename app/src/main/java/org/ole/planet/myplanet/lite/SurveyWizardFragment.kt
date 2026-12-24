@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2025-12-12
- */
-
 package org.ole.planet.myplanet.lite
 
 import android.content.Intent
@@ -78,7 +72,6 @@ class SurveyWizardFragment : Fragment(R.layout.fragment_survey_wizard) {
     internal var translationApplied: Boolean = false
     internal lateinit var languageRow: View
     internal lateinit var languageSpinner: android.widget.Spinner
-    /** "original" first, then the language codes cached for this survey. */
     internal var surveyLanguageCodes: List<String> = emptyList()
     internal var shownSurveyLanguage: String? = null
     internal lateinit var questionBodyView: TextView

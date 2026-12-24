@@ -1,9 +1,3 @@
-/*
-Author: Walfre López Prado
-Email: loppra@plataformasinformaticas.com
-Creation date: 2026-08-09
- */
-
 package org.ole.planet.myplanet.lite
 
 import android.graphics.Color
@@ -277,13 +271,21 @@ internal fun TeamsFragment.buildTeamCard(
         val isLeader = membership?.isLeader == true
         val isPendingJoin = !isMember && teamId != null && pendingJoinRequests.contains(teamId)
 
+        if (isEnterpriseMode) {
+            leaderBadge.contentDescription = getString(R.string.enterprise_leader_badge)
+            card.findViewById<View>(R.id.teamCover).contentDescription =
+                getString(R.string.create_enterprise_cover_description)
+            card.findViewById<View>(R.id.teamManage).contentDescription = getString(R.string.enterprise_manage_actions)
+        }
         leaderBadge.isVisible = isMember && isLeader
         bindTeamManageAction(card, team, isMember && isLeader)
         actionButton.isVisible = !isMember || !isLeader
 
         if (isMember) {
             actionButton.setImageResource(R.drawable.ic_group_leave_24)
-            actionButton.contentDescription = getString(R.string.dashboard_teams_leave_team)
+            actionButton.contentDescription = getString(
+                if (isEnterpriseMode) R.string.enterprise_leave_action else R.string.dashboard_teams_leave_team,
+            )
             actionButton.setOnClickListener {
                 leaveTeam(actionButton, team, membership)
             }
@@ -291,7 +293,9 @@ internal fun TeamsFragment.buildTeamCard(
             bookmarkButton.setImageResource(
                 if (teamId == selectedTeamId) R.drawable.ic_bookmark_selected_24 else R.drawable.ic_bookmark_24,
             )
-            bookmarkButton.contentDescription = getString(R.string.dashboard_teams_bookmark)
+            bookmarkButton.contentDescription = getString(
+                if (isEnterpriseMode) R.string.enterprise_bookmark_action else R.string.dashboard_teams_bookmark,
+            )
             bookmarkButton.setOnClickListener {
                 val idToSelect = teamId ?: return@setOnClickListener
                 val newSelection = if (idToSelect == selectedTeamId) null else idToSelect
@@ -301,7 +305,10 @@ internal fun TeamsFragment.buildTeamCard(
                 updateBookmarkSelection()
                 if (newSelection != null) recordTeamVisit(team)
             }
+            card.setOnClickListener { bookmarkButton.performClick() }
         } else {
+            card.setOnClickListener(null)
+            card.isClickable = false
             bookmarkButton.isVisible = false
             if (isPendingJoin) {
                 actionButton.isEnabled = true
@@ -326,7 +333,9 @@ internal fun TeamsFragment.configureJoinAction(
         teamId: String?,
     ) {
         actionButton.setImageResource(R.drawable.ic_group_join_24)
-        actionButton.contentDescription = getString(R.string.dashboard_teams_join_team)
+        actionButton.contentDescription = getString(
+            if (isEnterpriseMode) R.string.enterprise_join_action else R.string.dashboard_teams_join_team,
+        )
         actionButton.setOnClickListener {
             val idToJoin = teamId ?: return@setOnClickListener
             val base = baseUrl ?: return@setOnClickListener
@@ -448,7 +457,7 @@ internal fun TeamsFragment.showCancelJoinRequestDialog(
         val context = requireContext()
         MaterialAlertDialogBuilder(context)
             .setTitle(R.string.dashboard_teams_cancel_join_title)
-            .setMessage(R.string.dashboard_teams_cancel_join_message)
+            .setMessage(if (isEnterpriseMode) R.string.enterprise_cancel_join_message else R.string.dashboard_teams_cancel_join_message)
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(R.string.dashboard_teams_cancel_join_confirm) { _, _ ->
                 cancelJoinRequest(actionButton, team, requestDoc)
@@ -488,7 +497,6 @@ internal fun TeamsFragment.cancelJoinRequest(
         }
     }
 
-/** Logs a visit in `team_activities` when the user opens a team or enterprise, as Planet does. */
 internal fun TeamsFragment.recordTeamVisit(team: TeamDocument) {
     val teamId = team.id?.takeIf { it.isNotBlank() } ?: return
     val base = baseUrl?.takeIf { it.isNotBlank() } ?: return

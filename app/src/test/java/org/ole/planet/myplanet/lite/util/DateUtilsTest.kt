@@ -81,7 +81,7 @@ class DateUtilsTest {
 
     @Test
     fun `toDisplayDate returns formatted date for valid timestamp`() {
-        val timestamp = 1672531200000L // 2023-01-01 00:00:00 UTC
+        val timestamp = 1672531200000L
         val expected = SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT).format(Date(timestamp))
         assertEquals(expected, DateUtils.toDisplayDate(timestamp))
     }
@@ -149,9 +149,6 @@ class DateUtilsTest {
     @Test
     fun `calculateAgeFromIso returns correct age (Pre-O)`() {
         DateUtils.sdkInt = Build.VERSION_CODES.N
-        // Choosing a very old date so age is always > 0 and consistent across years if we don't care about the exact number,
-        // but for exact number we can just check it doesn't crash and returns a non-null string, or we mock the current date.
-        // Since we can't easily mock Calendar.getInstance() without Robolectric/PowerMock, we'll just check if it's not null and a number.
         val input = "1990-05-15T14:30:00.000Z"
         val result = DateUtils.calculateAgeFromIso(input)
         assert(result != null && result.toInt() > 0)

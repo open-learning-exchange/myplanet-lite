@@ -272,6 +272,5 @@ class DashboardLocalSurveyRepository(private val context: Context) : Closeable {
     }
 
     override fun close() {
-        // Managed by singletons
     }
 }

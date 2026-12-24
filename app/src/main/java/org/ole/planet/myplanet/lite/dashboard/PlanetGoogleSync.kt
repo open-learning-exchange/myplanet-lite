@@ -29,7 +29,6 @@ internal class GoogleSyncPendingException : Exception()
 internal data class GoogleSyncPlan(val base: String, val user: String, val team: String, val event: String, val links: List<GoogleEventLink>)
 internal data class GoogleSyncRow(val id: Long, val calendar: GoogleDeviceCalendar, val remote: String, val export: PlanetCalendarExport)
 
-/** Only previously linked Planet copies are written; all other Google events remain read-only. */
 internal class PlanetGoogleSync(private val context: Context) {
     private val resolver = context.contentResolver
     private val markdown by lazy { Markwon.builder(context).build() }
@@ -119,7 +118,6 @@ internal class PlanetGoogleSync(private val context: Context) {
         val marker = if (updated != null && day != null) planetGoogleMarker(base, team, event, day.toString()) +
             "&revision=" + android.net.Uri.encode(updated.revision) else null
         val existingRows = rows(null, event, base)
-        // Recover safely if the provider committed a replacement before the process stopped.
         if (marker != null) {
             val recovered = existingRows.firstOrNull { it.calendar.id == calendar.id &&
                 googleCalendarDescription(it.export.description, "").toString().contains(marker) }

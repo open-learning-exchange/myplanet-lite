@@ -19,10 +19,6 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-/**
- * The Voices Markdown buttons (bold, italic, heading, lists, quote and link) for any [EditText],
- * with the same icons, color and behavior as the voice composer.
- */
 internal object MarkdownEditorToolbar {
     private const val MAX_HEADING_LEVEL = 6
 
