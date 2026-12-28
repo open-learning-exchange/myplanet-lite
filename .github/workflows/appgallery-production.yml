@@ -1,10 +1,14 @@
 name: Huawei AppGallery Production
 
 on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
   workflow_dispatch:
     inputs:
       package_format:
-        description: "Formato de la aplicación"
+        description: "Package format (build only)"
         required: true
         default: "apk"
         type: choice
@@ -15,14 +19,41 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: huawei-appgallery-production
+  cancel-in-progress: false
+
 jobs:
-  build:
-    name: Build myPlanet Lite
+  build-and-deploy:
+    name: Build and Deploy myPlanet Lite
     runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    env:
+      PACKAGE_FORMAT: ${{ inputs.package_format || vars.HUAWEI_PACKAGE_FORMAT }}
 
     steps:
+
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Validate release version
+        if: github.event_name == 'push'
+        run: |
+          TAG="$GITHUB_REF_NAME"
+          VERSION="${TAG#v}"
+
+          GRADLE_VERSION=$(sed -nE \
+            's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' \
+            app/build.gradle.kts)
+
+          echo "Git tag: $TAG"
+          echo "Gradle version: $GRADLE_VERSION"
+
+          if [ "$VERSION" != "$GRADLE_VERSION" ]; then
+            echo "ERROR: Tag and versionName do not match"
+            exit 1
+          fi
 
       - name: Setup Java 17
         uses: actions/setup-java@v4
@@ -33,7 +64,7 @@ jobs:
       - name: Grant Gradle permissions
         run: chmod +x gradlew
 
-      - name: Restore keystore
+      - name: Restore signing keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
@@ -42,18 +73,24 @@ jobs:
 
           chmod 600 "$RUNNER_TEMP/myplanet.jks"
 
-      - name: Build signed release
+      - name: Build and sign release
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-          PACKAGE_FORMAT: ${{ inputs.package_format }}
         run: |
-          if [ "$PACKAGE_FORMAT" = "aab" ]; then
-            TASK=":app:bundleRelease"
-          else
-            TASK=":app:assembleRelease"
-          fi
+          case "$PACKAGE_FORMAT" in
+            apk)
+              TASK=":app:assembleRelease"
+              ;;
+            aab)
+              TASK=":app:bundleRelease"
+              ;;
+            *)
+              echo "Invalid package format"
+              exit 1
+              ;;
+          esac
 
           ./gradlew "$TASK" --no-daemon \
             -Pandroid.injected.signing.store.file="$RUNNER_TEMP/myplanet.jks" \
@@ -61,15 +98,56 @@ jobs:
             -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
             -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
 
-      - name: Upload signed package
+      - name: Remove signing keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/myplanet.jks"
+
+      - name: Locate release package
+        id: package
+        run: |
+          mapfile -t FILES < <(
+            find app/build/outputs \
+              -type f \
+              -name "*release.$PACKAGE_FORMAT"
+          )
+
+          if [ "${#FILES[@]}" -ne 1 ]; then
+            echo "ERROR: Expected exactly one release package"
+            exit 1
+          fi
+
+          mkdir -p dist
+
+          FILE="dist/myPlanet-Lite-${GITHUB_REF_NAME}.$PACKAGE_FORMAT"
+
+          cp "${FILES[0]}" "$FILE"
+
+          echo "path=$FILE" >> "$GITHUB_OUTPUT"
+
+      - name: Upload GitHub artifact
         uses: actions/upload-artifact@v4
         with:
           name: myPlanet-Lite-Release
-          path: |
-            app/build/outputs/apk/release/*.apk
-            app/build/outputs/bundle/release/*.aab
+          path: dist/
           if-no-files-found: error
 
-      - name: Remove temporary keystore
-        if: always()
-        run: rm -f "$RUNNER_TEMP/myplanet.jks"
+      - name: Setup Python
+        if: github.event_name == 'push'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        if: github.event_name == 'push'
+        run: python -m pip install requests
+
+      - name: Deploy to Huawei AppGallery
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        env:
+          HUAWEI_CLIENT_ID: ${{ secrets.HUAWEI_CLIENT_ID }}
+          HUAWEI_CLIENT_SECRET: ${{ secrets.HUAWEI_CLIENT_SECRET }}
+          HUAWEI_APP_ID: ${{ secrets.HUAWEI_APP_ID }}
+          HUAWEI_CHINA_FLAG: ${{ vars.HUAWEI_CHINA_FLAG }}
+          PACKAGE_PATH: ${{ steps.package.outputs.path }}
+        run: |
+          python scripts/deploy_appgallery.py "$PACKAGE_PATH"
