@@ -30,7 +30,7 @@ jobs:
     timeout-minutes: 60
 
     env:
-      PACKAGE_FORMAT: ${{ inputs.package_format || vars.HUAWEI_PACKAGE_FORMAT }}
+      PACKAGE_FORMAT: aab
 
     steps:
 
