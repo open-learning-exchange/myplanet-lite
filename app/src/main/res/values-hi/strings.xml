@@ -644,6 +644,8 @@ Applications: Planet, myPlanet, और myPlanetLite</string>
     <string name="dashboard_courses_category_all">सभी पाठ्यक्रम</string>
     <string name="dashboard_courses_lessons_format">%1$d चरण</string>
     <string name="dashboard_courses_rating_format">%1$.1f ★</string>
+    <string name="dashboard_courses_rate_title">इस पाठ्यक्रम को रेटिंग दें</string>
+    <string name="dashboard_courses_rate_action">पाठ्यक्रम को रेटिंग दें</string>
     <string name="dashboard_course_lessons_title">%1$s के सभी पाठ</string>
     <string name="dashboard_course_lessons_open_course">कोर्स पर जाएँ</string>
     <string name="dashboard_course_lessons_join_course">कोर्स में शामिल हों</string>

@@ -3,6 +3,8 @@ package org.ole.planet.myplanet.lite
 import android.content.Context
 import android.net.Uri
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 import org.json.JSONArray
 import org.json.JSONObject
@@ -61,6 +63,16 @@ object OfflineCourseStorage {
             ?.toString()
         file.writeText(serializeCourse(course.copy(coverPath = localCover ?: course.coverPath), source).toString())
     }
+
+    fun updateCourseRating(context: Context, courseId: String, average: Double): Boolean =
+        runCatching {
+            val file = manifestFile(context, courseId)
+            if (!file.exists()) return false
+            val updated = File(file.parentFile, "$MANIFEST.tmp")
+            updated.writeText(JSONObject(file.readText()).put(KEY_RATING, average).toString())
+            Files.move(updated.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            true
+        }.getOrDefault(false)
 
     fun resourceFile(
         context: Context,

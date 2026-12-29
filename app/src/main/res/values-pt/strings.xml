@@ -657,6 +657,8 @@ Se você não concordar, deve selecionar "Cancelar" e parar de usar o aplicativo
     <string name="dashboard_courses_category_all">Todos os cursos</string>
     <string name="dashboard_courses_lessons_format">%1$d etapas</string>
     <string name="dashboard_courses_rating_format">%1$.1f ★</string>
+    <string name="dashboard_courses_rate_title">Avalie este curso</string>
+    <string name="dashboard_courses_rate_action">Avaliar curso</string>
     <string name="dashboard_course_lessons_title">Todas as lições de %1$s</string>
     <string name="dashboard_course_lessons_open_course">Ir para o curso</string>
     <string name="dashboard_course_lessons_join_course">Entrar no curso</string>

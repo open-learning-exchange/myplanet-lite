@@ -97,5 +97,62 @@ class DashboardResourceLibraryRepositoryTest {
         assertEquals("ana", body.getJSONObject("user").getString("name"))
     }
 
+    @Test
+    fun saveRating_updatesTheExistingCourseRating() = runTest {
+        server.enqueue(MockResponse().setBody("""{"docs":[{"_id":"x","_rev":"1-a","createdTime":10,"rate":2}]}"""))
+        server.enqueue(MockResponse().setBody("""{"ok":true}"""))
+
+        assertTrue(repository.saveRating(courseRequest()).isSuccess)
+
+        val selector = JSONObject(server.takeRequest().body.readUtf8()).getJSONObject("selector")
+        assertEquals("course", selector.getString("type"))
+        assertEquals("c1", selector.getString("item"))
+        assertEquals("ana", selector.getString("user.name"))
+        val body = JSONObject(server.takeRequest().body.readUtf8())
+        assertEquals("x", body.getString("_id"))
+        assertEquals("1-a", body.getString("_rev"))
+        assertEquals("course", body.getString("type"))
+        assertEquals("c1", body.getString("item"))
+        assertEquals("Algebra", body.getString("title"))
+        assertEquals(10, body.getInt("createdTime"))
+        assertEquals(4, body.getInt("rate"))
+        assertEquals("Nice", body.getString("comment"))
+        assertEquals("planet", body.getString("createdOn"))
+        assertEquals("parent", body.getString("parentCode"))
+    }
+
+    @Test
+    fun saveRating_createsTheFirstCourseRating() = runTest {
+        server.enqueue(MockResponse().setBody("""{"docs":[]}"""))
+        server.enqueue(MockResponse().setBody("""{"ok":true}"""))
+
+        assertTrue(repository.saveRating(courseRequest()).isSuccess)
+
+        server.takeRequest()
+        val request = server.takeRequest()
+        val body = JSONObject(request.body.readUtf8())
+        assertEquals("/db/ratings", request.path)
+        assertEquals("course", body.getString("type"))
+        assertTrue(!body.has("_id"))
+        assertEquals(body.getLong("time"), body.getLong("createdTime"))
+    }
+
+    @Test
+    fun fetchRatings_usesTheRequestedType() = runTest {
+        repeat(2) { server.enqueue(MockResponse().setBody("""{"docs":[]}""")) }
+
+        assertTrue(repository.fetchRatings(baseUrl(), credentials, listOf("c1"), RatingType.COURSE).isSuccess)
+        assertTrue(repository.fetchRatings(baseUrl(), credentials, listOf("r1")).isSuccess)
+
+        val types = List(2) { JSONObject(server.takeRequest().body.readUtf8()).getJSONObject("selector").getString("type") }
+        assertEquals(listOf("course", "resource"), types)
+    }
+
+    private fun courseRequest() =
+        SaveResourceRatingRequest(
+            baseUrl(), credentials, "c1", "Algebra", 4, "Nice", JSONObject().put("name", "ana"), "planet", "parent",
+            RatingType.COURSE,
+        )
+
     private fun baseUrl() = server.url("/").toString()
 }

@@ -627,6 +627,8 @@
     <string name="dashboard_courses_category_all">كل الدورات</string>
     <string name="dashboard_courses_lessons_format">%1$d خطوة</string>
     <string name="dashboard_courses_rating_format">%1$.1f ★</string>
+    <string name="dashboard_courses_rate_title">قيّم هذه الدورة</string>
+    <string name="dashboard_courses_rate_action">تقييم الدورة</string>
     <string name="dashboard_course_lessons_title">كل دروس %1$s</string>
     <string name="dashboard_course_lessons_open_course">اذهب إلى الدورة</string>
     <string name="dashboard_course_lessons_join_course">الانضمام إلى الدورة</string>

@@ -56,6 +56,7 @@ class CourseAdapter(
     var onCourseClick: ((CourseItem) -> Unit)? = null
     var onCourseDownloadClick: ((CourseItem) -> Unit)? = null
     var onCourseDeleteClick: ((CourseItem) -> Unit)? = null
+    var onCourseRatingClick: ((CourseItem) -> Unit)? = null
     var onCategorySelected: ((String?) -> Unit)? = null
 
     init {
@@ -150,15 +151,17 @@ class CourseAdapter(
         applyFilter()
     }
 
-    fun updateCourseProgress(courseId: String, progressPercent: Int, currentStep: Int) {
-        val itemIndex = items.indexOfFirst { it.id == courseId }
-        if (itemIndex >= 0) {
-            items[itemIndex] = items[itemIndex].copy(
-                progressPercent = progressPercent.coerceIn(0, 100),
-                currentStep = currentStep.coerceAtLeast(0)
-            )
-            applyFilter()
-        }
+    fun updateCourseProgress(courseId: String, progressPercent: Int, currentStep: Int) = updateCourse(courseId) {
+        it.copy(progressPercent = progressPercent.coerceIn(0, 100), currentStep = currentStep.coerceAtLeast(0))
+    }
+
+    fun updateCourseRating(courseId: String, average: Double) = updateCourse(courseId) { it.copy(rating = average) }
+
+    private fun updateCourse(courseId: String, change: (CourseItem) -> CourseItem) {
+        val index = items.indexOfFirst { it.id == courseId }
+        if (index < 0) return
+        items[index] = change(items[index])
+        applyFilter()
     }
 
     fun submitCourses(
@@ -421,11 +424,7 @@ class CourseAdapter(
                 R.string.dashboard_courses_lessons_format,
                 course.lessonCount
             )
-            val rating = course.rating
-            ratingView.visibility = if (rating != null) View.VISIBLE else View.GONE
-            ratingView.text = rating?.let {
-                itemView.context.getString(R.string.dashboard_courses_rating_format, it)
-            }
+            ratingView.bindCourseRating(course, onCourseRatingClick)
         }
 
         private fun bindProgress(course: CourseItem) {

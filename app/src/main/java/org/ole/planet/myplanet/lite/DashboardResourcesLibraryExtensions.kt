@@ -6,16 +6,12 @@ import android.widget.ArrayAdapter
 import android.widget.Spinner
 import android.widget.Toast
 import androidx.annotation.StringRes
-import androidx.appcompat.app.AlertDialog
-import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.chip.Chip
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import org.ole.planet.myplanet.lite.dashboard.DashboardServerPreferences
-import org.ole.planet.myplanet.lite.dashboard.SaveResourceRatingRequest
-import org.ole.planet.myplanet.lite.databinding.DialogResourceRatingBinding
+import org.ole.planet.myplanet.lite.dashboard.RatingType
 import org.ole.planet.myplanet.lite.profile.CurrentUserSession
 import org.ole.planet.myplanet.lite.profile.ProfileCredentialsStore
 
@@ -188,73 +184,14 @@ internal fun DashboardResourcesPageFragment.showRatingDialog(item: ResourceUi) {
         showLibraryMessage(R.string.dashboard_resources_rate_requires_library)
         return
     }
-    val form = DialogResourceRatingBinding.inflate(layoutInflater)
-    val current = resourceRatings[item.id]
-    form.resourceRatingStars.rating = current?.ownRate?.toFloat() ?: 0f
-    form.resourceRatingComment.setText(current?.ownComment.orEmpty())
-    val dialog =
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.dashboard_resources_rate_title)
-            .setMessage(item.name)
-            .setView(form.root)
-            .setNegativeButton(android.R.string.cancel, null)
-            .setPositiveButton(R.string.dashboard_resources_rate_submit, null)
-            .create()
-    dialog.setOnShowListener {
-        val submit = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-        submit.isEnabled = form.resourceRatingStars.rating > 0f
-        form.resourceRatingStars.setOnRatingBarChangeListener { _, rating, _ -> submit.isEnabled = rating > 0f }
-        submit.setOnClickListener { submitRating(item, form, dialog) }
-    }
-    dialog.show()
-}
-
-private fun DashboardResourcesPageFragment.submitRating(
-    item: ResourceUi,
-    form: DialogResourceRatingBinding,
-    dialog: AlertDialog,
-) {
-    val submit = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-    submit.isEnabled = false
-    form.resourceRatingProgress.isVisible = true
-    val appContext = requireContext().applicationContext
-    val rate = form.resourceRatingStars.rating.toInt()
-    val comment = form.resourceRatingComment.text?.toString().orEmpty().trim()
-    lifecycleScope.launch {
-        val session = ProfileCredentialsStore.getCurrentUserSession(appContext)
-        val currentBaseUrl = DashboardServerPreferences.getServerBaseUrl(appContext)
-        val isSaved =
-            session != null && currentBaseUrl != null &&
-                libraryRepository.saveRating(
-                    SaveResourceRatingRequest(
-                        baseUrl = currentBaseUrl,
-                        credentials = session.credentials,
-                        resourceId = item.id,
-                        title = item.name,
-                        rate = rate,
-                        comment = comment,
-                        user = ratingUser(session),
-                        planetCode = DashboardServerPreferences.getServerCode(appContext),
-                        parentCode = DashboardServerPreferences.getServerParentCode(appContext),
-                    )
-                ).isSuccess
-        if (isSaved) {
-            libraryRepository.fetchRatings(currentBaseUrl, session.credentials, listOf(item.id))
-                .onSuccess { resourceRatings.putAll(it) }
-        }
-        if (!isAdded) return@launch
-        if (isSaved) {
-            dialog.dismiss()
-            notifyLibraryChanged()
-            showLibraryMessage(R.string.dashboard_resources_rate_success)
-        } else {
-            form.resourceRatingProgress.isVisible = false
-            submit.isEnabled = true
-            showLibraryMessage(R.string.dashboard_resources_rate_error)
-        }
+    showRatingDialog(R.string.dashboard_resources_rate_title, item.name, resourceRatings[item.id]) { input ->
+        val appContext = requireContext().applicationContext
+        val saved = libraryRepository.submitRating(appContext, RatingType.RESOURCE, item.id, item.name, input)
+        saved?.updated?.let { resourceRatings[item.id] = it }
+        if (saved != null && isAdded) notifyLibraryChanged()
+        saved != null
     }
 }
-
 internal fun ratingUser(session: CurrentUserSession): JSONObject {
     val username = session.credentials.username
     val document =

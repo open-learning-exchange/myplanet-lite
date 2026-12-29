@@ -163,6 +163,18 @@ class OfflineCourseStorageTest {
     }
 
     @Test
+    fun `updates the rating of a downloaded course only`() {
+        val course = createDummyCourse("rated").copy(rating = null)
+        OfflineCourseStorage.saveCourseManifest(context, course, OfflineCourseStorage.DownloadSource.MY_COURSES)
+        val before = OfflineCourseStorage.loadDownloadedCourses(context).single()
+
+        assertTrue(OfflineCourseStorage.updateCourseRating(context, "rated", 4.5))
+        assertFalse(OfflineCourseStorage.updateCourseRating(context, "missing", 4.5))
+
+        assertEquals(before.copy(rating = 4.5), OfflineCourseStorage.loadDownloadedCourses(context).single())
+    }
+
+    @Test
     fun `unknown rating and progress stay unknown after saving`() {
         val course = createDummyCourse("unknown").copy(rating = null, progressPercent = null, currentStep = null)
         OfflineCourseStorage.saveCourseManifest(context, course, OfflineCourseStorage.DownloadSource.MY_COURSES)

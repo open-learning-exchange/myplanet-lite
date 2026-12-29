@@ -624,6 +624,8 @@
     <string name="dashboard_courses_category_all">सबै पाठ्यक्रम</string>
     <string name="dashboard_courses_lessons_format">%1$d चरणहरू</string>
     <string name="dashboard_courses_rating_format">%1$.1f ★</string>
+    <string name="dashboard_courses_rate_title">यो पाठ्यक्रमको मूल्याङ्कन गर्नुहोस्</string>
+    <string name="dashboard_courses_rate_action">पाठ्यक्रमको मूल्याङ्कन गर्नुहोस्</string>
     <string name="dashboard_course_lessons_title">%1$s का सबै पाठहरू</string>
     <string name="dashboard_course_lessons_open_course">कोर्समा जानुहोस्</string>
     <string name="dashboard_course_lessons_join_course">पाठ्यक्रममा सहभागी हुनुहोस्</string>
