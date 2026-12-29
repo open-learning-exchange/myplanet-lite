@@ -199,7 +199,14 @@ class DashboardSurveySubmissionsRepository(
                 val payload =
                     submittedRequestAdapter.toJson(
                         SubmittedParentsRequest(
-                            SubmittedParentsSelector(credentials.username, SubmissionParentIds(included)),
+                            SubmittedParentsSelector(
+                                users =
+                                    listOf(
+                                        SubmittedUserSelector(id = "org.couchdb.user:${credentials.username}"),
+                                        SubmittedUserSelector(name = credentials.username),
+                                    ),
+                                parentId = SubmissionParentIds(included),
+                            ),
                         ),
                     )
                 val request =
@@ -231,8 +238,14 @@ class DashboardSurveySubmissionsRepository(
 
     @JsonClass(generateAdapter = true)
     data class SubmittedParentsSelector(
-        @param:Json(name = "user.name") val userName: String,
+        @param:Json(name = "\$or") val users: List<SubmittedUserSelector>,
         @param:Json(name = "parentId") val parentId: SubmissionParentIds,
+    )
+
+    @JsonClass(generateAdapter = true)
+    data class SubmittedUserSelector(
+        @param:Json(name = "user._id") val id: String? = null,
+        @param:Json(name = "user.name") val name: String? = null,
     )
 
     @JsonClass(generateAdapter = true)

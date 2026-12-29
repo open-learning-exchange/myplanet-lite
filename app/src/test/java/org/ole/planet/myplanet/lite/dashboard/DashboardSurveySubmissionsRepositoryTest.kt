@@ -69,7 +69,7 @@ class DashboardSurveySubmissionsRepositoryTest {
         val request = mockWebServer.takeRequest()
         assertEquals("/db/submissions/_find", request.path)
         val body = request.body.readUtf8()
-        assertTrue(body.contains("\"user.name\":\"user\""))
+        assertTrue(body.contains("\"\$or\":[{\"user._id\":\"org.couchdb.user:user\"},{\"user.name\":\"user\"}]"))
         assertTrue(body.contains("\"parentId\":{\"\$in\":[\"e1@c1\",\"e2@c1\",\"e3@c1\"]}"))
     }
 
