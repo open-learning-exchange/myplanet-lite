@@ -6,15 +6,6 @@ on:
       - 'v[0-9]+.[0-9]+.[0-9]+'
 
   workflow_dispatch:
-    inputs:
-      package_format:
-        description: "Package format (build only)"
-        required: true
-        default: "apk"
-        type: choice
-        options:
-          - apk
-          - aab
 
 permissions:
   contents: read
@@ -24,17 +15,23 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build-and-deploy:
-    name: Build and Deploy myPlanet Lite
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
 
-    env:
-      PACKAGE_FORMAT: aab
+  # ==========================================
+  # JOB 1: CHECK HUAWEI RELEASE STATUS
+  # ==========================================
+
+  check-huawei:
+    name: Check Huawei Release Status
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    outputs:
+      can_deploy: ${{ steps.check.outputs.can_deploy || steps.manual.outputs.can_deploy }}
 
     steps:
 
       - name: Checkout repository
+        if: github.event_name == 'push'
         uses: actions/checkout@v4
 
       - name: Validate release version
@@ -54,6 +51,60 @@ jobs:
             echo "ERROR: Tag and versionName do not match"
             exit 1
           fi
+
+      - name: Setup Python
+        if: github.event_name == 'push'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        if: github.event_name == 'push'
+        run: python -m pip install requests
+
+      - name: Check Huawei release status
+        id: check
+        if: github.event_name == 'push'
+        env:
+          HUAWEI_CLIENT_ID: ${{ secrets.HUAWEI_CLIENT_ID }}
+          HUAWEI_CLIENT_SECRET: ${{ secrets.HUAWEI_CLIENT_SECRET }}
+          HUAWEI_APP_ID: ${{ secrets.HUAWEI_APP_ID }}
+          HUAWEI_CHINA_FLAG: ${{ vars.HUAWEI_CHINA_FLAG }}
+        run: |
+          python scripts/deploy_appgallery.py --check-only
+
+      - name: Manual build allowed
+        id: manual
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          echo "can_deploy=true" >> "$GITHUB_OUTPUT"
+
+      - name: Pending review summary
+        if: steps.check.outputs.can_deploy == 'false'
+        run: |
+          echo "## Huawei deployment skipped" >> "$GITHUB_STEP_SUMMARY"
+          echo "Another version is currently being processed." >> "$GITHUB_STEP_SUMMARY"
+          echo "No application was compiled or uploaded." >> "$GITHUB_STEP_SUMMARY"
+
+  # ==========================================
+  # JOB 2: BUILD AND DEPLOY
+  # ==========================================
+
+  build-and-deploy:
+    name: Build and Deploy myPlanet Lite
+    needs: check-huawei
+    if: needs.check-huawei.outputs.can_deploy == 'true'
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    env:
+      PACKAGE_FORMAT: aab
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: Setup Java 17
         uses: actions/setup-java@v4
@@ -79,20 +130,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          case "$PACKAGE_FORMAT" in
-            apk)
-              TASK=":app:assembleRelease"
-              ;;
-            aab)
-              TASK=":app:bundleRelease"
-              ;;
-            *)
-              echo "Invalid package format"
-              exit 1
-              ;;
-          esac
-
-          ./gradlew "$TASK" --no-daemon \
+          ./gradlew :app:bundleRelease --no-daemon \
             -Pandroid.injected.signing.store.file="$RUNNER_TEMP/myplanet.jks" \
             -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
             -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \

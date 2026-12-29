@@ -12,18 +12,27 @@ BASE_URL = "https://connect-api.cloud.huawei.com/api"
 CLIENT_ID = os.environ["HUAWEI_CLIENT_ID"]
 CLIENT_SECRET = os.environ["HUAWEI_CLIENT_SECRET"]
 APP_ID = os.environ["HUAWEI_APP_ID"]
-CHINA_FLAG = os.environ["HUAWEI_CHINA_FLAG"]
+CHINA_FLAG = os.environ.get("HUAWEI_CHINA_FLAG", "")
 
-PACKAGE = Path(sys.argv[1])
+CHECK_ONLY = "--check-only" in sys.argv
 
-if not PACKAGE.is_file():
-    sys.exit("ERROR: Package not found")
+PACKAGE = None
 
-if PACKAGE.suffix not in (".apk", ".aab"):
-    sys.exit("ERROR: Invalid package format")
+if not CHECK_ONLY:
 
-if CHINA_FLAG not in ("0", "1"):
-    sys.exit("ERROR: Invalid HUAWEI_CHINA_FLAG")
+    if len(sys.argv) != 2:
+        sys.exit("ERROR: Package path is required")
+
+    PACKAGE = Path(sys.argv[1])
+
+    if not PACKAGE.is_file():
+        sys.exit("ERROR: Package not found")
+
+    if PACKAGE.suffix not in (".apk", ".aab"):
+        sys.exit("ERROR: Invalid package format")
+
+    if CHINA_FLAG not in ("0", "1"):
+        sys.exit("ERROR: Invalid HUAWEI_CHINA_FLAG")
 
 
 def get_token():
@@ -90,6 +99,76 @@ params = {
     "appId": APP_ID,
     "releaseType": 1,
 }
+
+# Check current Huawei release status
+print("Checking AppGallery release status...")
+
+response = requests.get(
+    f"{BASE_URL}/publish/v2/app-info",
+    headers=headers,
+    params=params,
+    timeout=60,
+)
+
+app_data = check_response(response)
+app_info = app_data.get("appInfo") or {}
+
+try:
+    release_state = int(app_info["releaseState"])
+except (KeyError, TypeError, ValueError):
+    sys.exit("ERROR: Unable to determine release status")
+
+release_states = {
+    0: "Released",
+    1: "Release rejected",
+    2: "Removed",
+    3: "Releasing",
+    4: "Reviewing",
+    5: "Pending update review",
+    6: "Removal requested",
+    7: "Draft",
+    8: "Update rejected",
+    9: "Removal rejected",
+    10: "Removed by developer",
+    11: "Release canceled",
+    12: "Under pre-review",
+    13: "Pre-review failed",
+}
+
+blocked_states = {3, 4, 5, 6, 12}
+
+if release_state not in release_states:
+    sys.exit("ERROR: Unknown AppGallery release status")
+
+status = release_states[release_state]
+current_version = app_info.get("versionNumber", "N/A")
+published_version = app_info.get("onShelfVersionNumber", "N/A")
+
+can_deploy = release_state not in blocked_states
+
+print(f"Current status: {status}")
+print(f"Current version: {current_version}")
+print(f"Published version: {published_version}")
+
+if CHECK_ONLY:
+    output_file = os.environ.get("GITHUB_OUTPUT")
+
+    if output_file:
+        with open(output_file, "a", encoding="utf-8") as output:
+            output.write(
+                f"can_deploy={str(can_deploy).lower()}\n"
+            )
+
+if not can_deploy:
+    print("::notice::Deployment skipped.")
+    print("Another Huawei release is being processed.")
+    print("No package was uploaded.")
+    sys.exit(0)
+
+print("No pending review. Deployment allowed.")
+
+if CHECK_ONLY:
+    sys.exit(0)
 
 print("Requesting upload URL...")
 
