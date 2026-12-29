@@ -17,7 +17,7 @@ concurrency:
 jobs:
 
   # ==========================================
-  # JOB 1: CHECK HUAWEI RELEASE STATUS
+  # JOB 1: CHECK VERSION AND HUAWEI STATUS
   # ==========================================
 
   check-huawei:
@@ -27,6 +27,8 @@ jobs:
 
     outputs:
       can_deploy: ${{ steps.check.outputs.can_deploy || steps.manual.outputs.can_deploy }}
+      version_name: ${{ steps.version.outputs.version_name }}
+      version_code: ${{ steps.version.outputs.version_code }}
 
     steps:
 
@@ -34,29 +36,49 @@ jobs:
         if: github.event_name == 'push'
         uses: actions/checkout@v4
 
-      - name: Validate release version
-        if: github.event_name == 'push'
-        run: |
-          TAG="$GITHUB_REF_NAME"
-          VERSION="${TAG#v}"
-
-          GRADLE_VERSION=$(sed -nE \
-            's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' \
-            app/build.gradle.kts)
-
-          echo "Git tag: $TAG"
-          echo "Gradle version: $GRADLE_VERSION"
-
-          if [ "$VERSION" != "$GRADLE_VERSION" ]; then
-            echo "ERROR: Tag and versionName do not match"
-            exit 1
-          fi
-
       - name: Setup Python
         if: github.event_name == 'push'
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+
+      - name: Generate version from Git tag
+        id: version
+        if: github.event_name == 'push'
+        run: |
+          python - <<'PY'
+          import os
+          import re
+
+          tag = os.environ["GITHUB_REF_NAME"]
+
+          match = re.fullmatch(
+              r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)",
+              tag,
+          )
+
+          if not match:
+              raise SystemExit("ERROR: Invalid release tag")
+
+          major, minor, patch = map(int, match.groups())
+
+          if minor > 99 or patch > 99:
+              raise SystemExit("ERROR: Invalid version components")
+
+          version_name = f"{major}.{minor}.{patch}"
+          version_code = major * 10000 + minor * 100 + patch
+
+          if not 1 <= version_code <= 2100000000:
+              raise SystemExit("ERROR: Invalid version code")
+
+          print(f"Release tag: {tag}")
+          print(f"Version name: {version_name}")
+          print(f"Version code: {version_code}")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write(f"version_name={version_name}\n")
+              output.write(f"version_code={version_code}\n")
+          PY
 
       - name: Install Python dependencies
         if: github.event_name == 'push'
@@ -100,11 +122,19 @@ jobs:
 
     env:
       PACKAGE_FORMAT: aab
+      RELEASE_VERSION_NAME: ${{ needs.check-huawei.outputs.version_name }}
+      RELEASE_VERSION_CODE: ${{ needs.check-huawei.outputs.version_code }}
 
     steps:
 
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Display release information
+        run: |
+          echo "Package format: $PACKAGE_FORMAT"
+          echo "Version name: ${RELEASE_VERSION_NAME:-Gradle default}"
+          echo "Version code: ${RELEASE_VERSION_CODE:-Gradle default}"
 
       - name: Setup Java 17
         uses: actions/setup-java@v4
@@ -156,7 +186,9 @@ jobs:
 
           mkdir -p dist
 
-          FILE="dist/myPlanet-Lite-${GITHUB_REF_NAME}.$PACKAGE_FORMAT"
+          VERSION="${RELEASE_VERSION_NAME:-manual-${GITHUB_RUN_ID}}"
+
+          FILE="dist/myPlanet-Lite-${VERSION}.$PACKAGE_FORMAT"
 
           cp "${FILES[0]}" "$FILE"
 
