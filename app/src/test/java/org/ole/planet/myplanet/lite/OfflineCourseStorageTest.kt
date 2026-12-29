@@ -61,6 +61,7 @@ class OfflineCourseStorageTest {
                     type = "radio",
                     marks = 5,
                     scaleMax = 5,
+                    scaleLabels = listOf("Bad", "", "", "", "Great"),
                     choices = listOf(
                         SurveyChoice(text = "Choice A", id = "A"),
                         SurveyChoice(text = "Choice B", id = "B")
@@ -155,6 +156,7 @@ class OfflineCourseStorageTest {
         assertEquals("radio", question?.type)
         assertEquals(5, question?.marks)
         assertEquals(5, question?.scaleMax)
+        assertEquals(listOf("Bad", "", "", "", "Great"), question?.scaleLabels)
         assertEquals(2, question?.choices?.size)
 
         assertNull(step.exam)

@@ -275,6 +275,7 @@ object OfflineCourseStorage {
                                 .put("marks", question.marks)
                                 .put("hasOtherOption", question.hasOtherOption)
                                 .put("scaleMax", question.scaleMax)
+                                .put("scaleLabels", question.scaleLabels?.let { labels -> JSONArray(labels.map { it.orEmpty() }) })
                                 .put(
                                     "choices",
                                     JSONArray().apply {
@@ -313,7 +314,10 @@ object OfflineCourseStorage {
                 marks = item.optInt("marks").takeIf { item.has("marks") && !item.isNull("marks") },
                 choices = choices,
                 hasOtherOption = item.optBoolean("hasOtherOption", false),
-                scaleMax = item.optInt("scaleMax").takeIf { item.has("scaleMax") && !item.isNull("scaleMax") }
+                scaleMax = item.optInt("scaleMax").takeIf { item.has("scaleMax") && !item.isNull("scaleMax") },
+                scaleLabels = item.optJSONArray("scaleLabels")?.let { labels ->
+                    (0 until labels.length()).map { index -> labels.optString(index) }
+                }
             )
         }
         return SurveyDocument(

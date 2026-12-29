@@ -139,13 +139,11 @@ class CourseWizardActivity : BaseActivity() {
             completedRequiredSteps.clear()
             completedRequiredSteps.addAll(restored)
         }
-        val rawSteps =
-            IntentCompat.getSerializableExtra(
-                intent,
-                EXTRA_STEPS,
-                ArrayList::class.java,
-            )
-        val stepPayload = rawSteps?.filterIsInstance<CourseItem.LessonStep>()
+        val stepPayload =
+            intent.getStringExtra(EXTRA_STEPS_FILE)?.let { CourseStepsPayloadStore.load(applicationContext, it) }
+                ?: IntentCompat
+                    .getSerializableExtra(intent, EXTRA_STEPS, ArrayList::class.java)
+                    ?.filterIsInstance<CourseItem.LessonStep>()
         steps =
             stepPayload
                 ?.map { step ->
@@ -193,6 +191,9 @@ class CourseWizardActivity : BaseActivity() {
     override fun onDestroy() {
         super.onDestroy()
         releaseAudioPlayers()
+        if (isFinishing) {
+            intent.getStringExtra(EXTRA_STEPS_FILE)?.let { CourseStepsPayloadStore.delete(applicationContext, it) }
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -307,6 +308,8 @@ class CourseWizardActivity : BaseActivity() {
         private const val EXTRA_TITLE = "extra_title"
         private const val EXTRA_COURSE_ID = "extra_course_id"
         private const val EXTRA_STEPS = "extra_steps"
+        private const val EXTRA_STEPS_FILE = "extra_steps_file"
+        private const val MAX_INLINE_STEPS_BYTES = 200 * 1024
         private const val EXTRA_START_STEP = "extra_start_step"
         private const val EXTRA_COMPLETED_REQUIRED_STEPS = "extra_completed_required_steps"
         const val EXTRA_RESULT_COURSE_ID = "extra_result_course_id"
@@ -319,13 +322,25 @@ class CourseWizardActivity : BaseActivity() {
             courseTitle: String,
             steps: List<CourseItem.LessonStep>,
             startStep: Int,
-        ): Intent =
-            Intent(context, CourseWizardActivity::class.java).apply {
+        ): Intent {
+            val encodedSteps = CourseStepsPayloadStore.encode(steps)
+            val stepsFile =
+                if (encodedSteps.size > MAX_INLINE_STEPS_BYTES) {
+                    CourseStepsPayloadStore.save(context, encodedSteps)
+                } else {
+                    null
+                }
+            return Intent(context, CourseWizardActivity::class.java).apply {
                 putExtra(EXTRA_COURSE_ID, courseId)
                 putExtra(EXTRA_TITLE, courseTitle)
-                putExtra(EXTRA_STEPS, ArrayList(steps))
+                if (stepsFile != null) {
+                    putExtra(EXTRA_STEPS_FILE, stepsFile)
+                } else {
+                    putExtra(EXTRA_STEPS, ArrayList(steps))
+                }
                 putExtra(EXTRA_START_STEP, startStep)
             }
+        }
 
         fun start(
             context: Context,

@@ -25,7 +25,7 @@ internal fun SurveyWizardFragment.renderQuestion(
         "textarea" -> renderTextInputQuestion(index, true)
         "select" -> renderSingleChoiceQuestion(question, index, translation)
         "selectMultiple" -> renderMultiChoiceQuestion(question, index, translation)
-        "ratingScale" -> renderRatingQuestion(question, index)
+        "ratingScale" -> renderRatingQuestion(question, index, translation)
         else -> renderTextInputQuestion(index, false)
     }
 

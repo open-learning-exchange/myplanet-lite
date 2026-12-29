@@ -291,15 +291,20 @@ class DashboardCoursePageFragment : Fragment(R.layout.fragment_dashboard_courses
                 emptySet()
             }
         val startStep = course.startStepIndex(passedSteps)
-        courseWizardLauncher.launch(
-            CourseWizardActivity.createIntent(
-                requireContext(),
-                course.id,
-                course.title,
-                course.steps,
-                startStep,
-            ),
-        )
+        val appContext = requireContext().applicationContext
+        viewLifecycleOwner.lifecycleScope.launch {
+            val intent =
+                withContext(Dispatchers.IO) {
+                    CourseWizardActivity.createIntent(
+                        appContext,
+                        course.id,
+                        course.title,
+                        course.steps,
+                        startStep,
+                    )
+                }
+            courseWizardLauncher.launch(intent)
+        }
     }
 
     private fun refreshCoursesAfterWizard() {
