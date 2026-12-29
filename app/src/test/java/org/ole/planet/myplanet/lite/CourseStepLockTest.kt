@@ -52,7 +52,54 @@ class CourseStepLockTest {
     fun `next keeps its other rules for exams without the flag`() {
         val ungated = StepDisplay("Quiz", "", emptyList(), exam = exam)
 
-        assertFalse(isStepPassPending(ungated, stepIndex = 1, passedStepNumbers = emptySet()))
+        assertEquals(StepBlock.COMPLETE_REQUIRED, stepBlock(ungated, 1, completion()))
+        assertNull(stepBlock(ungated, 1, completion("exam:exam1")))
+    }
+
+    @Test
+    fun `survey and exam in one step are both required`() {
+        val step = StepDisplay("Both", "", emptyList(), survey = exam.copy(id = "survey1"), exam = exam)
+
+        assertEquals(StepBlock.COMPLETE_REQUIRED, stepBlock(step, 0, completion("survey:survey1")))
+        assertEquals(StepBlock.COMPLETE_REQUIRED, stepBlock(step, 0, completion("exam:exam1")))
+        assertNull(stepBlock(step, 0, completion("survey:survey1", "exam:exam1")))
+    }
+
+    @Test
+    fun `a stored pass without a submission counts only while the server is unknown`() {
+        val step = StepDisplay("Gated", "", emptyList(), exam = exam, passingRequired = true)
+
+        assertNull(stepBlock(step, 0, completion(passed = setOf(1))))
+        assertEquals(StepBlock.PASS_EXAM, stepBlock(step, 0, completion(passed = setOf(1), verified = true)))
+        assertEquals(StepBlock.PASS_EXAM, stepBlock(step, 0, completion("exam:exam1", verified = true)))
+        assertNull(stepBlock(step, 0, completion("exam:exam1", passed = setOf(1), verified = true)))
+    }
+
+    @Test
+    fun `documents without an id are tracked by step`() {
+        val step = StepDisplay("Quiz", "", emptyList(), exam = exam.copy(id = " "))
+
+        assertNull(stepBlock(step, 1, completion("exam:step:2")))
+        assertEquals(StepBlock.COMPLETE_REQUIRED, stepBlock(step, 2, completion("exam:step:2")))
+        assertTrue(requirementKeysByParentId(listOf(step), "course1").isEmpty())
+    }
+
+    @Test
+    fun `first incomplete step is found across the course`() {
+        val steps =
+            listOf(
+                StepDisplay("Read", "", emptyList()),
+                StepDisplay("Quiz", "", emptyList(), exam = exam),
+                StepDisplay("Last", "", emptyList(), exam = exam.copy(id = "exam2")),
+            )
+
+        assertEquals(1, firstIncompleteStepIndex(steps, completion("exam:exam2")))
+        assertEquals(2, firstIncompleteStepIndex(steps, completion("exam:exam1")))
+        assertEquals(-1, firstIncompleteStepIndex(steps, completion("exam:exam1", "exam:exam2")))
+        assertEquals(
+            mapOf("exam1@course1" to "exam:exam1", "exam2@course1" to "exam:exam2"),
+            requirementKeysByParentId(steps, "course1"),
+        )
     }
 
     @Test
@@ -75,6 +122,12 @@ class CourseStepLockTest {
         assertNull(progressToWrite(passed, passed = false))
         assertNull(progressToWrite(passed, passed = true))
     }
+
+    private fun completion(
+        vararg keys: String,
+        passed: Set<Int> = emptySet(),
+        verified: Boolean = false,
+    ) = CourseCompletion(keys.toSet(), passed, verified)
 
     private fun courseItem(currentStep: Int?): CourseItem =
         CourseItem(

@@ -51,6 +51,42 @@ class DashboardSurveySubmissionsRepositoryTest {
     )
 
     @Test
+    fun `submitted parents leave out pending submissions`() = runTest {
+        mockWebServer.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """{"docs":[{"parentId":"e1@c1","status":"complete"},{"parentId":"e2@c1","status":"pending"},""" +
+                    """{"parentId":"e3@c1","status":"requires grading"}]}""",
+            ),
+        )
+
+        val result = repository.fetchSubmittedParentIds(
+            mockWebServer.url("/").toString(),
+            StoredCredentials("user", "password"),
+            listOf("e1@c1", "e2@c1", "e3@c1"),
+        )
+
+        assertEquals(setOf("e1@c1", "e3@c1"), result.getOrThrow())
+        val request = mockWebServer.takeRequest()
+        assertEquals("/db/submissions/_find", request.path)
+        val body = request.body.readUtf8()
+        assertTrue(body.contains("\"user.name\":\"user\""))
+        assertTrue(body.contains("\"parentId\":{\"\$in\":[\"e1@c1\",\"e2@c1\",\"e3@c1\"]}"))
+    }
+
+    @Test
+    fun `submitted parents report a server error`() = runTest {
+        mockWebServer.enqueue(MockResponse().setResponseCode(500))
+
+        val result = repository.fetchSubmittedParentIds(
+            mockWebServer.url("/").toString(),
+            StoredCredentials("user", "password"),
+            listOf("e1@c1"),
+        )
+
+        assertTrue(result.isFailure)
+    }
+
+    @Test
     fun `submitSurvey success returns success result`() = runTest {
         mockWebServer.enqueue(
             MockResponse().setResponseCode(201).setBody("""{"ok":true,"id":"sub1","rev":"1-abc"}""")
