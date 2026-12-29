@@ -162,7 +162,7 @@ class SurveyTranslationManager(
                         async {
                             val cached = cachedQuestionTranslations[index]
 
-                            if (cached != null && cached.hasTranslation) {
+                            if (cached != null && cached.hasTranslation && cached.coversOptionsOf(question)) {
                                 index to cached
                             } else {
                                 val body =
@@ -176,11 +176,11 @@ class SurveyTranslationManager(
                                         )
                                     }
                                 val choices =
-                                    question.choices
-                                        .orEmpty()
-                                        .map { choice ->
+                                    question
+                                        .translatableOptions()
+                                        .map { option ->
                                             async {
-                                                choice.text?.let { text ->
+                                                option?.let { text ->
                                                     semaphore.withPermit {
                                                         translationClient.translate(
                                                             text = text,
@@ -228,7 +228,8 @@ class SurveyTranslationManager(
                 cacheSurveyId?.let {
                     translationCache.getTranslation(it, questionIndex, normalizedTargetLanguage)
                 }
-            if (cached?.hasTranslation == true) {
+            val cachedQuestion = survey.questions?.getOrNull(questionIndex)
+            if (cached?.hasTranslation == true && (cachedQuestion == null || cached.coversOptionsOf(cachedQuestion))) {
                 return cached
             }
         }
@@ -258,11 +259,11 @@ class SurveyTranslationManager(
             )
         val translatedChoices =
             coroutineScope {
-                question.choices
-                    .orEmpty()
-                    .map { choice ->
+                question
+                    .translatableOptions()
+                    .map { option ->
                         async {
-                            choice.text?.let { text ->
+                            option?.let { text ->
                                 translationClient.translate(
                                     text = text,
                                     targetLanguage = normalizedTargetLanguage,
@@ -336,6 +337,16 @@ class SurveyTranslationManager(
         }.joinToString(". ").take(MAX_LANGUAGE_SAMPLE_LENGTH)
     }
 
+    private fun SurveyQuestion.translatableOptions(): List<String?> =
+        if (type == RATING_SCALE_TYPE) {
+            scaleLabels.orEmpty().map { label -> label?.takeIf(String::isNotBlank) }
+        } else {
+            choices.orEmpty().map { it.text }
+        }
+
+    private fun TranslatedQuestion.coversOptionsOf(question: SurveyQuestion): Boolean =
+        question.type != RATING_SCALE_TYPE || choices.size >= question.scaleLabels.orEmpty().size
+
     private fun normalizeLanguageCode(value: String): String =
         value
             .trim()
@@ -363,6 +374,7 @@ class SurveyTranslationManager(
         private const val MAX_LANGUAGE_SAMPLE_LENGTH = 300
         private const val LANGUAGE_SAMPLE_QUESTION_LIMIT = 3
         private const val LANGUAGE_SAMPLE_CHOICE_LIMIT = 6
+        private const val RATING_SCALE_TYPE = "ratingScale"
         private const val TITLE_INDEX = -1
         private const val DESCRIPTION_INDEX = -2
     }

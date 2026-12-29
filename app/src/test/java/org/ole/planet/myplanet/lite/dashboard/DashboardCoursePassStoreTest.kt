@@ -43,4 +43,16 @@ class DashboardCoursePassStoreTest {
         assertTrue(DashboardCoursePassStore(context, "other").getPassedSteps("course1").isEmpty())
     }
 
+    @Test
+    fun `completed requirements accumulate per learner and course`() {
+        DashboardCoursePassStore(context, "learner").addCompletedRequirements("course1", listOf("exam:a"))
+        DashboardCoursePassStore(context, "learner").addCompletedRequirements("course1", listOf("survey:b", ""))
+
+        val reopened = DashboardCoursePassStore(context, "learner")
+        assertEquals(setOf("exam:a", "survey:b"), reopened.getCompletedRequirements("course1"))
+        assertTrue(reopened.getCompletedRequirements("course2").isEmpty())
+        assertTrue(reopened.getPassedSteps("course1").isEmpty())
+        assertTrue(DashboardCoursePassStore(context, "other").getCompletedRequirements("course1").isEmpty())
+    }
+
 }

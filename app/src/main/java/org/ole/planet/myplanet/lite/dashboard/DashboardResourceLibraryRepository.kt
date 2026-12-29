@@ -17,6 +17,11 @@ import org.ole.planet.myplanet.lite.auth.AuthDependencies
 import org.ole.planet.myplanet.lite.profile.StoredCredentials
 import org.ole.planet.myplanet.lite.util.putPlanetAppId
 
+enum class RatingType(val value: String) {
+    RESOURCE("resource"),
+    COURSE("course"),
+}
+
 data class ResourceRating(
     val average: Double,
     val count: Int,
@@ -27,13 +32,14 @@ data class ResourceRating(
 data class SaveResourceRatingRequest(
     val baseUrl: String,
     val credentials: StoredCredentials,
-    val resourceId: String,
+    val itemId: String,
     val title: String,
     val rate: Int,
     val comment: String,
     val user: JSONObject,
     val planetCode: String?,
     val parentCode: String?,
+    val type: RatingType = RatingType.RESOURCE,
 )
 
 class DashboardResourceLibraryRepository(
@@ -68,13 +74,14 @@ class DashboardResourceLibraryRepository(
     suspend fun fetchRatings(
         baseUrl: String,
         credentials: StoredCredentials,
-        resourceIds: List<String>,
+        itemIds: List<String>,
+        type: RatingType = RatingType.RESOURCE,
     ): Result<Map<String, ResourceRating>> =
         withContext(ioDispatcher) {
             runCatching {
-                val ids = resourceIds.filter { it.isNotBlank() }.distinct()
+                val ids = itemIds.filter { it.isNotBlank() }.distinct()
                 if (ids.isEmpty()) return@runCatching emptyMap()
-                val selector = JSONObject().put("type", RATING_TYPE).put("item", JSONObject().put($$"$in", JSONArray(ids)))
+                val selector = JSONObject().put("type", type.value).put("item", JSONObject().put($$"$in", JSONArray(ids)))
                 val query =
                     JSONObject()
                         .put("selector", selector)
@@ -93,8 +100,8 @@ class DashboardResourceLibraryRepository(
                     val document = fetchOwnRating(request) ?: JSONObject().put("createdTime", now)
                     if (!document.has("createdTime")) document.put("createdTime", now)
                     document
-                        .put("type", RATING_TYPE)
-                        .put("item", request.resourceId)
+                        .put("type", request.type.value)
+                        .put("item", request.itemId)
                         .put("title", request.title)
                         .put("rate", request.rate)
                         .put("comment", request.comment)
@@ -122,8 +129,8 @@ class DashboardResourceLibraryRepository(
     private fun fetchOwnRating(request: SaveResourceRatingRequest): JSONObject? {
         val selector =
             JSONObject()
-                .put("type", RATING_TYPE)
-                .put("item", request.resourceId)
+                .put("type", request.type.value)
+                .put("item", request.itemId)
                 .put("user.name", request.credentials.username)
         val query = JSONObject().put("selector", selector).put("limit", 1)
         return execute(databaseUrl(request.baseUrl, "ratings", "_find"), request.credentials, "POST", query)
@@ -186,7 +193,6 @@ class DashboardResourceLibraryRepository(
     private class HttpStatusException(val code: Int) : IOException("Unexpected response $code")
 
     private companion object {
-        const val RATING_TYPE = "resource"
         const val MAX_RATINGS = 50000
         val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
     }

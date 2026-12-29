@@ -136,7 +136,7 @@ fun CourseWizardActivity.bindSurveyAttachment(
     iconView.contentDescription = getString(R.string.dashboard_surveys_title)
     playButton.contentDescription = getString(R.string.course_wizard_open_survey)
     val openSurvey = {
-        pendingRequiredStepIndex = currentIndex
+        pendingRequirement = PendingRequirement(currentIndex, surveyRequirementKey(survey, currentIndex))
         val intent = SurveyWizardActivity.newIntent(
             this,
             survey,
@@ -174,7 +174,7 @@ fun CourseWizardActivity.bindExamAttachment(
     iconView.contentDescription = getString(R.string.dashboard_exam_title)
     playButton.contentDescription = getString(R.string.course_wizard_open_exam)
     val openExam = {
-        pendingRequiredStepIndex = currentIndex
+        pendingRequirement = PendingRequirement(currentIndex, examRequirementKey(exam, currentIndex))
         val intent = SurveyWizardActivity.newIntent(
             this,
             exam,

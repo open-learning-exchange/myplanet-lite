@@ -204,7 +204,8 @@ class DashboardSurveysRepositoryTest {
                       "correctChoice": [],
                       "choices": [],
                       "hasOtherOption": false,
-                      "scaleMax": "5"
+                      "scaleMax": "5",
+                      "scaleLabels": ["Bad", "", "", "", "Great"]
                     }
                   ]
                 }
@@ -229,6 +230,7 @@ class DashboardSurveysRepositoryTest {
         assertEquals(0, survey.totalMarks)
         assertEquals(null, survey.questions?.single()?.marks)
         assertEquals(5, survey.questions?.single()?.scaleMax)
+        assertEquals(listOf("Bad", "", "", "", "Great"), survey.questions?.single()?.scaleLabels)
     }
 
     @Test

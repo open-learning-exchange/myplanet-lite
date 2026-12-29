@@ -10,15 +10,20 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.toColorInt
 import com.google.android.material.button.MaterialButton
 import org.ole.planet.myplanet.lite.dashboard.DashboardSurveysRepository.SurveyQuestion
+import org.ole.planet.myplanet.lite.surveys.SurveyTranslationManager.TranslatedQuestion
 import kotlin.math.roundToInt
 
 internal fun SurveyWizardFragment.renderRatingQuestion(
     question: SurveyQuestion,
     index: Int,
+    translation: TranslatedQuestion?,
 ): Pair<View, () -> Boolean> {
     val context = requireContext()
     val scaleMax = question.scaleMax?.takeIf { it > 0 } ?: DEFAULT_RATING_SCALE_MAX
-    val gridLayout = createRatingGridLayout(context, scaleMax)
+    val labels = ratingScaleLabels(question, translation, scaleMax)
+    val showAsList = labels.isNotEmpty() && scaleMax != DEFAULT_RATING_SCALE_MAX
+    val columnCount = if (showAsList) 1 else ratingScaleColumnCount(scaleMax)
+    val gridLayout = createRatingGridLayout(context, scaleMax, columnCount)
 
     val styles = getRatingStyles(context)
     val buttons = mutableListOf<MaterialButton>()
@@ -36,6 +41,9 @@ internal fun SurveyWizardFragment.renderRatingQuestion(
                 selectedValue = selected
                 applySelection()
             }
+        if (labels.isNotEmpty()) {
+            applyRatingLabel(button, value, labels[value - 1], showAsList)
+        }
         buttons.add(button)
         gridLayout.addView(button)
     }
@@ -48,9 +56,9 @@ internal fun SurveyWizardFragment.renderRatingQuestion(
 internal fun SurveyWizardFragment.createRatingGridLayout(
     context: android.content.Context,
     scaleMax: Int,
-): GridLayout {
-    val columnCount = ratingScaleColumnCount(scaleMax)
-    return GridLayout(context).apply {
+    columnCount: Int,
+): GridLayout =
+    GridLayout(context).apply {
         rowCount = ((scaleMax + columnCount - 1) / columnCount).coerceAtLeast(1)
         this.columnCount = columnCount
         layoutParams =
@@ -59,7 +67,6 @@ internal fun SurveyWizardFragment.createRatingGridLayout(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
             )
     }
-}
 
 internal data class RatingStyles(
     val basePalette: List<Int>,

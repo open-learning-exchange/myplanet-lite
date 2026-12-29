@@ -16,7 +16,30 @@ import org.ole.planet.myplanet.lite.util.PlanetAppIdentity
 suspend fun CourseWizardActivity.resolveInitialStepIndex(fallbackIndex: Int): Int {
     val progressIndex = resolveProgressStepIndex(fallbackIndex)
     loadPassedSteps()
+    loadCompletedRequirements()
+    if (submissionsVerified) {
+        val incomplete = firstIncompleteStepIndex(steps, completion)
+        return if (incomplete >= 0) progressIndex.coerceAtMost(incomplete) else progressIndex
+    }
     return CourseStepGating.reachableStepIndex(progressIndex, steps.map { it.requiresPass }, passedStepNumbers)
+}
+
+suspend fun CourseWizardActivity.loadCompletedRequirements() {
+    val id = courseId?.takeIf { it.isNotBlank() } ?: return
+    completedRequirementKeys.addAll(passStore.getCompletedRequirements(id))
+    val keysByParentId = requirementKeysByParentId(steps, id)
+    if (keysByParentId.isEmpty()) return
+    val normalizedBase = baseUrl?.trim()?.trimEnd('/')?.takeIf { it.isNotEmpty() } ?: return
+    val creds = credentials ?: return
+    val submitted = submissionsRepository.fetchSubmittedParentIds(normalizedBase, creds, keysByParentId.keys)
+        .getOrNull() ?: return
+    markRequirementsCompleted(submitted.mapNotNull { keysByParentId[it] })
+    submissionsVerified = true
+}
+
+fun CourseWizardActivity.markRequirementsCompleted(keys: Collection<String>) {
+    completedRequirementKeys.addAll(keys)
+    passStore.addCompletedRequirements(courseId, keys)
 }
 
 private suspend fun CourseWizardActivity.resolveProgressStepIndex(fallbackIndex: Int): Int {

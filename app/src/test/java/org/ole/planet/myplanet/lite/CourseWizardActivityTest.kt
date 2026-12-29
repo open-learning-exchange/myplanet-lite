@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Build
+import android.os.Parcel
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
@@ -29,12 +30,15 @@ import org.junit.runner.RunWith
 import org.ole.planet.myplanet.lite.dashboard.DashboardCoursesRepository.CourseProgressDocument
 import org.ole.planet.myplanet.lite.dashboard.DashboardSurveysRepository.SurveyDocument
 import org.ole.planet.myplanet.lite.dashboard.DashboardSurveysRepository.SurveyQuestion
+import org.ole.planet.myplanet.lite.profile.ProfileCredentialsStore
+import org.ole.planet.myplanet.lite.profile.StoredCredentials
 import org.ole.planet.myplanet.lite.util.FakeSharedPreferences
 import org.ole.planet.myplanet.lite.util.SecurePreferencesProvider
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.shadows.ShadowLooper
 import org.robolectric.annotation.Config
+import java.io.File
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -55,6 +59,7 @@ class CourseWizardActivityTest {
     fun teardown() {
         Dispatchers.resetMain()
         SecurePreferencesProvider.resetForTesting()
+        ProfileCredentialsStore.setSessionCredentials(null)
         unmockkAll()
     }
 
@@ -83,18 +88,58 @@ class CourseWizardActivityTest {
             )
         )
 
-        val intent = Intent(context, CourseWizardActivity::class.java).apply {
-            putExtra("extra_course_id", courseId)
-            putExtra("extra_title", courseTitle)
-            putExtra("extra_steps", ArrayList(steps))
-            putExtra("extra_start_step", startStep)
-        }
+        val intent = CourseWizardActivity.createIntent(context, courseId, courseTitle, steps, startStep)
 
         val controller = Robolectric.buildActivity(CourseWizardActivity::class.java, intent)
         val activity = controller.create().get()
 
         assertFalse(activity.isFinishing)
         controller.pause().stop().destroy()
+    }
+
+    @Test
+    fun `large course opens from a file and survives recreation`() = runTest(testDispatcher) {
+        ProfileCredentialsStore.setSessionCredentials(StoredCredentials("user", "password"))
+        val intent = createCourseIntent(largeCourseSteps())
+
+        assertFalse(intent.hasExtra("extra_steps"))
+        assertTrue(intent.parcelSize() < 100 * 1024)
+
+        val controller = Robolectric.buildActivity(CourseWizardActivity::class.java, intent)
+        controller.create().start().resume().visible()
+        advanceUntilIdle()
+        assertEquals("Step 1", controller.get().findViewById<TextView>(R.id.courseWizardStepTitle).text.toString())
+
+        controller.recreate()
+        advanceUntilIdle()
+
+        val recreated = controller.get()
+        assertFalse(recreated.isFinishing)
+        assertEquals(8, recreated.steps.size)
+        assertEquals("Step 1", recreated.findViewById<TextView>(R.id.courseWizardStepTitle).text.toString())
+        controller.pause().stop().destroy()
+    }
+
+    @Test
+    fun `small course keeps its steps in the intent`() {
+        val intent = createCourseIntent(listOf(lessonStep(title = "Step 1")))
+
+        assertTrue(intent.hasExtra("extra_steps"))
+        assertFalse(intent.hasExtra("extra_steps_file"))
+    }
+
+    @Test
+    fun `steps file is deleted once the course is finished`() = runTest(testDispatcher) {
+        val intent = createCourseIntent(largeCourseSteps())
+        val file = File(File(context.noBackupFilesDir, "course_wizard_steps"), intent.getStringExtra("extra_steps_file")!!)
+        val controller = Robolectric.buildActivity(CourseWizardActivity::class.java, intent)
+        val activity = controller.create().start().resume().get()
+        assertTrue(file.exists())
+
+        activity.finish()
+        controller.pause().stop().destroy()
+
+        assertFalse(file.exists())
     }
 
     @Test
@@ -290,13 +335,19 @@ class CourseWizardActivityTest {
     }
 
     private fun createCourseIntent(steps: List<CourseItem.LessonStep>, startStep: Int = 0): Intent {
-        return Intent(context, CourseWizardActivity::class.java).apply {
-            putExtra("extra_course_id", "course1")
-            putExtra("extra_title", "Test Course")
-            putExtra("extra_steps", ArrayList(steps))
-            putExtra("extra_start_step", startStep)
-        }
+        return CourseWizardActivity.createIntent(context, "course1", "Test Course", steps, startStep)
     }
+
+    private fun Intent.parcelSize(): Int {
+        val parcel = Parcel.obtain()
+        writeToParcel(parcel, 0)
+        return parcel.dataSize().also { parcel.recycle() }
+    }
+
+    private fun largeCourseSteps(): List<CourseItem.LessonStep> =
+        (1..8).map { number ->
+            lessonStep(title = "Step $number").copy(description = "Texto $number ".repeat(25_000))
+        }
 
     private fun gatedCourseSteps(): List<CourseItem.LessonStep> =
         listOf(

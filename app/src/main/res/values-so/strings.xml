@@ -624,6 +624,8 @@ Haddii aadan oggolayn, waa inaad doorataa "Jooji" oo aad joojisaa isticmaalka ba
     <string name="dashboard_courses_category_all">Dhammaan koorsooyinka</string>
     <string name="dashboard_courses_lessons_format">%1$d tallaabo</string>
     <string name="dashboard_courses_rating_format">%1$.1f ★</string>
+    <string name="dashboard_courses_rate_title">Qiimee koorsadan</string>
+    <string name="dashboard_courses_rate_action">Qiimee koorsada</string>
     <string name="dashboard_course_lessons_title">Dhammaan casharrada %1$s</string>
     <string name="dashboard_course_lessons_open_course">Tag koorsada</string>
     <string name="dashboard_course_lessons_join_course">Ku biir koorsada</string>

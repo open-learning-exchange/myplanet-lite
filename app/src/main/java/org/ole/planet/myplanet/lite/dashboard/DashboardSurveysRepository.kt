@@ -230,6 +230,7 @@ class DashboardSurveysRepository(
         @param:Json(name = "choices") val choices: List<SurveyChoice>? = null,
         @param:Json(name = "hasOtherOption") val hasOtherOption: Boolean = false,
         @param:Json(name = "scaleMax") @param:FlexibleInt val scaleMax: Int? = null,
+        @param:Json(name = "scaleLabels") val scaleLabels: List<String?>? = null,
     ) : java.io.Serializable
 
     @JsonClass(generateAdapter = true)

@@ -61,6 +61,7 @@ class OfflineCourseStorageTest {
                     type = "radio",
                     marks = 5,
                     scaleMax = 5,
+                    scaleLabels = listOf("Bad", "", "", "", "Great"),
                     choices = listOf(
                         SurveyChoice(text = "Choice A", id = "A"),
                         SurveyChoice(text = "Choice B", id = "B")
@@ -155,9 +156,22 @@ class OfflineCourseStorageTest {
         assertEquals("radio", question?.type)
         assertEquals(5, question?.marks)
         assertEquals(5, question?.scaleMax)
+        assertEquals(listOf("Bad", "", "", "", "Great"), question?.scaleLabels)
         assertEquals(2, question?.choices?.size)
 
         assertNull(step.exam)
+    }
+
+    @Test
+    fun `updates the rating of a downloaded course only`() {
+        val course = createDummyCourse("rated").copy(rating = null)
+        OfflineCourseStorage.saveCourseManifest(context, course, OfflineCourseStorage.DownloadSource.MY_COURSES)
+        val before = OfflineCourseStorage.loadDownloadedCourses(context).single()
+
+        assertTrue(OfflineCourseStorage.updateCourseRating(context, "rated", 4.5))
+        assertFalse(OfflineCourseStorage.updateCourseRating(context, "missing", 4.5))
+
+        assertEquals(before.copy(rating = 4.5), OfflineCourseStorage.loadDownloadedCourses(context).single())
     }
 
     @Test

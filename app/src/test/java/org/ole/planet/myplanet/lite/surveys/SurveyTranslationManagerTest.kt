@@ -226,6 +226,39 @@ class SurveyTranslationManagerTest {
     }
 
     @Test
+    fun `translateQuestion translates scale labels missing from cache`() = runTest {
+        val question = SurveyQuestion(
+            body = "Hello",
+            type = "ratingScale",
+            scaleMax = 3,
+            scaleLabels = listOf("Bad", "", "Great")
+        )
+        val survey = mockSurvey(id = "survey123", questions = listOf(question))
+
+        whenever(translationCache.getTranslation(any(), any(), any()))
+            .thenReturn(SurveyTranslationManager.TranslatedQuestion(body = "Hola"))
+        whenever(configurationRepository.fetchConfiguration("http://test.com")).thenReturn(Result.success(mockConfig()))
+        whenever(translationClient.translate("Hello", "es", "test-key", "test-model", "en")).thenReturn("Hola")
+        whenever(translationClient.translate("Bad", "es", "test-key", "test-model", "en")).thenReturn("Malo")
+        whenever(translationClient.translate("Great", "es", "test-key", "test-model", "en")).thenReturn("Genial")
+
+        val result = translationManager.translateQuestion(
+            baseUrl = "http://test.com",
+            survey = survey,
+            questionIndex = 0,
+            targetLanguage = "es",
+            detectedLanguage = "en"
+        )
+
+        val expected = SurveyTranslationManager.TranslatedQuestion(
+            body = "Hola",
+            choices = listOf("Malo", null, "Genial")
+        )
+        assertEquals(expected, result)
+        verify(translationCache).saveTranslation("survey123", 0, "es", expected)
+    }
+
+    @Test
     fun `translateQuestion ignores cache when forceRetranslate is true`() = runTest {
         val question = SurveyQuestion(body = "Hello")
         val survey = mockSurvey(id = "survey123", questions = listOf(question))

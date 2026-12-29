@@ -623,6 +623,8 @@ Si vous n\'êtes pas d\'accord, vous devez sélectionner « Annuler » et cess
     <string name="dashboard_courses_category_all">Tous les cours</string>
     <string name="dashboard_courses_lessons_format">%1$d étapes</string>
     <string name="dashboard_courses_rating_format">%1$.1f ★</string>
+    <string name="dashboard_courses_rate_title">Notez ce cours</string>
+    <string name="dashboard_courses_rate_action">Noter le cours</string>
     <string name="dashboard_course_lessons_title">Toutes les leçons de %1$s</string>
     <string name="dashboard_course_lessons_open_course">Aller au cours</string>
     <string name="dashboard_course_lessons_join_course">Rejoindre le cours</string>

@@ -18,6 +18,7 @@ import org.ole.planet.myplanet.lite.auth.AuthDependencies
 import org.ole.planet.myplanet.lite.dashboard.DashboardCoursePassStore
 import org.ole.planet.myplanet.lite.dashboard.DashboardCoursesRepository
 import org.ole.planet.myplanet.lite.dashboard.DashboardPostImageLoader
+import org.ole.planet.myplanet.lite.dashboard.DashboardResourceLibraryRepository
 import org.ole.planet.myplanet.lite.dashboard.DashboardServerPreferences
 import org.ole.planet.myplanet.lite.profile.ProfileCredentialsStore
 import org.ole.planet.myplanet.lite.profile.StoredCredentials
@@ -25,6 +26,8 @@ import org.ole.planet.myplanet.lite.survey.DashboardLocalSurveyRepository
 
 class DashboardCoursePageFragment : Fragment(R.layout.fragment_dashboard_courses_page) {
     val coursesRepository = DashboardCoursesRepository()
+    internal var ratingsRepository = DashboardResourceLibraryRepository()
+    internal var isLoadingCourseRating = false
     var baseUrl: String? = null
     var credentials: StoredCredentials? = null
     var currentTeamId: String? = null
@@ -129,6 +132,9 @@ class DashboardCoursePageFragment : Fragment(R.layout.fragment_dashboard_courses
             if (tabPosition == 0) {
                 confirmDeleteDownloadedCourse(course)
             }
+        }
+        if (tabPosition == 0) {
+            adapter.onCourseRatingClick = { course -> rateCourse(course) }
         }
         adapter.onCourseClick = { course ->
             val isEnrolledCourse = tabPosition == 0 || myCourseIds.contains(course.id)
@@ -291,15 +297,20 @@ class DashboardCoursePageFragment : Fragment(R.layout.fragment_dashboard_courses
                 emptySet()
             }
         val startStep = course.startStepIndex(passedSteps)
-        courseWizardLauncher.launch(
-            CourseWizardActivity.createIntent(
-                requireContext(),
-                course.id,
-                course.title,
-                course.steps,
-                startStep,
-            ),
-        )
+        val appContext = requireContext().applicationContext
+        viewLifecycleOwner.lifecycleScope.launch {
+            val intent =
+                withContext(Dispatchers.IO) {
+                    CourseWizardActivity.createIntent(
+                        appContext,
+                        course.id,
+                        course.title,
+                        course.steps,
+                        startStep,
+                    )
+                }
+            courseWizardLauncher.launch(intent)
+        }
     }
 
     private fun refreshCoursesAfterWizard() {
