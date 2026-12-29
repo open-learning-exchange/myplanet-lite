@@ -137,7 +137,7 @@ jobs:
           echo "Version code: ${RELEASE_VERSION_CODE:-Gradle default}"
 
       - name: Setup Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -195,7 +195,7 @@ jobs:
           echo "path=$FILE" >> "$GITHUB_OUTPUT"
 
       - name: Upload GitHub artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: myPlanet-Lite-Release
           path: dist/
