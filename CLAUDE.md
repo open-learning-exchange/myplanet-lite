@@ -52,6 +52,8 @@ Localisation: every user-visible string lives under `res/values-{ar,es,fr,hi,ne,
 ## Conventions
 
 - Kotlin code style is `official` (`gradle.properties`). Do not add comments to the code.
+- Every new change must be recorded in `CHANGELOG.md`, under the version it belongs to (`versionName` in `app/build.gradle.kts`). Add a new section at the top when the version goes up. A version can have several items, one bullet per change, grouped under `Added`, `Changed` or `Fixed`. End each version with a `Google Play release notes` block in `en-US`, `es-ES`, `fr-FR` and `pt-BR`, in the format of the previous version: only what users will notice, at most 500 characters per language.
+- Release builds use R8. Any class that Moshi converts needs `@JsonClass(generateAdapter = true)` or a keep rule in `app/proguard-rules.pro`; otherwise it only fails in release.
 - Do not edit `local.properties` (it holds a machine-specific `sdk.dir`) or commit it.
 - `android.useAndroidX=true`, `android.nonTransitiveRClass=true` — import `R` from `org.ole.planet.myplanet.lite.R`, not transitively from libraries.
 - CI (`.github/workflows/build.yml`, `test.yml`) runs on every branch push except `master`; keep `assembleDebug` and `testDebugUnitTest` green before pushing.
