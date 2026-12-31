@@ -38,12 +38,12 @@ android {
         versionCode = System
             .getenv("RELEASE_VERSION_CODE")
             ?.takeIf { it.isNotBlank() }
-            ?.toInt() ?: 543
+            ?.toInt() ?: 544
 
         versionName = System
             .getenv("RELEASE_VERSION_NAME")
             ?.takeIf { it.isNotBlank() }
-            ?: "0.5.43"
+            ?: "0.5.44"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "PLANET_BASE_URL", "\"http://10.82.1.30/\"")

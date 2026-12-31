@@ -1072,19 +1072,18 @@ class DashboardResourcesMediaUtilsTest {
         val context = mock(Context::class.java)
         val contentResolver = mock(ContentResolver::class.java)
         val uri = mock(Uri::class.java)
-        val tempDir = File(requireNotNull(System.getProperty("java.io.tmpdir")))
+        val tempDir = java.nio.file.Files.createTempDirectory("resource-input").toFile()
 
         `when`(context.cacheDir).thenReturn(tempDir)
         `when`(context.contentResolver).thenReturn(contentResolver)
         `when`(contentResolver.openInputStream(uri)).thenThrow(RuntimeException("Simulated read exception"))
 
-        val beforeFiles = tempDir.listFiles()?.size ?: 0
-
         assertThrows(RuntimeException::class.java) {
             DashboardResourcesMediaUtils.copyUriToTempFile(context, "Error", uri)
         }
 
-        val afterFiles = tempDir.listFiles()?.size ?: 0
-        assertEquals(beforeFiles, afterFiles)
+        val remainingFiles = tempDir.list()?.size
+        tempDir.deleteRecursively()
+        assertEquals(0, remainingFiles)
     }
 }
