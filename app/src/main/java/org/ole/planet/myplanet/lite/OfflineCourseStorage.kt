@@ -3,6 +3,8 @@ package org.ole.planet.myplanet.lite
 import android.content.Context
 import android.net.Uri
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 import org.json.JSONArray
 import org.json.JSONObject
@@ -14,6 +16,8 @@ object OfflineCourseStorage {
 
     private const val ROOT_DIR = ".offline_courses"
     private const val MANIFEST = "course.json"
+
+    private const val KEY_RATING = "averageRating"
 
     fun isCourseDownloaded(context: Context, courseId: String): Boolean {
         return manifestFile(context, courseId).exists()
@@ -59,6 +63,16 @@ object OfflineCourseStorage {
             ?.toString()
         file.writeText(serializeCourse(course.copy(coverPath = localCover ?: course.coverPath), source).toString())
     }
+
+    fun updateCourseRating(context: Context, courseId: String, average: Double): Boolean =
+        runCatching {
+            val file = manifestFile(context, courseId)
+            if (!file.exists()) return false
+            val updated = File(file.parentFile, "$MANIFEST.tmp")
+            updated.writeText(JSONObject(file.readText()).put(KEY_RATING, average).toString())
+            Files.move(updated.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            true
+        }.getOrDefault(false)
 
     fun resourceFile(
         context: Context,
@@ -192,7 +206,7 @@ object OfflineCourseStorage {
             .put("title", course.title)
             .put("description", course.description)
             .put("coverPath", course.coverPath)
-            .put("rating", course.rating)
+            .put(KEY_RATING, course.rating)
             .put("progressPercent", course.progressPercent)
             .put("currentStep", course.currentStep)
             .put("downloadSource", source.name)
@@ -230,15 +244,19 @@ object OfflineCourseStorage {
             )
         }
 
+        val currentStep = json.optInt("currentStep", -1).takeIf { it >= 0 }
+        val progressPercent = json.optInt("progressPercent", -1)
+            .takeIf { it == 0 || (it > 0 && currentStep != null) }
+
         return CourseItem(
             id = json.optString("id"),
             title = json.optString("title"),
             description = json.optString("description"),
             coverPath = json.optString("coverPath").takeIf { it.isNotBlank() },
             steps = steps,
-            rating = json.optDouble("rating", 4.0),
-            progressPercent = json.optInt("progressPercent", 0),
-            currentStep = json.optInt("currentStep", -1).takeIf { it >= 0 },
+            rating = json.optDouble(KEY_RATING).takeUnless { it.isNaN() },
+            progressPercent = progressPercent,
+            currentStep = currentStep,
             downloadSource = runCatching {
                 DownloadSource.valueOf(json.optString("downloadSource", DownloadSource.MY_COURSES.name))
             }.getOrDefault(DownloadSource.MY_COURSES)
@@ -269,6 +287,7 @@ object OfflineCourseStorage {
                                 .put("marks", question.marks)
                                 .put("hasOtherOption", question.hasOtherOption)
                                 .put("scaleMax", question.scaleMax)
+                                .put("scaleLabels", question.scaleLabels?.let { labels -> JSONArray(labels.map { it.orEmpty() }) })
                                 .put(
                                     "choices",
                                     JSONArray().apply {
@@ -307,7 +326,10 @@ object OfflineCourseStorage {
                 marks = item.optInt("marks").takeIf { item.has("marks") && !item.isNull("marks") },
                 choices = choices,
                 hasOtherOption = item.optBoolean("hasOtherOption", false),
-                scaleMax = item.optInt("scaleMax").takeIf { item.has("scaleMax") && !item.isNull("scaleMax") }
+                scaleMax = item.optInt("scaleMax").takeIf { item.has("scaleMax") && !item.isNull("scaleMax") },
+                scaleLabels = item.optJSONArray("scaleLabels")?.let { labels ->
+                    (0 until labels.length()).map { index -> labels.optString(index) }
+                }
             )
         }
         return SurveyDocument(

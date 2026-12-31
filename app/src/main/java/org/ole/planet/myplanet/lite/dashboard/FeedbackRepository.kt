@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2026-12-11
- */
-
 package org.ole.planet.myplanet.lite.dashboard
 
 import kotlinx.coroutines.CoroutineDispatcher
@@ -20,7 +14,6 @@ import org.ole.planet.myplanet.lite.profile.StoredCredentials
 import org.ole.planet.myplanet.lite.util.putPlanetAppId
 import java.io.IOException
 
-/** What the user writes in the feedback dialog. [type] and [priority] use Planet's stored values. */
 data class FeedbackInput(
     val type: String,
     val priority: String,
@@ -30,10 +23,6 @@ data class FeedbackInput(
     val parentCode: String?,
 )
 
-/**
- * Saves feedback in the `feedback` database with the fields Planet's feedback directive writes, so
- * managers see and answer it in Planet like any other feedback.
- */
 class FeedbackRepository(
     private val client: OkHttpClient,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,

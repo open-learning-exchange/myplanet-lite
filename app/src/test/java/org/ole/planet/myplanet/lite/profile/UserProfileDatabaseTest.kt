@@ -155,7 +155,6 @@ class UserProfileDatabaseTest {
     fun `test onUpgrade from old versions`() {
         val mockDb = mock(SQLiteDatabase::class.java)
 
-        // Upgrade from v1 to v4
         database.onUpgrade(mockDb, 1, 4)
 
         verify(mockDb).execSQL("ALTER TABLE user_profile ADD COLUMN revision TEXT")
@@ -168,7 +167,6 @@ class UserProfileDatabaseTest {
     fun `test onUpgrade from v2 to v4`() {
         val mockDb = mock(SQLiteDatabase::class.java)
 
-        // Upgrade from v2 to v4
         database.onUpgrade(mockDb, 2, 4)
 
         verify(mockDb).execSQL("ALTER TABLE user_profile ADD COLUMN raw_document TEXT")
@@ -179,7 +177,6 @@ class UserProfileDatabaseTest {
     fun `test onUpgrade from v3 to v4`() {
         val mockDb = mock(SQLiteDatabase::class.java)
 
-        // Upgrade from v3 to v4
         database.onUpgrade(mockDb, 3, 4)
 
         verify(mockDb).execSQL("ALTER TABLE user_profile ADD COLUMN is_user_admin INTEGER NOT NULL DEFAULT 0")
@@ -230,7 +227,6 @@ class UserProfileDatabaseTest {
         try {
             dbSpy.saveProfile(profile)
         } catch (e: Exception) {
-            // Expected
         }
 
         verify(mockDb).beginTransaction()

@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2026-01-10
- */
-
 package org.ole.planet.myplanet.lite
 
 import android.content.Context
@@ -75,7 +69,6 @@ class FullscreenPdfActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             progressView.visibility = View.VISIBLE
-            // Shows how much of the file has arrived; heavy PDFs can take a while.
             val file = repository.downloadPdfToCache(pdfUrl, authHeader, cacheDir) { progress ->
                 lifecycleScope.launch(Dispatchers.Main.immediate) {
                     progressBar.isIndeterminate = progress == null
@@ -164,7 +157,7 @@ class FullscreenPdfActivity : AppCompatActivity() {
         fileDescriptor?.close()
         pdfRenderer = null
         fileDescriptor = null
-        pdfFile?.delete()
+        pdfFile?.takeIf { it.parentFile == cacheDir }?.delete()
         pdfFile = null
     }
 

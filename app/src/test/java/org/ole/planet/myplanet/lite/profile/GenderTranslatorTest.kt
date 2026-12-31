@@ -22,10 +22,8 @@ class GenderTranslatorTest {
         resources = mock()
         whenever(context.resources).thenReturn(resources)
 
-        // Mock English arrays
         whenever(resources.getStringArray(R.array.signup_gender_options_language_en)).thenReturn(arrayOf("Male", "Female"))
 
-        // Mock localized arrays
         whenever(resources.getStringArray(R.array.signup_gender_options_language_es)).thenReturn(arrayOf("Masculino", "Femenino"))
         whenever(resources.getStringArray(R.array.signup_gender_options_language_fr)).thenReturn(arrayOf("Masculin", "Féminin"))
         whenever(resources.getStringArray(R.array.signup_gender_options_language_pt)).thenReturn(arrayOf("Masculino", "Feminino"))
@@ -51,10 +49,10 @@ class GenderTranslatorTest {
 
     @Test
     fun testToEnglish_FromLocalized() {
-        assertEquals("Male", GenderTranslator.toEnglish(context, "Masculino")) // Spanish & Portuguese
-        assertEquals("Female", GenderTranslator.toEnglish(context, "Femenino")) // Spanish
-        assertEquals("Female", GenderTranslator.toEnglish(context, "Féminin")) // French
-        assertEquals("Male", GenderTranslator.toEnglish(context, "ذكر")) // Arabic
+        assertEquals("Male", GenderTranslator.toEnglish(context, "Masculino"))
+        assertEquals("Female", GenderTranslator.toEnglish(context, "Femenino"))
+        assertEquals("Female", GenderTranslator.toEnglish(context, "Féminin"))
+        assertEquals("Male", GenderTranslator.toEnglish(context, "ذكر"))
     }
 
     @Test
@@ -78,7 +76,6 @@ class GenderTranslatorTest {
 
     @Test
     fun testToEnglish_IndexOutOfBoundsReturnsNull() {
-        // Mock a situation where the localized array has more elements than the English array
         whenever(resources.getStringArray(R.array.signup_gender_options_language_es)).thenReturn(arrayOf("Masculino", "Femenino", "Otro"))
         assertNull(GenderTranslator.toEnglish(context, "Otro"))
     }
@@ -137,7 +134,6 @@ class GenderTranslatorTest {
 
     @Test
     fun testToLocalized_IndexOutOfBoundsReturnsEnglishValue() {
-        // Mock a situation where the target array has fewer elements than the English array
         whenever(resources.getStringArray(R.array.signup_gender_options_language_en)).thenReturn(arrayOf("Male", "Female", "Other"))
         whenever(resources.getStringArray(R.array.signup_gender_options_language_es)).thenReturn(arrayOf("Masculino", "Femenino"))
         assertEquals("Other", GenderTranslator.toLocalized(context, "Other", R.array.signup_gender_options_language_es))

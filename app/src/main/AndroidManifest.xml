@@ -131,6 +131,22 @@
                     android:host="embakasi.planet.gt"
                     android:pathPrefix="/app/"
                     android:scheme="https" />
+                <data android:pathPattern="/.../courses/view/.*" />
+                <data android:pathPattern="/.../resources/view/.*" />
+                <data android:pathPattern="/.../teams/view/.*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="*"
+                    android:scheme="http" />
+                <data android:pathPattern="/.../courses/view/.*" />
+                <data android:pathPattern="/.../resources/view/.*" />
+                <data android:pathPattern="/.../teams/view/.*" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -247,6 +263,11 @@
             android:theme="@style/Theme.MyPlanetLite.FullscreenPlayer"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:screenOrientation="fullSensor" />
+        <activity
+            android:name=".ResourceDocumentActivity"
+            android:exported="false"
+            android:theme="@style/Theme.MyPlanetLite.FullscreenPlayer"
+            android:configChanges="keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize" />
         <activity
             android:name="com.yalantis.ucrop.UCropActivity"
             android:exported="false"

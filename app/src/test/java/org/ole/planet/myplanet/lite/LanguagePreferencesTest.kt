@@ -38,7 +38,6 @@ class LanguagePreferencesTest {
 
     @Test
     fun testSetSelectedLanguage() {
-        // Test that a new valid language is saved and returns true
         val isChanged = LanguagePreferences.setSelectedLanguage(context, "es")
         assertTrue(isChanged)
 
@@ -46,15 +45,9 @@ class LanguagePreferencesTest {
         val savedLang = prefs.getString(KEY_SELECTED_LANGUAGE, null)
         assertEquals("es", savedLang)
 
-        // Note: AppCompatDelegate.getApplicationLocales() relies on Android framework internals
-        // that Robolectric may not fully support syncing instantly without activity lifecycle.
-        // We verify that LanguagePreferences handles the logic correctly by checking the stored preference.
-
-        // Test that setting the same language returns false
         val isChangedAgain = LanguagePreferences.setSelectedLanguage(context, "es")
         assertFalse(isChangedAgain)
 
-        // Test that a blank string results in the default language ("en")
         val isBlankChanged = LanguagePreferences.setSelectedLanguage(context, "  ")
         assertTrue(isBlankChanged)
         val defaultLang = prefs.getString(KEY_SELECTED_LANGUAGE, null)
@@ -63,11 +56,9 @@ class LanguagePreferencesTest {
 
     @Test
     fun testGetSelectedLanguage() {
-        // Should use device default, but since Robolectric is configured, default is en
         var selectedLang = LanguagePreferences.getSelectedLanguage(context)
         assertEquals("en", selectedLang)
 
-        // Save a language and then fetch it
         val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit().putString(KEY_SELECTED_LANGUAGE, "fr").apply()
 
@@ -77,19 +68,13 @@ class LanguagePreferencesTest {
 
     @Test
     fun testApplySavedLocale() {
-        // Save "es" in shared preferences without changing app locales directly
         val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit().putString(KEY_SELECTED_LANGUAGE, "es").apply()
 
-        // Initially appLocales should be empty
         assertEquals("", AppCompatDelegate.getApplicationLocales().toLanguageTags())
 
-        // Calling applySavedLocale should call AppCompatDelegate.setApplicationLocales
         LanguagePreferences.applySavedLocale(context)
 
-        // Since Robolectric doesn't properly persist getApplicationLocales statically in all configurations,
-        // we mainly want to ensure no crash happens and the logic runs successfully.
-        // The real Android framework will handle the LocaleListCompat correctly.
         val storedLang = prefs.getString(KEY_SELECTED_LANGUAGE, null)
         assertEquals("es", storedLang)
     }

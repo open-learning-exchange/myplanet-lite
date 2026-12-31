@@ -80,7 +80,6 @@ class ProfileActivityRobolectricTest {
 
     @Test
     fun testFetchRemoteProfileDocument_exceptionReturnsNull() = runBlocking {
-        // Shut down the server to simulate a network exception (IOException) when attempting to connect
         val serverUrl = mockWebServer.url("/").toString().removeSuffix("/")
         mockWebServer.shutdown()
 

@@ -118,7 +118,6 @@ class CreateVoiceActivityRobolectricTest {
 
     @Test
     fun `attemptPost shows missing credentials toast when credentials are null`() {
-        // Mocking or circumventing the secure preferences exception for now
         ProfileCredentialsStore.setSessionCredentials(null)
         org.ole.planet.myplanet.lite.util.SecurePreferencesProvider.injectedPreferences = org.mockito.Mockito.mock(android.content.SharedPreferences::class.java)
         val controller = buildActivityController()
@@ -127,7 +126,6 @@ class CreateVoiceActivityRobolectricTest {
         val input: TextInputEditText = activity.findViewById(R.id.createVoiceInput)
         input.setText("Some test voice message")
 
-        // Use reflection to set baseUrl
         val field = CreateVoiceActivity::class.java.getDeclaredField("baseUrl")
         field.isAccessible = true
         field.set(activity, "http://test.com")
@@ -151,7 +149,6 @@ class CreateVoiceActivityRobolectricTest {
         val input: TextInputEditText = activity.findViewById(R.id.createVoiceInput)
         input.setText("Some test voice message")
 
-        // Use reflection to set baseUrl
         val field = CreateVoiceActivity::class.java.getDeclaredField("baseUrl")
         field.isAccessible = true
         field.set(activity, "http://test.com")
@@ -162,7 +159,6 @@ class CreateVoiceActivityRobolectricTest {
         Shadows.shadowOf(Looper.getMainLooper()).idle()
 
         val dialog = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog()
-        // A MaterialAlertDialog is used, which might not register exactly as AlertDialog in Robolectric sometimes depending on version or it uses a generic dialog
         val dialog2 = org.robolectric.shadows.ShadowDialog.getLatestDialog()
         assertNotNull("Expected confirmation dialog", dialog2)
     }

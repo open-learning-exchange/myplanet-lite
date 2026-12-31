@@ -53,7 +53,7 @@ class TeamCalendarRepositoryTest {
             server.start()
             server.enqueue(MockResponse().setBody("""{"ok":true,"id":"meetup-1","rev":"1-new"}"""))
             val draft = TeamEventDraft("Community event", "Learning", LocalDate.now().plusDays(1), LocalDate.now().plusDays(1), "", "")
-            TeamCalendarRepository().create(server.url("/").toString(), credentials, "cookie",
+            val _ = TeamCalendarRepository().create(server.url("/").toString(), credentials, "cookie",
                 "planet-a@nation-a", "ana", "planet-a", draft).getOrThrow()
             assertEquals(1, server.requestCount)
             val request = server.takeRequest()

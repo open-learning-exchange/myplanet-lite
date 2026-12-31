@@ -642,8 +642,6 @@ class DashboardTeamMembersSupportTest {
             repository.fetchAllUsers(mockitoAny<org.ole.planet.myplanet.lite.dashboard.FetchUsersRequest>())
         ).thenReturn(Result.success(emptyList<UserDocument>()))
 
-        // Setup controller with custom lifecycleScope for the test
-            // Mock LifecycleCoroutineScope to provide our test dispatcher
     val testScope = mock<androidx.lifecycle.LifecycleCoroutineScope> {
         on { coroutineContext } doReturn testDispatcher
     }
@@ -667,33 +665,28 @@ class DashboardTeamMembersSupportTest {
 
         controller.show()
 
-        // Let the initial fetch run
         runCurrent()
         advanceTimeBy(100)
 
-        // Reset invocations so we can count the ones from searching
         org.mockito.kotlin.clearInvocations(repository)
         whenever(
             repository.fetchAllUsers(mockitoAny<org.ole.planet.myplanet.lite.dashboard.FetchUsersRequest>())
         ).thenReturn(Result.success(emptyList<UserDocument>()))
 
-        // Simulate typing
         dialogBinding.inviteMembersSearchInput.setText("a")
-        runCurrent() // job launched, delay started
+        runCurrent()
         advanceTimeBy(100)
 
         dialogBinding.inviteMembersSearchInput.setText("ab")
-        runCurrent() // job replaced, delay started
+        runCurrent()
         advanceTimeBy(100)
 
         dialogBinding.inviteMembersSearchInput.setText("abc")
-        runCurrent() // job replaced, delay started
+        runCurrent()
 
-        // Advance time to surpass debounce
         advanceTimeBy(400)
         runCurrent()
 
-        // Only one fetch should have happened (for "abc")
         verify(repository, org.mockito.kotlin.times(1)).fetchAllUsers(
             mockitoAny<org.ole.planet.myplanet.lite.dashboard.FetchUsersRequest>()
         )

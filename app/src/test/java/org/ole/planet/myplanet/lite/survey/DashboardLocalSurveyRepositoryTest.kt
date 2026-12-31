@@ -157,7 +157,6 @@ class DashboardLocalSurveyRepositoryTest {
 
     @Test
     fun `flushPendingSurveyOutbox exits early if offline`() = runBlocking {
-        // Robolectric network is offline by default unless explicitly configured otherwise
         val submission = createSubmission()
         repository.saveSubmission(
             submission = submission,
@@ -170,6 +169,6 @@ class DashboardLocalSurveyRepositoryTest {
         repository.flushPendingSurveyOutbox()
 
         val pending = repository.getPendingForTeam("team1")
-        assertEquals(1, pending.size) // Not flushed because offline
+        assertEquals(1, pending.size)
     }
 }

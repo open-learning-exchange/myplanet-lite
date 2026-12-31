@@ -98,20 +98,19 @@ class DashboardServerCatalogTest {
         val array = JSONArray(jsonString)
         assertEquals(2, array.length())
         assertEquals("http://another.org", array.getJSONObject(1).getString("baseUrl"))
-        assertEquals("another.org", array.getJSONObject(1).getString("displayName")) // Defaulted to host
-        assertEquals("GT", array.getJSONObject(1).getString("countryCode")) // Defaulted to GT
+        assertEquals("another.org", array.getJSONObject(1).getString("displayName"))
+        assertEquals("GT", array.getJSONObject(1).getString("countryCode"))
     }
 
     @Test
     fun `addObservedServer loads correctly from existing prefs`() {
-        // Prepare some existing valid and invalid prefs
         val prefs = SecurePreferencesProvider.injectedPreferences!!
         val array = JSONArray()
         array.put(JSONObject().put("baseUrl", "http://existing.org").put("countryCode", "uk").put("displayName", "Existing"))
-        array.put(JSONObject().put("baseUrl", "  ").put("countryCode", "uk")) // Invalid - empty url
-        array.put(JSONObject().put("baseUrl", "http://invalid.org").put("countryCode", "  ")) // Invalid - empty country
-        array.put(JSONObject().put("baseUrl", "http://no-display.org").put("countryCode", "ca")) // Valid - will use baseUrl as displayName
-        array.put(JSONObject().put("baseUrl", "http://empty-display.org").put("countryCode", "mx").put("displayName", "   ")) // Valid - empty display -> baseUrl
+        array.put(JSONObject().put("baseUrl", "  ").put("countryCode", "uk"))
+        array.put(JSONObject().put("baseUrl", "http://invalid.org").put("countryCode", "  "))
+        array.put(JSONObject().put("baseUrl", "http://no-display.org").put("countryCode", "ca"))
+        array.put(JSONObject().put("baseUrl", "http://empty-display.org").put("countryCode", "mx").put("displayName", "   "))
         prefs.edit().putString("custom_servers", array.toString()).commit()
 
         val added = DashboardServerCatalog.addObservedServer(context, "new.org")
@@ -120,7 +119,6 @@ class DashboardServerCatalogTest {
         val newJsonString = prefs.getString("custom_servers", null)
         val newArray = JSONArray(newJsonString)
 
-        // We expect the 3 valid existing ones + 1 new one = 4
         assertEquals(4, newArray.length())
 
         assertEquals("Existing", newArray.getJSONObject(0).getString("displayName"))
@@ -146,7 +144,7 @@ class DashboardServerCatalogTest {
         prefs.edit().putString("custom_servers", "malformed_json_here").commit()
 
         val added = DashboardServerCatalog.addObservedServer(context, "myplanet.org")
-        assertTrue(added) // Should ignore malformed JSON and just add the new one
+        assertTrue(added)
 
         val newJsonString = prefs.getString("custom_servers", null)
         val newArray = JSONArray(newJsonString)
@@ -155,7 +153,6 @@ class DashboardServerCatalogTest {
 
     @Test
     fun `addObservedServer returns false if key is empty`() {
-        // normalizeServerUrl("http://") returns ""
         val added = DashboardServerCatalog.addObservedServer(context, "http://")
         assertFalse(added)
     }

@@ -22,7 +22,6 @@ class TeamsActivityTest {
 
     @Before
     fun setUp() {
-        // Mock SharedPreferences to avoid EncryptedSharedPreferences error
         val mockPrefs = mock(SharedPreferences::class.java)
         SecurePreferencesProvider.injectedPreferences = mockPrefs
     }
@@ -64,7 +63,6 @@ class TeamsActivityTest {
             }
         })
 
-        // Find the navigation icon click listener
         var navButton: View? = null
         for (i in 0 until toolbar.childCount) {
             val child = toolbar.getChildAt(i)
@@ -77,21 +75,18 @@ class TeamsActivityTest {
         if (navButton != null) {
             navButton.performClick()
         } else {
-            // Use reflection on Toolbar to get the nav button view
             val mNavButtonViewField = androidx.appcompat.widget.Toolbar::class.java.getDeclaredField("mNavButtonView")
             mNavButtonViewField.isAccessible = true
             val mNavButtonView = mNavButtonViewField.get(toolbar) as? ImageButton
             if (mNavButtonView != null) {
                 mNavButtonView.performClick()
             } else {
-                // Manually trigger the navigation click listener if button is not found
                 try {
                     val mNavListenerField = androidx.appcompat.widget.Toolbar::class.java.getDeclaredField("mNavListener")
                     mNavListenerField.isAccessible = true
                     val mNavListener = mNavListenerField.get(toolbar) as? View.OnClickListener
                     mNavListener?.onClick(toolbar)
                 } catch (e: Exception) {
-                    // Ignore
                 }
             }
         }

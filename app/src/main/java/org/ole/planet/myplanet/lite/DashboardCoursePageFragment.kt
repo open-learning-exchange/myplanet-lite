@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2025-12-28
- */
-
 package org.ole.planet.myplanet.lite
 
 import android.os.Bundle
@@ -24,6 +18,7 @@ import org.ole.planet.myplanet.lite.auth.AuthDependencies
 import org.ole.planet.myplanet.lite.dashboard.DashboardCoursePassStore
 import org.ole.planet.myplanet.lite.dashboard.DashboardCoursesRepository
 import org.ole.planet.myplanet.lite.dashboard.DashboardPostImageLoader
+import org.ole.planet.myplanet.lite.dashboard.DashboardResourceLibraryRepository
 import org.ole.planet.myplanet.lite.dashboard.DashboardServerPreferences
 import org.ole.planet.myplanet.lite.profile.ProfileCredentialsStore
 import org.ole.planet.myplanet.lite.profile.StoredCredentials
@@ -31,6 +26,8 @@ import org.ole.planet.myplanet.lite.survey.DashboardLocalSurveyRepository
 
 class DashboardCoursePageFragment : Fragment(R.layout.fragment_dashboard_courses_page) {
     val coursesRepository = DashboardCoursesRepository()
+    internal var ratingsRepository = DashboardResourceLibraryRepository()
+    internal var isLoadingCourseRating = false
     var baseUrl: String? = null
     var credentials: StoredCredentials? = null
     var currentTeamId: String? = null
@@ -92,6 +89,9 @@ class DashboardCoursePageFragment : Fragment(R.layout.fragment_dashboard_courses
         setupRefreshLayout()
 
         registerJoinListener()
+        if (tabPosition == 0) {
+            registerCourseLinkListener()
+        }
         maybeHandlePendingJoinRefresh()
 
         performInitialLoad()
@@ -136,40 +136,49 @@ class DashboardCoursePageFragment : Fragment(R.layout.fragment_dashboard_courses
                 confirmDeleteDownloadedCourse(course)
             }
         }
+        if (tabPosition == 0) {
+            adapter.onCourseRatingClick = { course -> rateCourse(course) }
+        }
         adapter.onCourseClick = { course ->
-            val isEnrolledCourse = tabPosition == 0 || myCourseIds.contains(course.id)
-            DashboardCourseDetailsBottomSheet.show(
-                childFragmentManager,
-                course,
-                isEnrolled = isEnrolledCourse,
-                onJoinCourse =
-                    if (isEnrolledCourse) {
-                        null
-                    } else {
-                        { handleJoinCourse(course) }
-                    },
-                onLeaveCourse =
-                    if (isEnrolledCourse) {
-                        { handleLeaveCourse(course) }
-                    } else {
-                        null
-                    },
-                onOpenCourse =
-                    if (isEnrolledCourse) {
-                        { openCourseWizard(course) }
-                    } else {
-                        null
-                    },
-            )
+            showCourseDetails(course, isEnrolled = tabPosition == 0 || myCourseIds.contains(course.id))
         }
     }
 
+    internal fun showCourseDetails(
+        course: CourseItem,
+        isEnrolled: Boolean,
+    ) {
+        DashboardCourseDetailsBottomSheet.show(
+            childFragmentManager,
+            course,
+            isEnrolled = isEnrolled,
+            onJoinCourse =
+                if (isEnrolled) {
+                    null
+                } else {
+                    { handleJoinCourse(course) }
+                },
+            onLeaveCourse =
+                if (isEnrolled) {
+                    { handleLeaveCourse(course) }
+                } else {
+                    null
+                },
+            onOpenCourse =
+                if (isEnrolled) {
+                    { openCourseWizard(course) }
+                } else {
+                    null
+                },
+        )
+    }
+
     private fun setupRecyclerView() {
-        val spanCount = 2
+        val spanCount = resources.getInteger(R.integer.dashboard_courses_span_count)
         val layoutManager = GridLayoutManager(requireContext(), spanCount)
         layoutManager.spanSizeLookup =
             object : GridLayoutManager.SpanSizeLookup() {
-                override fun getSpanSize(position: Int): Int = if (adapter.isHeader(position)) spanCount else 1
+                override fun getSpanSize(position: Int): Int = if (adapter.isFullWidth(position)) spanCount else 1
             }
 
         recyclerView.layoutManager = layoutManager
@@ -297,15 +306,20 @@ class DashboardCoursePageFragment : Fragment(R.layout.fragment_dashboard_courses
                 emptySet()
             }
         val startStep = course.startStepIndex(passedSteps)
-        courseWizardLauncher.launch(
-            CourseWizardActivity.createIntent(
-                requireContext(),
-                course.id,
-                course.title,
-                course.steps,
-                startStep,
-            ),
-        )
+        val appContext = requireContext().applicationContext
+        viewLifecycleOwner.lifecycleScope.launch {
+            val intent =
+                withContext(Dispatchers.IO) {
+                    CourseWizardActivity.createIntent(
+                        appContext,
+                        course.id,
+                        course.title,
+                        course.steps,
+                        startStep,
+                    )
+                }
+            courseWizardLauncher.launch(intent)
+        }
     }
 
     private fun refreshCoursesAfterWizard() {

@@ -1,10 +1,4 @@
-﻿/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2026-07-07
- */
-
-package org.ole.planet.myplanet.lite.dashboard
+﻿package org.ole.planet.myplanet.lite.dashboard
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -29,7 +23,6 @@ internal suspend fun CreateVoiceActivity.buildImageResourceContext(credentials: 
             ?: parsedCodes?.planetCode
     return VoiceImageResourceContext(
         username = credentials.username,
-        // Planet sets both to the planet the resource was added on; Planet checks sourcePlanet to allow editing
         resideOn = resolvedResideOn,
         sourcePlanet = resolvedResideOn,
         androidId = androidId,

@@ -226,6 +226,39 @@ class SurveyTranslationManagerTest {
     }
 
     @Test
+    fun `translateQuestion translates scale labels missing from cache`() = runTest {
+        val question = SurveyQuestion(
+            body = "Hello",
+            type = "ratingScale",
+            scaleMax = 3,
+            scaleLabels = listOf("Bad", "", "Great")
+        )
+        val survey = mockSurvey(id = "survey123", questions = listOf(question))
+
+        whenever(translationCache.getTranslation(any(), any(), any()))
+            .thenReturn(SurveyTranslationManager.TranslatedQuestion(body = "Hola"))
+        whenever(configurationRepository.fetchConfiguration("http://test.com")).thenReturn(Result.success(mockConfig()))
+        whenever(translationClient.translate("Hello", "es", "test-key", "test-model", "en")).thenReturn("Hola")
+        whenever(translationClient.translate("Bad", "es", "test-key", "test-model", "en")).thenReturn("Malo")
+        whenever(translationClient.translate("Great", "es", "test-key", "test-model", "en")).thenReturn("Genial")
+
+        val result = translationManager.translateQuestion(
+            baseUrl = "http://test.com",
+            survey = survey,
+            questionIndex = 0,
+            targetLanguage = "es",
+            detectedLanguage = "en"
+        )
+
+        val expected = SurveyTranslationManager.TranslatedQuestion(
+            body = "Hola",
+            choices = listOf("Malo", null, "Genial")
+        )
+        assertEquals(expected, result)
+        verify(translationCache).saveTranslation("survey123", 0, "es", expected)
+    }
+
+    @Test
     fun `translateQuestion ignores cache when forceRetranslate is true`() = runTest {
         val question = SurveyQuestion(body = "Hello")
         val survey = mockSurvey(id = "survey123", questions = listOf(question))
@@ -294,7 +327,7 @@ class SurveyTranslationManagerTest {
         val result = translationManager.translateSurvey(
             baseUrl = "http://example.com",
             survey = survey,
-            targetLanguage = "EN", // mixed case to check normalization
+            targetLanguage = "EN",
             detectedLanguage = "en"
         )
 
@@ -308,7 +341,6 @@ class SurveyTranslationManagerTest {
 
     @Test
     fun `translateSurvey without configuration returns cached result`() = runTest {
-        // Setup cache with some data
         val cachedTranslation = SurveyTranslationManager.TranslatedQuestion(
             body = "Cached Title",
             choices = emptyList()
@@ -323,7 +355,6 @@ class SurveyTranslationManagerTest {
             questions = emptyList()
         )
 
-        // Mock config to return null (failure)
         whenever(configurationRepository.fetchConfiguration(any<String>())).thenReturn(Result.success(null))
 
         val result = translationManager.translateSurvey(
@@ -333,7 +364,7 @@ class SurveyTranslationManagerTest {
             detectedLanguage = "en"
         )
 
-        assertNull(result.sourceLanguage) // Source language isn't detected if no config
+        assertNull(result.sourceLanguage)
         assertEquals("Cached Title", result.titleTranslation)
         assertNull(result.descriptionTranslation)
     }
@@ -356,7 +387,6 @@ class SurveyTranslationManagerTest {
         )
         whenever(configurationRepository.fetchConfiguration(any())).thenReturn(Result.success(config))
 
-        // Mock translate methods for title, description, and questions
         whenever(translationClient.translate(
             text = eq("Test Survey"),
             targetLanguage = eq("es"),
@@ -403,7 +433,6 @@ class SurveyTranslationManagerTest {
             questions = listOf(SurveyQuestion(body = "How are you?"))
         )
 
-        // Mock the ML Kit Task manually since Tasks.forResult() might be problematic in tests with suspendCancellableCoroutine
         val mockTask: Task<String> = mock()
         whenever(languageIdentifier.identifyLanguage(any())).thenReturn(mockTask)
 

@@ -22,6 +22,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.ole.planet.myplanet.lite.dashboard.DashboardTeamSelectionPreferences
+import org.ole.planet.myplanet.lite.util.AppSectionLink
 import org.ole.planet.myplanet.lite.util.SecurePreferencesProvider
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows
@@ -91,9 +93,45 @@ class DashboardActivityTest {
         }
     }
 
+    private fun launchWithLink(
+        link: AppSectionLink,
+        check: (DashboardActivity) -> Unit,
+    ) {
+        setupNetworkConnectivity(true)
+        val intent = Intent(context, DashboardActivity::class.java).also { link.putInto(it) }
+        ActivityScenario.launch<DashboardActivity>(intent).use { scenario -> scenario.onActivity(check) }
+    }
+
+    @Test
+    fun `course link opens the courses section`() {
+        launchWithLink(AppSectionLink(AppSectionLink.Section.COURSES, "course-1")) { activity ->
+            assertEquals(DashboardActivity.DashboardSection.COURSES, activity.currentSection)
+            assertEquals(View.VISIBLE, activity.coursesContainer.visibility)
+            assertTrue(activity.deepLinkHandled)
+        }
+    }
+
+    @Test
+    fun `resource link opens the resources section`() {
+        launchWithLink(AppSectionLink(AppSectionLink.Section.RESOURCES, "resource-1")) { activity ->
+            assertEquals(DashboardActivity.DashboardSection.RESOURCES, activity.currentSection)
+            assertEquals(View.VISIBLE, activity.resourcesContainer.visibility)
+            assertTrue(activity.deepLinkHandled)
+        }
+    }
+
+    @Test
+    fun `team link opens the teams dashboard with its target`() {
+        val link = AppSectionLink(AppSectionLink.Section.TEAMS, "team-1")
+        launchWithLink(link) { activity ->
+            val next = Shadows.shadowOf(activity).nextStartedActivity
+            assertEquals(TeamsDashboard::class.java.name, next?.component?.className)
+            assertEquals(link, AppSectionLink.fromExtras(next))
+        }
+    }
+
     @Test
     fun `isOfflineModeActive returns true when offline mode is active`() {
-        // Default Robolectric behavior is offline
         ActivityScenario.launch<DashboardActivity>(DashboardActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 Shadows.shadowOf(Looper.getMainLooper()).idle()
@@ -264,6 +302,7 @@ class DashboardActivityTest {
 
     @Test
     fun `teams surveys opens full survey section and hides creation buttons`() {
+        DashboardTeamSelectionPreferences.setSelectedTeam(context, "team-1", "Team One")
         val intent = Intent(context, TeamsDashboard::class.java).apply {
             putExtra(TeamsDashboard.EXTRA_OPEN_SURVEYS, true)
             putExtra(DashboardActivity.EXTRA_OFFLINE_MODE, true)
@@ -285,6 +324,7 @@ class DashboardActivityTest {
     }
     @Test
     fun `teams members opens existing members section`() {
+        DashboardTeamSelectionPreferences.setSelectedTeam(context, "team-1", "Team One")
         ActivityScenario.launch<TeamsDashboard>(TeamsDashboard::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 activity.findViewById<ImageView>(R.id.teamsDashboardTeamMembersIcon).performClick()

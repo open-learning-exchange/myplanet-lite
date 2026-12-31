@@ -74,8 +74,6 @@ class ViewExtensionsTest {
         val handled = listener.onTouch(view, moveEvent)
 
         assertTrue("Action Move should be handled", handled)
-        // dX = view.x(0) - rawX(50) = -50
-        // newX = rawX(70) + dX(-50) = 20
         assertEquals(20f, view.x, 0.01f)
         assertEquals(30f, view.y, 0.01f)
     }
@@ -85,12 +83,10 @@ class ViewExtensionsTest {
         val listener = getListener()
         listener.onTouch(view, mockEvent(MotionEvent.ACTION_DOWN, 50f, 50f))
 
-        // Negative out of bounds
         listener.onTouch(view, mockEvent(MotionEvent.ACTION_MOVE, -100f, -100f))
         assertEquals(0f, view.x, 0.01f)
         assertEquals(0f, view.y, 0.01f)
 
-        // Positive out of bounds (1000 - 100 = 900)
         listener.onTouch(view, mockEvent(MotionEvent.ACTION_MOVE, 2000f, 2000f))
         assertEquals(900f, view.x, 0.01f)
         assertEquals(900f, view.y, 0.01f)
@@ -160,25 +156,20 @@ class ViewExtensionsTest {
     fun testCompleteDragLifecycle() {
         val listener = getListener()
 
-        // 1. Initial State
         assertEquals(0f, view.x, 0.01f)
         assertEquals(0f, view.y, 0.01f)
 
-        // 2. ACTION_DOWN
         listener.onTouch(view, mockEvent(MotionEvent.ACTION_DOWN, 50f, 50f))
         verify(parent).requestDisallowInterceptTouchEvent(true)
 
-        // 3. First ACTION_MOVE (Drag diagonally)
         listener.onTouch(view, mockEvent(MotionEvent.ACTION_MOVE, 70f, 80f))
-        assertEquals(20f, view.x, 0.01f) // dX(-50) + 70
-        assertEquals(30f, view.y, 0.01f) // dY(-50) + 80
+        assertEquals(20f, view.x, 0.01f)
+        assertEquals(30f, view.y, 0.01f)
 
-        // 4. Second ACTION_MOVE (Drag further diagonally)
         listener.onTouch(view, mockEvent(MotionEvent.ACTION_MOVE, 100f, 150f))
-        assertEquals(50f, view.x, 0.01f) // dX(-50) + 100
-        assertEquals(100f, view.y, 0.01f) // dY(-50) + 150
+        assertEquals(50f, view.x, 0.01f)
+        assertEquals(100f, view.y, 0.01f)
 
-        // 5. ACTION_UP
         listener.onTouch(view, mockEvent(MotionEvent.ACTION_UP, 100f, 150f))
         verify(parent).requestDisallowInterceptTouchEvent(false)
         assertFalse("Click should not be performed after significant drag", clickPerformed)

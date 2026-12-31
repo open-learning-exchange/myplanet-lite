@@ -44,7 +44,6 @@ class ProfileCredentialsStoreTest {
         SecurePreferencesProvider.resetForTesting()
         SecurePreferencesProvider.injectedPreferences = mockPrefs
 
-        // Reset singleton state before each test
         ProfileCredentialsStore.setSessionCredentials(null)
     }
 
@@ -67,7 +66,7 @@ class ProfileCredentialsStoreTest {
 
     @Test
     fun `test getPasswordKey generates correct SHA-256 hash`() {
-        val expectedHash = "70cfbf5a0d1834b3577863bd449f2684d79adae9c658423167a192ad6ddbe272" // for "pw_testuser"
+        val expectedHash = "70cfbf5a0d1834b3577863bd449f2684d79adae9c658423167a192ad6ddbe272"
         val key = ProfileCredentialsStore.getPasswordKey("testuser")
         assertEquals(expectedHash, key)
     }
@@ -138,7 +137,6 @@ class ProfileCredentialsStoreTest {
 
         ProfileCredentialsStore.saveTemporarySignUpPassword(mockContext, password)
 
-        // Memory should not touch prefs
         verify(mockPrefs, never()).edit()
 
         val result = ProfileCredentialsStore.consumeTemporarySignUpPassword(mockContext)

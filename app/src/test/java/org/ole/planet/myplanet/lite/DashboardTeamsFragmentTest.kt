@@ -81,7 +81,6 @@ class DashboardTeamsFragmentTest {
 
                 assertNotNull(voicesButton)
                 assertTrue(voicesButton!!.isSelected)
-                // Using boolean check for alpha > 0.9 to avoid float assertion issues in some kotlin versions, or just use typical assertEquals
                 assertEquals(1f, voicesButton.alpha)
 
                 assertNotNull(surveysButton)
@@ -131,7 +130,6 @@ class DashboardTeamsFragmentTest {
 
             DashboardTeamSelectionPreferences.setSelectedTeam(context, "team1", "Team 1")
 
-            // Simulating the fragment going back to resumed state (like navigating back)
             scenario.moveToState(Lifecycle.State.STARTED)
             scenario.moveToState(Lifecycle.State.RESUMED)
 
@@ -148,7 +146,6 @@ class DashboardTeamsFragmentTest {
         }
     }
 
-    // --- Fakes ---
     class FakeSharedPreferences : SharedPreferences {
         private val data = mutableMapOf<String, Any?>()
 

@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2025-11-07
- */
-
 package org.ole.planet.myplanet.lite.auth
 
 import com.squareup.moshi.Moshi
@@ -391,7 +385,6 @@ class NetworkAuthServiceTest {
     @Test
     fun `login io exception with real network client interceptor returns network error`() =
         runTest {
-            // Create an OkHttpClient that throws an IOException on any request using an Interceptor
             val client =
                 OkHttpClient
                     .Builder()
@@ -442,7 +435,7 @@ class NetworkAuthServiceTest {
     fun `login io exception without message returns network error fallback`() =
         runTest {
             val mockApi = mock<AuthApi>()
-            val ioException = java.io.IOException() // localizedMessage and message are null
+            val ioException = java.io.IOException()
             whenever(mockApi.login(any())).thenAnswer { throw ioException }
 
             val serviceWithMockApi = NetworkAuthService(mockApi, tokenStorage, Dispatchers.Unconfined)

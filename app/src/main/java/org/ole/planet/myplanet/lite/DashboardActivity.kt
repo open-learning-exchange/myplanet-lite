@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2025-12-28
- */
-
 package org.ole.planet.myplanet.lite
 
 import android.content.Context
@@ -301,7 +295,11 @@ class DashboardActivity : BaseActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         deepLinkHandled = false
+        val previousSection = currentSection
         handleDeepLinkNavigation()
+        if (currentSection != previousSection) {
+            showSection(currentSection)
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

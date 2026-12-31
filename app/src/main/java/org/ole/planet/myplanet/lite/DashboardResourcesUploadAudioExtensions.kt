@@ -323,7 +323,7 @@ internal fun DashboardResourcesPageFragment.handleAudioUploadSave(
     viewWrapper: AudioMetadataViewWrapper
 ) {
     val rawTitle = viewWrapper.titleInput.text?.toString()?.trim().orEmpty()
-    val title = DashboardResourcesMediaUtils.sanitizeResourceName(rawTitle)
+    val title = DashboardResourcesMediaUtils.normalizeResourceTitle(rawTitle)
     val description = viewWrapper.descriptionInput.text?.toString()?.trim().orEmpty()
 
     if (title.isBlank()) {

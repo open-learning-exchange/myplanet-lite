@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2026-12-11
- */
-
 package org.ole.planet.myplanet.lite
 
 import android.annotation.SuppressLint
@@ -20,10 +14,6 @@ import kotlinx.coroutines.launch
 import org.ole.planet.myplanet.lite.dashboard.TeamDocument
 import org.ole.planet.myplanet.lite.profile.ProfileCredentialsStore
 
-/**
- * Who may manage a team: its leader (owner) edits and deletes it, and a super admin can delete
- * any team, even one they do not belong to. Like Planet web, editing stays with the leader.
- */
 internal data class TeamManagePermissions(val canEdit: Boolean, val canDelete: Boolean) {
     val hasActions get() = canEdit || canDelete
 
@@ -33,10 +23,6 @@ internal data class TeamManagePermissions(val canEdit: Boolean, val canDelete: B
     }
 }
 
-/**
- * Super admin rights are read from the server (session roles and the user document), because the
- * profile stored on the device can be outdated. The cards are redrawn when the answer arrives.
- */
 internal suspend fun TeamsFragment.refreshAdminRights() {
     val base = baseUrl ?: return
     val username = currentUsername?.takeIf(String::isNotBlank) ?: return
@@ -66,7 +52,6 @@ internal fun TeamsFragment.bindTeamManageAction(card: View, team: TeamDocument, 
     manageButton.isVisible = team.id != null && permissions.hasActions
     if (!manageButton.isVisible) return
     manageButton.setOnClickListener {
-        // Same look as the voices menu: themed popup with the shared edit/delete icons.
         val themedContext = ContextThemeWrapper(requireContext(), R.style.Widget_MyPlanet_PopupMenu)
         PopupMenu(themedContext, manageButton).apply {
             menuInflater.inflate(R.menu.menu_team_manage, menu)
@@ -92,7 +77,7 @@ private fun TeamsFragment.showEditTeamDialog(team: TeamDocument) {
 
 private fun TeamsFragment.confirmDeleteTeam(team: TeamDocument) {
     MaterialAlertDialogBuilder(requireContext())
-        .setTitle(R.string.delete_team_title)
+        .setTitle(if (isEnterpriseMode) R.string.enterprise_delete_title else R.string.delete_team_title)
         .setMessage(getString(R.string.delete_team_message, resolveTeamName(team)))
         .setNegativeButton(android.R.string.cancel, null)
         .setPositiveButton(R.string.team_manage_delete) { _, _ -> deleteTeam(team) }
@@ -107,14 +92,14 @@ private fun TeamsFragment.deleteTeam(team: TeamDocument) {
         val result = repository.archiveTeam(base, credentials, sessionCookie, teamId, communityId)
         if (!isAdded) return@launch
         result.onSuccess {
-            Toast.makeText(requireContext(), R.string.delete_team_success, Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), if (isEnterpriseMode) R.string.enterprise_delete_success else R.string.delete_team_success, Toast.LENGTH_SHORT).show()
             if (teamId == selectedTeamId) {
                 selectedTeamId = null
                 setSelectedItem(null, null)
             }
             reloadTeams()
         }.onFailure {
-            Toast.makeText(requireContext(), R.string.delete_team_error, Toast.LENGTH_LONG).show()
+            Toast.makeText(requireContext(), if (isEnterpriseMode) R.string.enterprise_delete_error else R.string.delete_team_error, Toast.LENGTH_LONG).show()
         }
     }
 }

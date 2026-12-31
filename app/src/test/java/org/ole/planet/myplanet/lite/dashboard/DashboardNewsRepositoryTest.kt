@@ -3,6 +3,7 @@ package org.ole.planet.myplanet.lite.dashboard
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import java.io.IOException
+import kotlin.io.path.createTempDirectory
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
@@ -11,6 +12,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -27,7 +29,6 @@ class DashboardNewsRepositoryTest {
         repository = DashboardNewsRepository(
             client = OkHttpClient.Builder().build(),
             moshi = Moshi.Builder().addLast(KotlinJsonAdapterFactory()).build(),
-            /* using default dispatcher */
         )
     }
 
@@ -182,6 +183,66 @@ class DashboardNewsRepositoryTest {
     }
 
     @Test
+    fun `fetchNews asks the server only for the fields the feed uses`() = runTest {
+        mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody("{\"docs\":[]}"))
+
+        repository.fetchNews(mockWebServer.url("/").toString(), null, feedQuery())
+
+        val bodyStr = mockWebServer.takeRequest().body.readUtf8()
+        assertTrue(bodyStr.contains("\"fields\":["))
+        assertTrue(bodyStr.contains("\"user.name\""))
+        assertTrue(bodyStr.contains("\"message\""))
+    }
+
+    @Test
+    fun `cacheable first page is cached and read back`() = runTest {
+        val cachingRepository = cachingRepository()
+        val baseUrl = mockWebServer.url("/").toString()
+        mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody(FEED_BODY))
+
+        assertNull(cachingRepository.readCachedFirstPage(baseUrl, feedQuery(cacheable = true)))
+        assertTrue(cachingRepository.fetchNews(baseUrl, null, feedQuery(cacheable = true)).isSuccess)
+
+        val cached = cachingRepository.readCachedFirstPage(baseUrl, feedQuery(cacheable = true))
+        assertNotNull(cached)
+        assertEquals(listOf("post1"), cached!!.items.map { it.id })
+        assertEquals(1, cached.commentCounts["post1"])
+    }
+
+    @Test
+    fun `non cacheable feeds and later pages are not cached`() = runTest {
+        val cachingRepository = cachingRepository()
+        val baseUrl = mockWebServer.url("/").toString()
+        mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody(FEED_BODY))
+        mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody(FEED_BODY))
+
+        cachingRepository.fetchNews(baseUrl, null, feedQuery(cacheable = false))
+        cachingRepository.fetchNews(baseUrl, null, feedQuery(cacheable = true, skip = 10))
+
+        assertNull(cachingRepository.readCachedFirstPage(baseUrl, feedQuery(cacheable = false)))
+        assertNull(cachingRepository.readCachedFirstPage(baseUrl, feedQuery(cacheable = true)))
+    }
+
+    private fun cachingRepository() =
+        DashboardNewsRepository(
+            client = OkHttpClient.Builder().build(),
+            moshi = Moshi.Builder().addLast(KotlinJsonAdapterFactory()).build(),
+            cacheDir = createTempDirectory("feed-cache").toFile().apply { deleteOnExit() },
+        )
+
+    private fun feedQuery(
+        cacheable: Boolean = false,
+        skip: Int = 0,
+    ) = DashboardNewsRepository.NewsQuery(
+        skip = skip,
+        bookmark = null,
+        limit = 100,
+        createdOn = "planet",
+        parentCode = "parent",
+        cacheable = cacheable,
+    )
+
+    @Test
     fun `fetchComments returns failure when baseUrl is empty`() = runTest {
         val result = repository.fetchComments(
             baseUrl = "",
@@ -273,5 +334,10 @@ class DashboardNewsRepositoryTest {
         assertTrue(comments.all { it.replyTo == "post123" })
         assertEquals("doc1", comments[0].id)
         assertEquals("doc3", comments[1].id)
+    }
+
+    private companion object {
+        const val FEED_BODY =
+            """{"docs":[{"_id":"post1","message":"Hello","time":2},{"_id":"reply1","replyTo":"post1","time":1}],"bookmark":"b"}"""
     }
 }

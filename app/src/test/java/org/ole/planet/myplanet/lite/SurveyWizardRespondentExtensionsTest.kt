@@ -78,7 +78,6 @@ class SurveyWizardRespondentExtensionsTest {
     fun testParseBirthDateIso() {
         val fragment = SurveyWizardFragment()
 
-        // 2000-01-01 -> 946684800000
         val timestamp = fragment.parseBirthDateIso("2000-01-01")
         assertEquals(946684800000L, timestamp)
 

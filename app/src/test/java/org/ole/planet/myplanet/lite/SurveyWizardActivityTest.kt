@@ -31,7 +31,6 @@ class SurveyWizardActivityTest {
         try {
             MlKitContext.initializeIfNeeded(context)
         } catch (e: Exception) {
-            // Ignore if already initialized
         }
     }
     @After
@@ -59,10 +58,8 @@ class SurveyWizardActivityTest {
         val controller = Robolectric.buildActivity(SurveyWizardActivity::class.java, intent)
         val activity = controller.create().start().resume().visible().get()
         assertFalse(activity.isFinishing)
-        // Verify toolbar setup
         val toolbar: MaterialToolbar = activity.findViewById(R.id.surveyWizardToolbar)
         assertNotNull(toolbar)
-        // Verify fragment was added
         val fragment: Fragment? = activity.supportFragmentManager.findFragmentById(R.id.surveyWizardFragmentContainer)
         assertNotNull(fragment)
         assertTrue(fragment is SurveyWizardFragment)
@@ -83,7 +80,6 @@ class SurveyWizardActivityTest {
         assertTrue(intent.hasExtra(SurveyWizardActivity.EXTRA_DOCUMENT))
         val extraDoc = IntentCompat.getSerializableExtra(intent, SurveyWizardActivity.EXTRA_DOCUMENT, SurveyDocument::class.java)!!
         assertEquals("survey123", extraDoc.id)
-        // Use reflection to get private constants for testing
         assertEquals("team1", intent.getStringExtra("extra_team_id"))
         assertEquals("Test Team", intent.getStringExtra("extra_team_name"))
         assertEquals("course1", intent.getStringExtra("extra_course_id"))

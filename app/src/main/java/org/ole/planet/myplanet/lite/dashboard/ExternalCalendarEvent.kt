@@ -7,7 +7,6 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import org.ole.planet.myplanet.lite.TeamCalendarEvent
 
-/** Read-only occurrence from an external calendar. End timestamps are exclusive. */
 internal data class ExternalCalendarEvent(
     val id: String,
     val title: String,

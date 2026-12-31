@@ -1,9 +1,3 @@
-/*
-Author: Walfre López Prado
-Email: loppra@plataformasinformaticas.com
-Creation date: 2026-08-09
- */
-
 package org.ole.planet.myplanet.lite.dashboard
 
 import com.squareup.moshi.Json
@@ -139,10 +133,6 @@ suspend fun DashboardCoursesRepository.leaveCourseImpl(
     courseId: String,
 ): Result<Unit> = updateShelfCourseIds(baseUrl, credentials, courseId) { ids -> ids.filter { it != courseId } }
 
-/**
- * Changes only `courseIds` on the user's shelf. The whole document is read and written back, so
- * `resourceIds`, `meetupIds`, `myTeamIds` and any other field Planet keeps there survive.
- */
 private suspend fun DashboardCoursesRepository.updateShelfCourseIds(
     baseUrl: String,
     credentials: StoredCredentials,

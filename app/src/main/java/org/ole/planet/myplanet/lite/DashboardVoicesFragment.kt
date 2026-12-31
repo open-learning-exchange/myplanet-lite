@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2025-12-12
- */
-
 package org.ole.planet.myplanet.lite
 
 import android.app.Activity
@@ -18,6 +12,7 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import io.noties.markwon.Markwon
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -37,8 +32,10 @@ import org.ole.planet.myplanet.lite.profile.ProfileCredentialsStore
 import org.ole.planet.myplanet.lite.profile.StoredCredentials
 import org.ole.planet.myplanet.lite.profile.UserProfile
 import org.ole.planet.myplanet.lite.profile.UserProfileDatabase
+import org.ole.planet.myplanet.lite.util.RelativeTimeRefresher
 
 class DashboardVoicesFragment : Fragment(R.layout.fragment_dashboard_voices) {
+    private lateinit var refreshLayout: SwipeRefreshLayout
     private lateinit var recyclerView: RecyclerView
     private lateinit var loadingView: View
     private lateinit var emptyView: TextView
@@ -62,8 +59,12 @@ class DashboardVoicesFragment : Fragment(R.layout.fragment_dashboard_voices) {
         ) { result ->
             if (result.resultCode == Activity.RESULT_OK) {
                 val deletedId = result.data?.getStringExtra(DashboardPostDetailActivity.EXTRA_DELETED_POST_ID)
+                val repliedId = result.data?.getStringExtra(DashboardPostDetailActivity.EXTRA_POST_ID)
                 if (deletedId != null) {
                     handlePostDeleted(deletedId)
+                } else if (repliedId != null) {
+                    val count = result.data?.getIntExtra(DashboardPostDetailActivity.EXTRA_COMMENT_COUNT, 0) ?: 0
+                    applyCommentCount(repliedId, count)
                 } else {
                     if (::recyclerView.isInitialized) {
                         recyclerView.post { recyclerView.scrollToPosition(0) }
@@ -73,11 +74,13 @@ class DashboardVoicesFragment : Fragment(R.layout.fragment_dashboard_voices) {
             }
         }
 
-    private val repository =
+    private val repository by lazy {
         DashboardNewsRepository(
             client = SharedBitmapDependencies.client,
             moshi = AuthDependencies.moshi,
+            cacheDir = requireContext().applicationContext.cacheDir,
         )
+    }
     private val actionsRepository = DashboardNewsActionsRepository(AuthDependencies.client, AuthDependencies.moshi, Dispatchers.IO)
     private val itemMapper by lazy { DashboardNewsItemMapper(requireContext()) }
     private val navigator by lazy { DashboardVoicesNavigator(this, createVoiceLauncher, postDetailLauncher) }
@@ -105,6 +108,7 @@ class DashboardVoicesFragment : Fragment(R.layout.fragment_dashboard_voices) {
     private var initJob: kotlinx.coroutines.Job? = null
     private var fetchJob: kotlinx.coroutines.Job? = null
     private var isLoading = false
+    private var showingCachedPage = false
     private var hasMore = true
     private var nextSkip = 0
     private var nextBookmark: String? = null
@@ -129,6 +133,8 @@ class DashboardVoicesFragment : Fragment(R.layout.fragment_dashboard_voices) {
     }
 
     private fun setupViews(view: View) {
+        refreshLayout = view.findViewById(R.id.postsRefresh)
+        refreshLayout.setOnRefreshListener { refreshFeed() }
         recyclerView = view.findViewById(R.id.postsRecyclerView)
         loadingView = view.findViewById(R.id.postsLoading)
         emptyView = view.findViewById(R.id.postsEmptyView)
@@ -158,39 +164,35 @@ class DashboardVoicesFragment : Fragment(R.layout.fragment_dashboard_voices) {
                 onEditClicked = ::openEditVoice,
                 onAuthorClicked = ::openTeamMemberProfile,
             )
+        viewLifecycleOwner.lifecycle.addObserver(RelativeTimeRefresher(requireContext(), adapter))
     }
 
     private fun setupObserversAndLoadInitial() {
         initJob?.cancel()
-        initJob =
-            viewLifecycleOwner.lifecycleScope.launch {
-                initializeSession()
-                val profile = loadCurrentUserProfile()
-                currentUsername = profile?.username
-                isUserAdmin = profile?.isUserAdmin == true
-                val currentBaseUrl = baseUrl
-                if (currentBaseUrl.isNullOrEmpty()) {
-                    showEmptyState(R.string.dashboard_voices_no_server)
-                    updateLoadingVisibility()
-                    return@launch
-                }
-                avatarLoader = DashboardAvatarLoader(currentBaseUrl, sessionCookie, credentials, viewLifecycleOwner.lifecycleScope)
-                avatarUpdateListener =
-                    AvatarUpdateNotifier.register(
-                        AvatarUpdateNotifier.Listener { username ->
-                            handleAvatarUpdated(username)
-                        },
-                    )
-                postImageLoader = DashboardPostImageLoader(currentBaseUrl, sessionCookie, viewLifecycleOwner.lifecycleScope)
-                postShareHelper =
-                    PostShareHelper(
-                        requireContext().applicationContext,
-                        { currentBaseUrl },
-                        { sessionCookie },
-                        { serverCode ?: Uri.parse(currentBaseUrl).host },
-                    )
-                loadInitial()
+        initJob = viewLifecycleOwner.lifecycleScope.launch {
+            initializeSession()
+            val profile = loadCurrentUserProfile()
+            currentUsername = profile?.username
+            isUserAdmin = profile?.isUserAdmin == true
+            val currentBaseUrl = baseUrl
+            if (currentBaseUrl.isNullOrEmpty()) {
+                showEmptyState(R.string.dashboard_voices_no_server)
+                updateLoadingVisibility()
+                return@launch
             }
+            avatarLoader = DashboardAvatarLoader(currentBaseUrl, sessionCookie, credentials, viewLifecycleOwner.lifecycleScope)
+            avatarUpdateListener = AvatarUpdateNotifier.register { username ->
+                handleAvatarUpdated(username)
+            }
+            postImageLoader = DashboardPostImageLoader(currentBaseUrl, sessionCookie, viewLifecycleOwner.lifecycleScope)
+            postShareHelper = PostShareHelper(
+                requireContext().applicationContext,
+                { currentBaseUrl },
+                { sessionCookie },
+                { serverCode ?: Uri.parse(currentBaseUrl).host },
+                )
+            loadInitial()
+        }
     }
 
     override fun onDestroyView() {
@@ -238,7 +240,23 @@ class DashboardVoicesFragment : Fragment(R.layout.fragment_dashboard_voices) {
         nextSkip = 0
         nextBookmark = null
         commentCounts.clear()
+        showingCachedPage = false
         currentEmptyMessage = R.string.dashboard_voices_empty
+        loadMore(pageSize)
+    }
+
+    @androidx.annotation.VisibleForTesting
+    internal fun refreshFeed() {
+        if (baseUrl.isNullOrEmpty()) {
+            refreshLayout.isRefreshing = false
+            return
+        }
+        fetchJob?.cancel()
+        isLoading = false
+        hasMore = true
+        nextSkip = 0
+        nextBookmark = null
+        showingCachedPage = items.isNotEmpty()
         loadMore(pageSize)
     }
 
@@ -256,6 +274,9 @@ class DashboardVoicesFragment : Fragment(R.layout.fragment_dashboard_voices) {
                 var accumulatedPosts = 0
                 var shouldContinue = true
                 val fetchLimit = maxOf(pageSize * 5, 100)
+                if (nextSkip == 0 && nextBookmark == null && items.isEmpty()) {
+                    showCachedFirstPage(base, fetchLimit)
+                }
                 while (shouldContinue) {
                     val addedPosts = fetchNextBatch(base, fetchLimit)
                     if (addedPosts < 0) {
@@ -269,24 +290,38 @@ class DashboardVoicesFragment : Fragment(R.layout.fragment_dashboard_voices) {
             }
     }
 
+    private fun buildQuery(fetchLimit: Int) = DashboardNewsRepository.NewsQuery(
+        skip = nextSkip,
+        bookmark = nextBookmark,
+        limit = fetchLimit,
+        createdOn = serverCode,
+        parentCode = serverParentCode,
+        teamName = teamName,
+        enterpriseId = enterpriseId,
+        cacheable = teamName.isNullOrBlank() && teamId.isNullOrBlank() && enterpriseId.isNullOrBlank()
+    )
+
+    private suspend fun showCachedFirstPage(base: String, fetchLimit: Int) {
+        val cached = repository.readCachedFirstPage(base, buildQuery(fetchLimit)) ?: return
+        if (items.isNotEmpty() || cached.items.isEmpty()) return
+        cached.commentCounts.forEach { (parentId, count) -> commentCounts[parentId] = count }
+        val mapped = cached.items.mapNotNull { document ->
+            val id = document.id ?: return@mapNotNull null
+            itemMapper.map(document, commentCounts[id] ?: 0, sessionCookie, currentUsername, isUserAdmin)
+        }
+        if (mapped.isEmpty()) return
+        items.addAll(mapped)
+        showingCachedPage = true
+        emptyView.isVisible = false
+        adapter.submitList(items.toList())
+        updateLoadingVisibility()
+    }
+
     private suspend fun fetchNextBatch(
         base: String,
         fetchLimit: Int,
     ): Int {
-        val result =
-            repository.fetchNews(
-                base,
-                sessionCookie,
-                DashboardNewsRepository.NewsQuery(
-                    skip = nextSkip,
-                    bookmark = nextBookmark,
-                    limit = fetchLimit,
-                    createdOn = serverCode,
-                    parentCode = serverParentCode,
-                    teamName = teamName,
-                    enterpriseId = enterpriseId,
-                ),
-            )
+        val result = repository.fetchNews(base, sessionCookie, buildQuery(fetchLimit))
         return result.fold(
             onSuccess = { page ->
                 handlePage(page)
@@ -296,6 +331,15 @@ class DashboardVoicesFragment : Fragment(R.layout.fragment_dashboard_voices) {
                 -1
             },
         )
+    }
+
+    @androidx.annotation.VisibleForTesting
+    internal fun applyCommentCount(postId: String, count: Int) {
+        commentCounts[postId] = count
+        val index = items.indexOfFirst { it.id == postId }
+        if (index < 0 || items[index].commentCount == count) return
+        items[index] = items[index].copy(commentCount = count)
+        adapter.submitList(items.toList())
     }
 
     private fun updateCommentCounts(page: NewsPage): Boolean {
@@ -320,10 +364,16 @@ class DashboardVoicesFragment : Fragment(R.layout.fragment_dashboard_voices) {
     }
 
     private fun handlePage(page: NewsPage): Int {
+        val replacingCachedPage = showingCachedPage
+        if (replacingCachedPage) {
+            showingCachedPage = false
+            items.clear()
+            commentCounts.clear()
+        }
         nextSkip += page.consumed
         nextBookmark = page.bookmark
         hasMore = page.hasMore && (page.consumed > 0 || !nextBookmark.isNullOrEmpty())
-        var shouldUpdateAdapter = updateCommentCounts(page)
+        var shouldUpdateAdapter = updateCommentCounts(page) || replacingCachedPage
         var newPostsCount = 0
         val mapped =
             page.items.mapNotNull { document ->
@@ -409,7 +459,8 @@ class DashboardVoicesFragment : Fragment(R.layout.fragment_dashboard_voices) {
     }
 
     private fun updateLoadingVisibility() {
-        loadingView.isVisible = isLoading && items.isEmpty()
+        if (!isLoading) refreshLayout.isRefreshing = false
+        loadingView.isVisible = isLoading && items.isEmpty() && !refreshLayout.isRefreshing
         if (!isLoading && items.isEmpty() && currentEmptyMessage != 0) {
             emptyView.isVisible = true
             emptyView.setText(currentEmptyMessage)
@@ -437,7 +488,7 @@ class DashboardVoicesFragment : Fragment(R.layout.fragment_dashboard_voices) {
     private suspend fun loadCurrentUserProfile(): UserProfile? {
         val context = requireContext().applicationContext
         return withContext(Dispatchers.IO) {
-            UserProfileDatabase.getInstance(context).getProfile()
+            UserProfileDatabase.getInstance(context).getProfile(includeLargeFields = false)
         }
     }
 

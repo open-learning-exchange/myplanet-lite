@@ -204,7 +204,8 @@ class DashboardSurveysRepositoryTest {
                       "correctChoice": [],
                       "choices": [],
                       "hasOtherOption": false,
-                      "scaleMax": "5"
+                      "scaleMax": "5",
+                      "scaleLabels": ["Bad", "", "", "", "Great"]
                     }
                   ]
                 }
@@ -229,6 +230,7 @@ class DashboardSurveysRepositoryTest {
         assertEquals(0, survey.totalMarks)
         assertEquals(null, survey.questions?.single()?.marks)
         assertEquals(5, survey.questions?.single()?.scaleMax)
+        assertEquals(listOf("Bad", "", "", "", "Great"), survey.questions?.single()?.scaleLabels)
     }
 
     @Test
@@ -331,9 +333,7 @@ class DashboardSurveysRepositoryTest {
     fun await_onCancellation_cancelsCall() = runTest {
         val mockCall = mock<Call>()
 
-        // Suspend indefinitely on enqueue to allow cancellation
         doAnswer {
-            // Do not invoke callback to keep coroutine suspended
             null
         }.`when`(mockCall).enqueue(any())
 
@@ -341,10 +341,8 @@ class DashboardSurveysRepositoryTest {
             mockCall.await()
         }
 
-        // Wait for coroutine to start and suspend
         delay(10)
 
-        // Cancel the job, triggering invokeOnCancellation
         job.cancel()
         job.join()
 
@@ -356,12 +354,9 @@ class DashboardSurveysRepositoryTest {
     fun await_onCancellation_ignoresCancelException() = runTest {
         val mockCall = mock<Call>()
 
-        // Setup cancel() to throw an exception to test the catch block
         doThrow(kotlinx.coroutines.CancellationException("Cancel failed")).`when`(mockCall).cancel()
 
-        // Suspend indefinitely on enqueue to allow cancellation
         doAnswer {
-            // Do not invoke callback to keep coroutine suspended
             null
         }.`when`(mockCall).enqueue(any())
 
@@ -369,14 +364,11 @@ class DashboardSurveysRepositoryTest {
             mockCall.await()
         }
 
-        // Wait for coroutine to start and suspend
         delay(10)
 
-        // Cancel the job, triggering invokeOnCancellation
         job.cancel()
         job.join()
 
-        // The test passes if no exception is thrown up, meaning the catch block worked
         assertTrue(job.isCancelled)
     }
 
@@ -398,8 +390,6 @@ class DashboardSurveysRepositoryTest {
         job.cancel()
         job.join()
 
-        // Simulate OkHttp failing after cancellation has already occurred
-        // The onFailure should just return and not throw or crash
         capturedCallback.onFailure(mockCall, IOException("Late failure"))
 
         assertTrue(job.isCancelled)

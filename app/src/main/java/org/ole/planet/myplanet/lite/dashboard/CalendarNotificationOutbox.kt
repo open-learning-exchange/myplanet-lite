@@ -19,7 +19,6 @@ import org.ole.planet.myplanet.lite.auth.AuthDependencies
 import org.ole.planet.myplanet.lite.profile.StoredCredentials
 import org.ole.planet.myplanet.lite.util.SecurePreferencesProvider
 
-/** Persists only notification work. Event updates are never retried by this outbox. */
 internal class CalendarNotificationOutbox(
     context: Context,
     client: OkHttpClient = AuthDependencies.client,
@@ -45,7 +44,7 @@ internal class CalendarNotificationOutbox(
         worker.launch {
             try { retry(base, credentials, cookie) }
             catch (cancelled: CancellationException) { throw cancelled }
-            catch (_: Exception) { /* Keep pending work without affecting the saved event. */ }
+            catch (_: Exception) { }
         }
     }
 
@@ -72,7 +71,6 @@ internal class CalendarNotificationOutbox(
                         val original = documents[id] ?: continue
                         if (row.optBoolean("ok") && row.optString("rev").isNotBlank()) accepted += id
                         else if (row.optString("error") == "conflict") {
-                            // A prior request may have succeeded before its response was lost.
                             val url = root.toHttpUrl().newBuilder().addPathSegment("notifications").addPathSegment(id).build()
                             val existing = transport.request(url.toString(), null, credentials, cookie)
                             if (listOf("_id", "user", "item", "message", "link", "time").all {
@@ -85,7 +83,7 @@ internal class CalendarNotificationOutbox(
                     job.put("docs", remaining)
                     update(key, job, remove = remaining.length() == 0)
                 } catch (cancelled: CancellationException) { throw cancelled }
-                catch (_: Exception) { /* Keep this notification job for the next explicit retry or calendar load. */ }
+                catch (_: Exception) { }
             }
             pending(base, credentials.username)
         }

@@ -1,19 +1,19 @@
 [versions]
 [libraries]
-androidx-activity = { group = "androidx.activity", name = "activity", version = "1.13.0" }
+androidx-activity = { group = "androidx.activity", name = "activity", version = "1.13.1" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version = "1.8.0" }
 androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version = "2.2.2" }
-androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version = "1.19.1" }
+androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version = "1.20.0" }
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version = "3.7.0" }
 androidx-espresso-intents = { group = "androidx.test.espresso", name = "espresso-intents", version = "3.7.0" }
-androidx-fragment-ktx = { module = "androidx.fragment:fragment-ktx", version = "1.9.1" }
-androidx-fragment-testing = { module = "androidx.fragment:fragment-testing", version = "1.9.1" }
+androidx-fragment-ktx = { module = "androidx.fragment:fragment-ktx", version = "1.9.2" }
+androidx-fragment-testing = { module = "androidx.fragment:fragment-testing", version = "1.9.2" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version = "1.3.0" }
 androidx-lifecycle-runtime-ktx = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version = "2.11.1" }
-androidx-media3-exoplayer = { module = "androidx.media3:media3-exoplayer", version = "1.11.1" }
-androidx-media3-ui = { module = "androidx.media3:media3-ui", version = "1.11.1" }
-androidx-media3-transformer = { module = "androidx.media3:media3-transformer", version = "1.11.1" }
-androidx-media3-effect = { module = "androidx.media3:media3-effect", version = "1.11.1" }
+androidx-media3-exoplayer = { module = "androidx.media3:media3-exoplayer", version = "1.11.2" }
+androidx-media3-ui = { module = "androidx.media3:media3-ui", version = "1.11.2" }
+androidx-media3-transformer = { module = "androidx.media3:media3-transformer", version = "1.11.2" }
+androidx-media3-effect = { module = "androidx.media3:media3-effect", version = "1.11.2" }
 androidx-security-crypto = { group = "androidx.security", name = "security-crypto", version = "1.1.0" }
 androidx-swiperefreshlayout = { module = "androidx.swiperefreshlayout:swiperefreshlayout", version = "1.2.0" }
 androidx-test-core = { group = "androidx.test", name = "core", version = "1.7.0" }
@@ -27,7 +27,7 @@ core = { module = "io.noties.markwon:core", version = "4.6.2" }
 core-ktx = { group = "androidx.test", name = "core-ktx", version = "1.7.0" }
 ext-tables = { module = "io.noties.markwon:ext-tables", version = "4.6.2" }
 glide = { module = "com.github.bumptech.glide:glide", version = "5.0.10" }
-json = { group = "org.json", name = "json", version = "20260814" }
+json = { group = "org.json", name = "json", version = "20261213" }
 junit = { group = "junit", name = "junit", version = "4.13.2" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version = "1.11.0" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version = "1.11.0" }

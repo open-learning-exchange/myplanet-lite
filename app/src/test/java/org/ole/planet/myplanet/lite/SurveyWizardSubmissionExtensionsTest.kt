@@ -39,13 +39,10 @@ class SurveyWizardSubmissionExtensionsTest {
 
     @Test
     fun testNormalizeCorrectChoice() {
-        // String
         assertEquals(listOf("correct"), fragment.normalizeCorrectChoice("correct"))
 
-        // List of strings
         assertEquals(listOf("c1", "c2"), fragment.normalizeCorrectChoice(listOf("c1", "c2")))
 
-        // List of maps
         val mapsList = listOf(
             mapOf("id" to "id1"),
             mapOf("_id" to "id2"),
@@ -55,23 +52,19 @@ class SurveyWizardSubmissionExtensionsTest {
 
         assertEquals(listOf("id1", "id2", "text1"), fragment.normalizeCorrectChoice(mapsList))
 
-        // Null
         assertEquals(emptyList<String>(), fragment.normalizeCorrectChoice(null))
 
-        // Other type
         assertEquals(listOf("123"), fragment.normalizeCorrectChoice(123))
     }
 
     @Test
     fun testIsTextInputCorrect() {
-        // Blank correct text, answer must be not blank
         assertTrue(fragment.isTextInputCorrect(emptyList(), SurveyAnswer.Text("hello")))
         assertTrue(fragment.isTextInputCorrect(listOf(" "), SurveyAnswer.Text("hello")))
         assertFalse(fragment.isTextInputCorrect(emptyList(), SurveyAnswer.Text("   ")))
         assertFalse(fragment.isTextInputCorrect(emptyList(), null))
-        assertFalse(fragment.isTextInputCorrect(emptyList(), SurveyAnswer.Rating(5))) // wrong type
+        assertFalse(fragment.isTextInputCorrect(emptyList(), SurveyAnswer.Rating(5)))
 
-        // Correct text specified
         assertTrue(fragment.isTextInputCorrect(listOf("correct"), SurveyAnswer.Text("correct")))
         assertTrue(fragment.isTextInputCorrect(listOf("correct"), SurveyAnswer.Text("CORRECT")))
         assertTrue(fragment.isTextInputCorrect(listOf("correct"), SurveyAnswer.Text(" correct ")))
@@ -115,7 +108,7 @@ class SurveyWizardSubmissionExtensionsTest {
         val answerWithOther = SurveyAnswer.MultipleChoice(
             listOf(
                 SelectedOption(id = "id1", text = "t1"),
-                SelectedOption(id = "id2", text = "t2", isOther = true) // Filtered out
+                SelectedOption(id = "id2", text = "t2", isOther = true)
             )
         )
         assertFalse(fragment.isSelectMultipleInputCorrect(correctIds, answerWithOther))
@@ -123,23 +116,18 @@ class SurveyWizardSubmissionExtensionsTest {
 
     @Test
     fun testIsSelectInputCorrect() {
-        // correctIds is not empty
         val correctIds = listOf("id1")
         val choiceTextToId = mapOf("text2" to "id2", "text1" to "id1")
 
-        // With id
         val answerWithId = SurveyAnswer.SingleChoice(SelectedOption(id = "id1", text = "t1"))
         assertTrue(fragment.isSelectInputCorrect(correctIds, emptyList(), choiceTextToId, answerWithId))
 
-        // With bad id but id present
         val answerWithBadId = SurveyAnswer.SingleChoice(SelectedOption(id = "id2", text = "t2"))
         assertFalse(fragment.isSelectInputCorrect(correctIds, emptyList(), choiceTextToId, answerWithBadId))
 
-        // Without id but text matching
         val answerWithTextMatching = SurveyAnswer.SingleChoice(SelectedOption(id = null, text = "text1"))
         assertTrue(fragment.isSelectInputCorrect(correctIds, emptyList(), choiceTextToId, answerWithTextMatching))
 
-        // correctIds is empty, check correctTexts
         val correctTexts = listOf("text1")
         val answerText = SurveyAnswer.SingleChoice(SelectedOption(id = "id1", text = "TEXT1"))
         assertTrue(fragment.isSelectInputCorrect(emptyList(), correctTexts, emptyMap(), answerText))

@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2026-12-11
- */
-
 package org.ole.planet.myplanet.lite
 
 import android.widget.RadioGroup
@@ -21,7 +15,6 @@ import org.ole.planet.myplanet.lite.dashboard.FeedbackInput
 import org.ole.planet.myplanet.lite.dashboard.FeedbackRepository
 import org.ole.planet.myplanet.lite.profile.ProfileCredentialsStore
 
-/** Opens the feedback form from a dashboard drawer; [screen] becomes the feedback's `url`. */
 internal fun AppCompatActivity.showFeedbackDialog(screen: String) {
     val view = layoutInflater.inflate(R.layout.dialog_feedback, null)
     val typeGroup = view.findViewById<RadioGroup>(R.id.feedbackTypeGroup)

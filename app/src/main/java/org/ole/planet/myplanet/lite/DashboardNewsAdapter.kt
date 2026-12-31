@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2026-08-09
- */
-
 package org.ole.planet.myplanet.lite
 
 import android.icu.text.CompactDecimalFormat
@@ -15,11 +9,14 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.core.view.isVisible
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import io.noties.markwon.Markwon
+import org.ole.planet.myplanet.lite.util.DateUtils
 import org.ole.planet.myplanet.lite.util.DiffUtils
+import org.ole.planet.myplanet.lite.util.RelativeTimeRefresher
 import java.util.Locale
 
 internal class DashboardNewsAdapter(
@@ -51,6 +48,14 @@ internal class DashboardNewsAdapter(
 
     override fun onBindViewHolder(holder: DashboardNewsViewHolder, position: Int) {
         holder.bind(getItem(position))
+    }
+
+    override fun onBindViewHolder(holder: DashboardNewsViewHolder, position: Int, payloads: MutableList<Any>) {
+        if (RelativeTimeRefresher.isTimeOnly(payloads)) {
+            holder.bindTime(getItem(position))
+        } else {
+            super.onBindViewHolder(holder, position, payloads)
+        }
     }
 
     private var usernameIndex: Map<String, List<Int>> = emptyMap()
@@ -117,7 +122,13 @@ internal object DashboardVoicesRecyclerBinder {
                 onEditClicked,
                 onAuthorClicked,
             )
-        recyclerView.layoutManager = LinearLayoutManager(recyclerView.context)
+        val spanCount = recyclerView.resources.getInteger(R.integer.dashboard_voices_span_count)
+        if (spanCount > 1) {
+            recyclerView.layoutManager = GridLayoutManager(recyclerView.context, spanCount)
+            recyclerView.addItemDecoration(VoicesGridSpacingDecoration(spanCount))
+        } else {
+            recyclerView.layoutManager = LinearLayoutManager(recyclerView.context)
+        }
         recyclerView.adapter = adapter
         recyclerView.addOnScrollListener(loadMoreListener(shouldLoadMore, loadMore))
         return adapter
@@ -166,12 +177,14 @@ internal class DashboardNewsViewHolder(
     private val commentsIconView: ImageView = view.findViewById(R.id.postCommentsIcon)
     private val commentsContainer: View = view.findViewById(R.id.postCommentsContainer)
     private val editAction: View = view.findViewById(R.id.postActionEdit)
+    private val editDivider: View = view.findViewById(R.id.postActionEditDivider)
     private val deleteAction: View = view.findViewById(R.id.postActionDelete)
+    private val deleteDivider: View = view.findViewById(R.id.postActionDeleteDivider)
     private val shareAction: View = view.findViewById(R.id.postActionShare)
 
     fun bind(item: DashboardNewsItem) {
         authorView.text = item.author
-        metadataView.text = item.metadata
+        bindTime(item)
         bindMessage(item)
         avatarBinder(avatarView, item.username, item.hasAvatar)
         avatarView.setOnClickListener { onAuthorClicked(item) }
@@ -183,6 +196,11 @@ internal class DashboardNewsViewHolder(
         commentCountView.setOnClickListener { onPostClicked(item) }
         commentsContainer.setOnClickListener { onPostClicked(item) }
         bindActions(item)
+    }
+
+    fun bindTime(item: DashboardNewsItem) {
+        val relativeTime = DateUtils.formatRelativeTime(itemView.context, item.timestamp)
+        metadataView.text = DateUtils.buildMetadata(item.username, relativeTime)
     }
 
     private fun bindMessage(item: DashboardNewsItem) {
@@ -198,6 +216,10 @@ internal class DashboardNewsViewHolder(
     }
 
     private fun bindActions(item: DashboardNewsItem) {
+        editAction.isVisible = item.canEdit
+        editDivider.isVisible = item.canEdit
+        deleteAction.isVisible = item.canDelete
+        deleteDivider.isVisible = item.canDelete
         setupAction(editAction, item.canEdit) { onEditClicked(item) }
         setupAction(deleteAction, item.canDelete) { onDeleteClicked(item) }
         setupAction(shareAction, item.canShare) { onShareClicked(item) }

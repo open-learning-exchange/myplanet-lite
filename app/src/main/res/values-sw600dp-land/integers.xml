@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <integer name="dashboard_voices_span_count">2</integer>
+    <integer name="dashboard_courses_span_count">4</integer>
+    <integer name="dashboard_resources_span_count">3</integer>
+</resources>

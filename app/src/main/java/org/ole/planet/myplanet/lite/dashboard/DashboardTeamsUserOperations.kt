@@ -1,9 +1,3 @@
-/*
-Author: Walfre López Prado
-Email: loppra@plataformasinformaticas.com
-Creation date: 2026-08-09
- */
-
 package org.ole.planet.myplanet.lite.dashboard
 
 import com.squareup.moshi.Moshi

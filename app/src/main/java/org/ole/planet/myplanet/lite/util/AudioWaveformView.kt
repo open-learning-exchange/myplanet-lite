@@ -19,21 +19,21 @@ class AudioWaveformView @JvmOverloads constructor(
     private var selectionEnd: Float = 1f
 
     private val basePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#E0E0E0") // Light grey for background
+        color = Color.parseColor("#E0E0E0")
         strokeWidth = 3f
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
     }
 
     private val selectedPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#90CAF9") // Light blue for selected range
+        color = Color.parseColor("#90CAF9")
         strokeWidth = 3f
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
     }
 
     private val progressPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#1E88E5") // Darker blue for progress
+        color = Color.parseColor("#1E88E5")
         strokeWidth = 3f
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND

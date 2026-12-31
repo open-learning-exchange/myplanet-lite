@@ -33,7 +33,6 @@ class DashboardOfflineSurveyStoreTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val testDispatcher = UnconfinedTestDispatcher()
         store = DashboardOfflineSurveyStore.getInstance(context, testDispatcher)
-        // Clear db before test
         store.writableDatabase.delete("surveys", null, null)
     }
 

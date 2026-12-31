@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2025-12-12
- */
-
 package org.ole.planet.myplanet.lite
 
 import com.squareup.moshi.Json

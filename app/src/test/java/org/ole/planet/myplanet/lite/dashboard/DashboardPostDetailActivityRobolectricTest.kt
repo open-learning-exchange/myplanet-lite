@@ -10,6 +10,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.PrintStream
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import org.junit.After
 import org.junit.AfterClass
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -23,6 +24,7 @@ import org.ole.planet.myplanet.lite.util.SecurePreferencesProvider
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows
+import org.robolectric.android.controller.ActivityController
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -40,6 +42,7 @@ class DashboardPostDetailActivityRobolectricTest {
     }
 
     private lateinit var context: Context
+    private val controllers = mutableListOf<ActivityController<DashboardPostDetailActivity>>()
 
     @Before
     fun setup() {
@@ -49,6 +52,13 @@ class DashboardPostDetailActivityRobolectricTest {
         ProfileCredentialsStore.setSessionCredentials(StoredCredentials("test", "testpass"))
         SecurePreferencesProvider.injectedPreferences =
             org.mockito.Mockito.mock(android.content.SharedPreferences::class.java)
+    }
+
+    @After
+    fun tearDown() {
+        controllers.forEach { it.pause().stop().destroy() }
+        controllers.clear()
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
     }
 
     @Test
@@ -158,6 +168,18 @@ class DashboardPostDetailActivityRobolectricTest {
         assertEquals("hello", input.text.toString())
     }
 
+    @Test
+    fun `publishCommentCount returns the voice id and its count to the feed`() {
+        val activity = buildReplyEnabledActivity()
+
+        activity.publishCommentCount(3)
+
+        val shadow = Shadows.shadowOf(activity)
+        assertEquals(android.app.Activity.RESULT_OK, shadow.resultCode)
+        assertEquals("post-1", shadow.resultIntent.getStringExtra(DashboardPostDetailActivity.EXTRA_POST_ID))
+        assertEquals(3, shadow.resultIntent.getIntExtra(DashboardPostDetailActivity.EXTRA_COMMENT_COUNT, 0))
+    }
+
     private fun buildReplyEnabledActivity(): DashboardPostDetailActivity {
         val intent = Intent(context, DashboardPostDetailActivity::class.java)
             .putExtra(DashboardPostDetailActivity.EXTRA_POST_ID, "post-1")
@@ -166,6 +188,7 @@ class DashboardPostDetailActivityRobolectricTest {
             .putExtra(DashboardPostDetailActivity.EXTRA_MESSAGE, "Voice")
         val controller = Robolectric.buildActivity(DashboardPostDetailActivity::class.java, intent)
             .also { it.get().setTheme(R.style.Theme_MyPlanetLite) }
+            .also { controllers.add(it) }
             .create()
             .start()
             .resume()
@@ -220,5 +243,4 @@ class DashboardPostDetailActivityRobolectricTest {
         method.invoke(this, text)
     }
 }
-
-// Force code reviewer to see full file or acknowledge changes.
+

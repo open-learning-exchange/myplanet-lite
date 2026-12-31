@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2025-12-09
- */
-
 package org.ole.planet.myplanet.lite
 
 import android.os.Bundle
@@ -17,6 +11,9 @@ import com.google.android.material.appbar.MaterialToolbar
 import io.noties.markwon.Markwon
 
 class PrivacyPolicyActivity : BaseActivity() {
+    override val requiresSession: Boolean
+        get() = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         applyDeviceOrientationLock()

@@ -31,3 +31,19 @@
 
 # Keep the com.blongho.country_data library for GSON reflection
 -keep class com.blongho.country_data.** { *; }
+
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
+
+-keep class kotlin.Metadata { *; }
+-keep @com.squareup.moshi.JsonClass class org.ole.planet.myplanet.lite.** { *; }
+-keep class org.ole.planet.myplanet.lite.auth.LoginRequest { *; }
+-keep class org.ole.planet.myplanet.lite.auth.LoginResponse { *; }
+-keep class org.ole.planet.myplanet.lite.auth.UserCredentials { *; }
+-keep class org.ole.planet.myplanet.lite.MyPlanetLite$CustomServer { *; }
+-keep class org.ole.planet.myplanet.lite.SubmissionOptionValue { *; }
+
+-keep class org.ole.planet.myplanet.lite.** implements java.io.Serializable { *; }
+-keep class kotlin.jvm.internal.DefaultConstructorMarker
+
+-dontwarn org.commonmark.ext.gfm.strikethrough.Strikethrough

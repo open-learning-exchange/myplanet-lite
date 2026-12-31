@@ -4,7 +4,6 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
 import java.util.ArrayList
-import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -21,7 +20,11 @@ import org.ole.planet.myplanet.lite.util.SecurePreferencesProvider
 import org.ole.planet.myplanet.lite.util.putPlanetAppId
 
 internal fun DashboardResourcesPageFragment.openResource(item: ResourceUi) {
-    val mediaType = item.type.lowercase(Locale.ROOT)
+    val format = ResourceFormat.detect(item.type, item.filename)
+    if (format == ResourceFormat.OTHER) {
+        Toast.makeText(requireContext(), getString(R.string.dashboard_resources_unsupported_format), Toast.LENGTH_SHORT).show()
+        return
+    }
     val resourceUri = downloadService.resolveResourceUri(
         baseUrl = DashboardServerPreferences.getServerBaseUrl(requireContext()),
         item = item
@@ -31,10 +34,11 @@ internal fun DashboardResourcesPageFragment.openResource(item: ResourceUi) {
         return
     }
     recordResourceVisit(item)
-    when {
-        mediaType.contains("image") -> openImageResource(resourceUri)
-        mediaType.contains("video") || mediaType.contains("audio") -> openMediaResource(resourceUri)
-        else -> openPdfResource(resourceUri)
+    when (format) {
+        ResourceFormat.IMAGE -> openImageResource(resourceUri)
+        ResourceFormat.VIDEO, ResourceFormat.AUDIO -> openMediaResource(resourceUri, item)
+        ResourceFormat.PDF -> openPdfResource(resourceUri)
+        else -> openDocumentResource(resourceUri, item, format)
     }
 }
 
@@ -49,13 +53,14 @@ private fun DashboardResourcesPageFragment.openImageResource(resourceUri: String
     startActivity(intent)
 }
 
-private fun DashboardResourcesPageFragment.openMediaResource(resourceUri: String) {
+private fun DashboardResourcesPageFragment.openMediaResource(resourceUri: String, item: ResourceUi) {
     val intent = FullscreenPlayerActivity.createIntent(
         context = requireContext(),
         mediaUrls = arrayListOf(resourceUri),
         startIndex = 0,
         startPositionMs = 0L,
-        authorizationHeader = resolveAuthHeader()
+        authorizationHeader = resolveAuthHeader(),
+        resumeKey = ResourceProgressStore.keyFor(requireContext(), item)
     )
     startActivity(intent)
 }
@@ -67,6 +72,24 @@ private fun DashboardResourcesPageFragment.openPdfResource(resourceUri: String) 
         resolveAuthHeader()
     )
     startActivity(intent)
+}
+
+private fun DashboardResourcesPageFragment.openDocumentResource(
+    resourceUri: String,
+    item: ResourceUi,
+    format: ResourceFormat
+) {
+    startActivity(
+        ResourceDocumentActivity.createIntent(
+            context = requireContext(),
+            resourceUri = resourceUri,
+            item = item,
+            format = format,
+            baseUrl = DashboardServerPreferences.getServerBaseUrl(requireContext()),
+            authorizationHeader = resolveAuthHeader(),
+            sessionCookie = sessionCookie
+        )
+    )
 }
 
 private fun DashboardResourcesPageFragment.recordResourceVisit(item: ResourceUi) {

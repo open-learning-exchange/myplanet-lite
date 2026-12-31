@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2026-12-11
- */
-
 package org.ole.planet.myplanet.lite.dashboard
 
 import java.io.IOException
@@ -19,7 +13,6 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.ole.planet.myplanet.lite.profile.StoredCredentials
 
-/** Fields a team leader can change from the edit dialog, as in Planet's team details form. */
 data class TeamUpdate(
     val name: String,
     val description: String,
@@ -29,11 +22,6 @@ data class TeamUpdate(
     val cover: TeamCoverImage? = null,
 )
 
-/**
- * Edits and deletes team documents. The latest document is read first so fields this app does not
- * know about survive. "Delete" works like Planet's `archiveTeam` (`status: archived`) plus
- * `deleteCommunityLink`, and also clears the team's content through [TeamDeletionCleanup].
- */
 internal class DashboardTeamsManageOperations(private val client: OkHttpClient) {
     fun updateTeam(
         baseUrl: String,
@@ -76,16 +64,10 @@ internal class DashboardTeamsManageOperations(private val client: OkHttpClient) 
         cleanup.removeTeamRecords(teamId)
         if (!communityId.isNullOrBlank()) {
             val route = "/${document.optString("type").ifBlank { "team" }}s/view/$teamId"
-            // Best effort, like Planet: the team is already archived even if the link stays.
             val _ = runCatching { deleteCommunityLink(couch, communityId, route) }
         }
     }
 
-    /**
-     * Planet's super admin rule: `isUserAdmin` on the user document, or the `_admin` / `manager`
-     * role on that document or on the CouchDB session (server admins only carry `_admin` there).
-     * Each source is tried on its own because a server may refuse one of them.
-     */
     fun hasAdminRights(baseUrl: String, credentials: StoredCredentials?, sessionCookie: String?, username: String): Boolean {
         val base = normalize(baseUrl)
         val userId = "org.couchdb.user:$username"
@@ -148,7 +130,6 @@ internal class DashboardTeamsManageOperations(private val client: OkHttpClient) 
 
     private fun deleteCommunityLink(couch: CouchRequests, communityId: String, route: String) {
         val selector = JSONObject().put("teamId", communityId).put("docType", "link").put("route", route)
-        // Whole documents, so the deleted link keeps its fields and replicates like Planet's
         val links = couch.find("teams", selector, null, 100)
         if (links.length() == 0) return
         val docs = JSONArray()

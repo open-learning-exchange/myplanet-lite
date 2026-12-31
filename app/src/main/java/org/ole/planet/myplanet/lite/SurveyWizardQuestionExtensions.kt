@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2025-12-12
- */
-
 package org.ole.planet.myplanet.lite
 
 import android.text.InputType
@@ -31,7 +25,7 @@ internal fun SurveyWizardFragment.renderQuestion(
         "textarea" -> renderTextInputQuestion(index, true)
         "select" -> renderSingleChoiceQuestion(question, index, translation)
         "selectMultiple" -> renderMultiChoiceQuestion(question, index, translation)
-        "ratingScale" -> renderRatingQuestion(question, index)
+        "ratingScale" -> renderRatingQuestion(question, index, translation)
         else -> renderTextInputQuestion(index, false)
     }
 

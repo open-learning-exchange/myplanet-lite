@@ -4,7 +4,6 @@ import android.content.Context
 import java.time.Instant
 import java.time.ZoneId
 
-/** Check only new exports. An existing linked copy is handled by the duplicate checker first. */
 internal class GoogleExportOverlapChecker(private val context: Context) {
     fun overlaps(team: String, export: PlanetCalendarExport, marker: String): Boolean {
         val repository = GoogleDeviceCalendarRepository(context.contentResolver)

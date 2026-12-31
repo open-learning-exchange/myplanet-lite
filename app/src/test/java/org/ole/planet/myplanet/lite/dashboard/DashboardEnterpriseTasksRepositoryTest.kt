@@ -143,7 +143,7 @@ class DashboardEnterpriseTasksRepositoryTest {
             EnterpriseTaskAssignee("bob", "p", "bob", "Bob"),
         )
 
-        repository.saveTask(
+        val _ = repository.saveTask(
             server.url("/").toString(), null, null,
             SaveEnterpriseTask("enterprise-1", "sync", "p", "Task", "", 2000, assignees, "ana"),
         ).getOrThrow()

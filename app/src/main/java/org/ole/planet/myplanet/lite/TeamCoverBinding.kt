@@ -10,11 +10,6 @@ import org.ole.planet.myplanet.lite.dashboard.TeamDocument
 import org.ole.planet.myplanet.lite.dashboard.coverImagePath
 import org.ole.planet.myplanet.lite.profile.ProfileCredentialsStore
 
-/**
- * Shows the team's cover image over its initials badge when the team document has a
- * `coverFileName`. The cover sits on a white circle, and the purple initials badge is hidden once
- * the image loads; it stays visible as the fallback while loading, on failure or without a cover.
- */
 internal fun TeamsFragment.bindTeamCover(coverView: ImageView, initialsView: View, team: TeamDocument) {
     coverView.isVisible = false
     initialsView.isVisible = true

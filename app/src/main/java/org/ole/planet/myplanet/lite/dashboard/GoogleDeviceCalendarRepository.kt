@@ -14,7 +14,6 @@ internal data class GoogleDeviceCalendar(val id: Long, val name: String, val acc
     val key get() = "$id:$account"
 }
 
-/** Reads Android's Google calendar cache. Never writes to the provider or to Planet. */
 internal class GoogleDeviceCalendarRepository(private val resolver: ContentResolver) {
     fun calendars(includeHidden: Boolean = false): List<GoogleDeviceCalendar> {
         val projection = arrayOf(Calendars._ID, Calendars.CALENDAR_DISPLAY_NAME, Calendars.ACCOUNT_NAME)
@@ -37,7 +36,6 @@ internal class GoogleDeviceCalendarRepository(private val resolver: ContentResol
         if (selected.isEmpty()) return emptyList()
         val names = selected.associate { it.id to it.name }
         val zone = ZoneId.systemDefault()
-        // Cover both UTC all-day boundaries and local timed-event boundaries.
         val begin = minOf(from.atStartOfDay(zone).toInstant(), from.atStartOfDay(ZoneOffset.UTC).toInstant()).toEpochMilli()
         val end = maxOf(through.plusDays(1).atStartOfDay(zone).toInstant(),
             through.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant()).toEpochMilli()

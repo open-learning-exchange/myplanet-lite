@@ -1,9 +1,3 @@
-/*
-Author: Walfre López Prado
-Email: loppra@plataformasinformaticas.com
-Creation date: 2026-08-09
- */
-
 package org.ole.planet.myplanet.lite
 
 import android.content.Context
@@ -48,6 +42,7 @@ import org.ole.planet.myplanet.lite.profile.AvatarUpdateNotifier
 import org.ole.planet.myplanet.lite.profile.ProfileActivity
 import org.ole.planet.myplanet.lite.profile.UserProfileDatabase
 import org.ole.planet.myplanet.lite.util.AppNavigator
+import org.ole.planet.myplanet.lite.util.AppSectionLink
 import org.ole.planet.myplanet.lite.util.NetworkUtils
 import org.ole.planet.myplanet.lite.util.SecurePreferencesProvider
 
@@ -97,9 +92,31 @@ internal fun DashboardActivity.handleDeepLinkNavigation() {
         if (deepLinkHandled) {
             return
         }
-        val postId = intent?.getStringExtra(DashboardActivity.EXTRA_DEEP_LINK_POST_ID)?.takeIf { it.isNotBlank() } ?: return
-        AppNavigator.navigateToPostDetail(this, postId)
+        val postId = intent?.getStringExtra(DashboardActivity.EXTRA_DEEP_LINK_POST_ID)?.takeIf { it.isNotBlank() }
+        if (postId != null) {
+            AppNavigator.navigateToPostDetail(this, postId)
+            deepLinkHandled = true
+            return
+        }
+        val link = AppNavigator.extractSectionLink(intent) ?: return
         deepLinkHandled = true
+        openSectionLink(link)
+    }
+
+
+private fun DashboardActivity.openSectionLink(link: AppSectionLink) {
+        if (isOfflineMode || !NetworkUtils.isDeviceOnline(this)) {
+            return
+        }
+        when (link.section) {
+            AppSectionLink.Section.COURSES -> currentSection = DashboardSection.COURSES
+            AppSectionLink.Section.RESOURCES -> currentSection = DashboardSection.RESOURCES
+            AppSectionLink.Section.TEAMS -> {
+                startActivity(Intent(this, TeamsDashboard::class.java).also { link.putInto(it) })
+                return
+            }
+        }
+        supportFragmentManager.setFragmentResult(link.section.resultKey, link.toResult())
     }
 
 

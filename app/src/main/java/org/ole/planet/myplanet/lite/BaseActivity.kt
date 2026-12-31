@@ -6,12 +6,27 @@ import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import org.ole.planet.myplanet.lite.profile.ProfileCredentialsStore
+import org.ole.planet.myplanet.lite.util.AppNavigator
 
 abstract class BaseActivity : AppCompatActivity() {
+    protected open val requiresSession: Boolean
+        get() = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         LanguagePreferences.applySavedLocale(this)
         super.onCreate(savedInstanceState)
+        if (savedInstanceState != null && requiresSession) {
+            returnToSplashIfSessionEnded()
+        }
+    }
+
+    private fun returnToSplashIfSessionEnded() {
+        if (ProfileCredentialsStore.getStoredCredentials(applicationContext) != null) {
+            return
+        }
+        AppNavigator.navigateToSplash(this)
+        finish()
     }
 
     protected fun applyDeviceOrientationLock() {

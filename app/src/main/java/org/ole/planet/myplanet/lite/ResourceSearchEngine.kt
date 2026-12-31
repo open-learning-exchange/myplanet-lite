@@ -7,7 +7,8 @@ internal object ResourceSearchEngine {
         resources: List<ResourceUi>,
         isTeamResourcesTab: Boolean,
         query: String,
-        selectedMediaType: String?
+        selectedMediaType: String?,
+        filters: ResourceFilters = ResourceFilters()
     ): List<ResourceUi> {
         val normalizedQuery = query.trim()
         return resources.filter { item ->
@@ -17,7 +18,7 @@ internal object ResourceSearchEngine {
                 item.filename.contains(normalizedQuery, ignoreCase = true)
             val matchesType = selectedMediaType.isNullOrBlank() ||
                 item.type.equals(selectedMediaType, ignoreCase = true)
-            matchesTab && matchesQuery && matchesType
+            matchesTab && matchesQuery && matchesType && filters.matches(item)
         }
     }
 

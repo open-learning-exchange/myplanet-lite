@@ -46,10 +46,10 @@ class ResourceSyncServiceTest {
         )
         val doc2 = ResourceDocument(
             id = "id2",
-            title = "", // empty title should fallback to filename
+            title = "",
             filename = "file2.pdf",
             createdDate = null,
-            mediaType = null, // should fallback to PDF
+            mediaType = null,
             isDownloadable = "true",
             attachments = null
         )
@@ -63,8 +63,11 @@ class ResourceSyncServiceTest {
             sortBy = eq("title"),
             sortDescending = eq(false),
             limit = eq(100),
-            skip = eq(0)
-        )).doReturn(Result.success(listOf(doc1, doc2, doc1DuplicateWithDifferentFile))) // doc1 repeated by id
+            skip = eq(0),
+            subjectFilter = anyOrNull(),
+            levelFilter = anyOrNull(),
+            includedIds = anyOrNull()
+        )).doReturn(Result.success(listOf(doc1, doc2, doc1DuplicateWithDifferentFile)))
 
         val mockFile = mock<File>()
         whenever(mockFile.exists()).doReturn(true)
@@ -82,7 +85,7 @@ class ResourceSyncServiceTest {
             existingKeys = setOf()
         )
 
-        assertEquals(2, result.page.size) // duplicate filtered out
+        assertEquals(2, result.page.size)
 
         val ui1 = result.page[0]
         assertEquals("id1", ui1.id)
@@ -95,11 +98,11 @@ class ResourceSyncServiceTest {
 
         val ui2 = result.page[1]
         assertEquals("id2", ui2.id)
-        assertEquals("file2.pdf", ui2.name) // fallback to filename
+        assertEquals("file2.pdf", ui2.name)
         assertEquals("file2.pdf", ui2.filename)
-        assertEquals("PDF", ui2.type) // fallback
+        assertEquals("PDF", ui2.type)
         assertFalse(ui2.isDownloaded)
-        assertTrue(ui2.isDownloadable) // "true" parsed to true
+        assertTrue(ui2.isDownloadable)
     }
 
     @Test
@@ -107,7 +110,7 @@ class ResourceSyncServiceTest {
         val doc1 = ResourceDocument("id1", "Title 1", "file1.pdf", null, null, null, null)
 
         whenever(repository.fetchCommunityResources(
-            any(), anyOrNull(), any(), anyOrNull(), any(), any(), any(), any()
+            any(), anyOrNull(), any(), anyOrNull(), any(), any(), any(), any(), anyOrNull(), anyOrNull(), anyOrNull()
         )).doReturn(Result.success(listOf(doc1)))
 
         val existingKey = "id1"
@@ -123,7 +126,7 @@ class ResourceSyncServiceTest {
             existingKeys = setOf(existingKey)
         )
 
-        assertTrue(result.page.isEmpty()) // Filtered out
+        assertTrue(result.page.isEmpty())
     }
 
     @Test
@@ -160,11 +163,68 @@ class ResourceSyncServiceTest {
             downloadedResources = listOf(downloadedResource)
         )
 
-        assertEquals(2, result.size)
-        // First should be the downloaded one (retained from input)
-        assertEquals(downloadedResource, result[0])
-        // Second should be doc2
-        assertEquals("id2", result[1].id)
+        assertFalse(result.failed)
+        assertEquals(2, result.items.size)
+        assertEquals(downloadedResource, result.items[0])
+        assertEquals("id2", result.items[1].id)
+    }
+
+    @Test
+    fun `fetchTeamResources keeps only shelf resources and opens the chosen attachment`() = runTest {
+        val attachment = DashboardResourcesRepository.ResourceAttachment("text/html")
+        val bundle = ResourceDocument(
+            id = "id1",
+            title = "Bundle",
+            filename = "bundle.zip",
+            createdDate = null,
+            mediaType = "HTML",
+            isDownloadable = true,
+            attachments = mapOf("css/site.css" to attachment, "web/index.html" to attachment),
+            subject = listOf("Science"),
+            level = "Graduate"
+        )
+        val other = ResourceDocument("id2", "Title 2", "file2.pdf", null, null, null, null)
+        whenever(repository.fetchTeamResources(any())).doReturn(Result.success(listOf(bundle, other)))
+
+        val result = service.fetchTeamResources(
+            baseUrl = "http://base",
+            sessionCookie = null,
+            username = "user",
+            password = "pwd",
+            teamId = "team1",
+            searchQuery = "",
+            mediaTypeFilter = null,
+            isSortDescending = false,
+            limit = 100,
+            downloadedResources = emptyList(),
+            filters = ResourceFilters(shelfIds = setOf("id1"))
+        )
+
+        val item = result.items.single()
+        assertEquals("web/index.html", item.filename)
+        assertEquals(listOf("Science"), item.subjects)
+        assertEquals(listOf("Graduate"), item.levels)
+    }
+
+    @Test
+    fun `fetchTeamResources reports a failed request`() = runTest {
+        whenever(repository.fetchTeamResources(any())).doReturn(Result.failure(Exception("Network Error")))
+
+        val result = service.fetchTeamResources(
+            baseUrl = "http://base",
+            sessionCookie = null,
+            username = "user",
+            password = "pwd",
+            teamId = "team1",
+            searchQuery = "",
+            mediaTypeFilter = null,
+            isSortDescending = false,
+            limit = 100,
+            downloadedResources = emptyList()
+        )
+
+        assertTrue(result.failed)
+        assertTrue(result.items.isEmpty())
     }
 
     @Test

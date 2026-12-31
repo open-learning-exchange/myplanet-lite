@@ -64,7 +64,6 @@ class DashboardSurveyStatusStoreTest {
         store.ensureNewDefaults(listOf("id1"))
         store.markViewed("id1")
 
-        // Try setting defaults again
         store.ensureNewDefaults(listOf("id1", "id2"))
 
         assertEquals(SurveyStatus.VIEWED, store.getStatus("id1"))
@@ -75,7 +74,6 @@ class DashboardSurveyStatusStoreTest {
     fun ensureNewDefaults_handlesEmptyList() {
         val store = DashboardSurveyStatusStore(context)
         store.ensureNewDefaults(emptyList())
-        // Should not crash, nothing to verify
     }
 
     @Test

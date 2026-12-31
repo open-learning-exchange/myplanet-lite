@@ -41,7 +41,6 @@
                     android:textAppearance="?attr/textAppearanceBody2"
                     android:textColor="?attr/colorOnSurface" />
 
-                <!-- Languages this survey was translated to on this device; only changes what is shown. -->
                 <LinearLayout
                     android:id="@+id/surveyWizardLanguageRow"
                     android:layout_width="match_parent"

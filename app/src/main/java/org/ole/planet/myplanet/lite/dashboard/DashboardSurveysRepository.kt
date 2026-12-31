@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2025-11-24
- */
-
 package org.ole.planet.myplanet.lite.dashboard
 
 import com.squareup.moshi.FromJson
@@ -236,6 +230,7 @@ class DashboardSurveysRepository(
         @param:Json(name = "choices") val choices: List<SurveyChoice>? = null,
         @param:Json(name = "hasOtherOption") val hasOtherOption: Boolean = false,
         @param:Json(name = "scaleMax") @param:FlexibleInt val scaleMax: Int? = null,
+        @param:Json(name = "scaleLabels") val scaleLabels: List<String?>? = null,
     ) : java.io.Serializable
 
     @JsonClass(generateAdapter = true)
@@ -353,7 +348,6 @@ suspend fun Call.await(): Response {
             try {
                 cancel()
             } catch (ex: Exception) {
-                // Ignore cancel exception
             }
         }
     }

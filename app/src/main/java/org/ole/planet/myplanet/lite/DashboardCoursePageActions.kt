@@ -4,13 +4,16 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.withStarted
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.ole.planet.myplanet.lite.auth.AuthDependencies
 import org.ole.planet.myplanet.lite.dashboard.DashboardTeamSelectionPreferences
 import org.ole.planet.myplanet.lite.profile.ProfileCredentialsStore
+import org.ole.planet.myplanet.lite.util.AppSectionLink
 import org.ole.planet.myplanet.lite.util.NetworkUtils
 
 private const val RESULT_JOINED_COURSE = "dashboard_course_joined"
@@ -38,7 +41,12 @@ fun DashboardCoursePageFragment.showOfflineDownloadedCourses(
         )
         else -> emptyList()
     }
-    adapter.submitCourses(offlineCourses)
+    val emptyMessage = if (tabPosition == 1) {
+        R.string.dashboard_courses_all_offline
+    } else {
+        R.string.dashboard_courses_offline_empty
+    }
+    adapter.submitCourses(offlineCourses, emptyMessageRes = emptyMessage)
     adapter.updateDownloadedCourses(OfflineCourseStorage.downloadedCourseIds(requireContext()))
     refreshLayout?.isRefreshing = false
     showLoadingOverlay(false)
@@ -114,6 +122,48 @@ fun DashboardCoursePageFragment.registerJoinListener() {
     }
 }
 
+internal fun DashboardCoursePageFragment.registerCourseLinkListener() {
+    requireActivity().supportFragmentManager.setFragmentResultListener(
+        AppSectionLink.Section.COURSES.resultKey,
+        viewLifecycleOwner,
+    ) { _, bundle ->
+        AppSectionLink.idFromResult(bundle)?.let { openLinkedCourse(it) }
+    }
+}
+
+private fun DashboardCoursePageFragment.openLinkedCourse(courseId: String) {
+    val base = baseUrl?.takeIf { it.isNotBlank() } ?: return
+    val creds = credentials ?: return
+    viewLifecycleOwner.lifecycleScope.launch {
+        val enrolledIds = coursesRepository.fetchUserCourseIds(base, creds).getOrElse {
+            showErrorToast(null)
+            return@launch
+        }
+        val courses = coursesRepository.fetchCourses(base, creds, listOf(courseId)).getOrElse {
+            showErrorToast(null)
+            return@launch
+        }
+        val isEnrolled = courseId in enrolledIds
+        val progress = if (isEnrolled) {
+            coursesRepository.fetchCoursesProgress(base, creds, listOf(courseId)).getOrNull()
+        } else {
+            null
+        }
+        val course = courses.toCourseItems(
+            getString(R.string.dashboard_courses_title),
+            progress,
+            emptyMap()
+        ).firstOrNull { it.id == courseId }
+        if (course == null) {
+            Toast.makeText(requireContext(), R.string.deep_link_item_not_found, Toast.LENGTH_LONG).show()
+            return@launch
+        }
+        viewLifecycleOwner.lifecycle.withStarted {
+            showCourseDetails(course, isEnrolled)
+        }
+    }
+}
+
 fun DashboardCoursePageFragment.showErrorToast(error: Throwable?) {
     Toast.makeText(
         requireContext(),
@@ -124,6 +174,7 @@ fun DashboardCoursePageFragment.showErrorToast(error: Throwable?) {
 
 fun DashboardCoursePageFragment.handleLoadingError(error: Throwable?, refreshLayout: SwipeRefreshLayout?) {
     showErrorToast(error)
+    adapter.showEmptyMessage(R.string.dashboard_courses_loading_error)
     refreshLayout?.isRefreshing = false
     showLoadingOverlay(false)
 }
@@ -153,7 +204,7 @@ fun DashboardCoursePageFragment.refreshUserCourses(
         myCourseIds = courseIds
         needsMyCourseIdsRefresh = false
         if (courseIds.isEmpty()) {
-            adapter.submitCourses(emptyList())
+            adapter.submitCourses(emptyList(), emptyMessageRes = R.string.dashboard_courses_empty)
             refreshLayout.isRefreshing = false
             showLoadingOverlay(false)
             return@launch
@@ -168,21 +219,16 @@ fun DashboardCoursePageFragment.refreshUserCourses(
             handleLoadingError(it, refreshLayout)
             return@launch
         }
+        val ratings = async { coursesRepository.fetchCourseRatings(base, creds, courseIds) }
         val courseProgress = coursesRepository.fetchCoursesProgress(base, creds, courseIds)
-            .getOrElse {
-                showErrorToast(it)
-                emptyMap()
-            }
-        val mapped = courses
-            .filter { !it.id.isNullOrBlank() }
-            .distinctBy { it.id }
-            .map {
-                it.toCourseItem(
-                    getString(R.string.dashboard_courses_title),
-                    courseProgress[it.id]
-                )
-            }
-        adapter.submitCourses(mapped, forceImageRefresh = forceRefresh)
+            .onFailure { showErrorToast(it) }
+            .getOrNull()
+        val mapped = courses.toCourseItems(
+            getString(R.string.dashboard_courses_title),
+            courseProgress,
+            ratings.await().getOrDefault(emptyMap())
+        )
+        adapter.submitCourses(mapped, forceRefresh, R.string.dashboard_courses_empty)
         adapter.updateDownloadedCourses(OfflineCourseStorage.downloadedCourseIds(requireContext()))
         refreshLayout.isRefreshing = false
         showLoadingOverlay(false)
@@ -224,7 +270,7 @@ fun DashboardCoursePageFragment.refreshTeamCourses(
     }
 
     val unchangedSelection = selectedTeamId == currentTeamId && !forceReload
-    if (unchangedSelection && adapter.itemCount > 1) {
+    if (unchangedSelection && adapter.hasCourses()) {
         hideEmptyState()
         refreshLayout.isRefreshing = false
         showLoadingOverlay(false)
@@ -265,16 +311,13 @@ private suspend fun DashboardCoursePageFragment.fetchAndSubmitTeamCourses(
         handleLoadingError(it, refreshLayout)
         return
     }
-    val mapped = courses
-        .filter { !it.id.isNullOrBlank() }
-        .distinctBy { it.id }
-        .map {
-            it.toCourseItem(
-                getString(R.string.dashboard_courses_title),
-                null
-            )
-        }
-    adapter.submitCourses(mapped, forceImageRefresh = forceReload)
+    val ratings = coursesRepository.fetchCourseRatings(base, creds, courses.mapNotNull { it.id })
+    val mapped = courses.toCourseItems(
+        getString(R.string.dashboard_courses_title),
+        progressByCourse = null,
+        ratingByCourse = ratings.getOrDefault(emptyMap())
+    )
+    adapter.submitCourses(mapped, forceReload, R.string.dashboard_courses_empty)
     refreshLayout.isRefreshing = false
     showLoadingOverlay(false)
 }
@@ -300,6 +343,7 @@ fun DashboardCoursePageFragment.handleJoinCourse(course: CourseItem) {
             resetPagingState()
             adapter.submitCourses(emptyList())
             when (tabPosition) {
+                0 -> refreshUserCourses(adapter, refreshLayout)
                 1 -> refreshAllCourses(adapter, refreshLayout)
                 2 -> refreshTeamCourses(adapter, refreshLayout, forceReload = true)
             }
@@ -410,7 +454,8 @@ fun DashboardCoursePageFragment.loadNextCoursesPage(
             handleLoadCoursesError(it, refreshLayout)
             return@launch
         }
-        handleLoadCoursesSuccess(pageResult, adapter, refreshLayout)
+        val ratings = coursesRepository.fetchCourseRatings(base, creds, pageResult.courses.mapNotNull { it.id })
+        handleLoadCoursesSuccess(pageResult, ratings.getOrDefault(emptyMap()), adapter, refreshLayout)
     }
 }
 
@@ -466,20 +511,17 @@ fun DashboardCoursePageFragment.handleLoadCoursesError(
 
 fun DashboardCoursePageFragment.handleLoadCoursesSuccess(
     pageResult: org.ole.planet.myplanet.lite.dashboard.DashboardCoursesRepository.PagedCourses,
+    ratingByCourse: Map<String, Double>,
     adapter: CourseAdapter,
     refreshLayout: SwipeRefreshLayout?
 ) {
-    val mapped = pageResult.courses
-        .filter { !it.id.isNullOrBlank() }
-        .distinctBy { it.id }
-        .map {
-            it.toCourseItem(
-                getString(R.string.dashboard_courses_title),
-                null
-            )
-        }
+    val mapped = pageResult.courses.toCourseItems(
+        getString(R.string.dashboard_courses_title),
+        progressByCourse = null,
+        ratingByCourse = ratingByCourse
+    )
     if (currentSkip == 0) {
-        adapter.submitCourses(mapped)
+        adapter.submitCourses(mapped, emptyMessageRes = R.string.dashboard_courses_empty)
     } else {
         adapter.appendCourses(mapped)
     }

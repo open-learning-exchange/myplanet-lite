@@ -108,6 +108,28 @@ class AppNavigatorTest {
     }
 
     @Test
+    fun `section link survives splash login and dashboard`() {
+        val link = AppSectionLink(AppSectionLink.Section.COURSES, "course-1")
+        val context: Context = mock()
+        AppNavigator.navigateToSplash(context, sectionLink = link)
+        val captor = argumentCaptor<Intent>()
+        verify(context).startActivity(captor.capture())
+        assertEquals(link, AppNavigator.extractSectionLink(captor.firstValue))
+
+        val loginContext: Context = mock()
+        AppNavigator.navigateToLogin(loginContext, true, captor.firstValue)
+        val loginCaptor = argumentCaptor<Intent>()
+        verify(loginContext).startActivity(loginCaptor.capture())
+        assertEquals(link, AppNavigator.extractSectionLink(loginCaptor.firstValue))
+
+        val dashboardContext: Context = mock()
+        AppNavigator.navigateToDashboard(dashboardContext, null, sectionLink = link)
+        val dashboardCaptor = argumentCaptor<Intent>()
+        verify(dashboardContext).startActivity(dashboardCaptor.capture())
+        assertEquals(link, AppNavigator.extractSectionLink(dashboardCaptor.firstValue))
+    }
+
+    @Test
     fun `navigateToPostDetail starts DashboardPostDetailActivity with right extras`() {
         val context: Context = mock()
         AppNavigator.navigateToPostDetail(context, "12345")
@@ -124,8 +146,6 @@ class AppNavigatorTest {
         val context: Context = mock()
         val document = DashboardSurveysRepository.SurveyDocument(id = "survey-1")
 
-        // Assuming SurveyWizardActivity.newIntent returns an Intent properly configured
-        // We will just verify it sets the NEW_TASK and CLEAR_TASK flags since other params are encapsulated
         AppNavigator.navigateToSurvey(context, document, "team-1", "Team 1", "https://server.com", true)
 
         argumentCaptor<Intent>().apply {

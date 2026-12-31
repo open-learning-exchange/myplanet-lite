@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2025-11-15
- */
-
 package org.ole.planet.myplanet.lite.dashboard
 
 import com.squareup.moshi.Json
@@ -17,13 +11,16 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.ole.planet.myplanet.lite.util.PlanetAppIdentity
+import java.io.File
 import java.io.IOException
+import java.security.MessageDigest
 import java.io.Serializable
 
 class DashboardNewsRepository(
     private val client: OkHttpClient,
     private val moshi: Moshi,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val cacheDir: File? = null,
 ) {
     private val requestAdapter = moshi.adapter(NewsFindRequest::class.java)
     private val responseAdapter = moshi.adapter(NewsFindResponse::class.java)
@@ -40,45 +37,7 @@ class DashboardNewsRepository(
                     throw IOException("Missing server base URL")
                 }
                 val requestUrl = "$normalizedBase/db/news/_find"
-                val selector = mutableMapOf<String, Any>()
-                query.enterpriseId?.takeIf { it.isNotBlank() }?.let { enterpriseId ->
-                    selector["$" + "or"] = listOf(
-                        mapOf("viewableBy" to "teams", "viewableId" to enterpriseId),
-                        mapOf(
-                            "viewIn" to mapOf(
-                                "$" + "elemMatch" to mapOf("_id" to enterpriseId, "section" to "teams"),
-                            ),
-                        ),
-                    )
-                } ?: query.createdOn?.takeIf { it.isNotBlank() }?.let { code ->
-                    selector["createdOn"] = code
-                    val viewInClause =
-                        if (!query.teamName.isNullOrBlank()) {
-                            mapOf(
-                                "section" to "teams",
-                                "name" to query.teamName,
-                                "mode" to "team",
-                            )
-                        } else {
-                            query.parentCode?.takeIf { it.isNotBlank() }?.let { parent ->
-                                mapOf(
-                                    "section" to "community",
-                                    "_id" to "$code@$parent",
-                                )
-                            }
-                        }
-                    viewInClause?.let { clause ->
-                        selector["viewIn"] = mapOf($$"$elemMatch" to clause)
-                    }
-                }
-                val payload =
-                    NewsFindRequest(
-                        selector = selector,
-                        limit = query.limit,
-                        sort = listOf(mapOf("time" to "desc")),
-                        skip = query.skip,
-                        bookmark = query.bookmark,
-                    )
+                val payload = buildFeedRequest(query)
                 val json = requestAdapter.toJson(payload)
                 val mediaType = "application/json; charset=utf-8".toMediaType()
                 val requestBuilder =
@@ -94,30 +53,100 @@ class DashboardNewsRepository(
                         throw IOException("Unexpected response ${response.code}")
                     }
                     val body = response.body.string()
-                    val parsed =
-                        responseAdapter.fromJson(body)
-                            ?: throw IOException("Invalid response body")
-                    val docs = parsed.docs ?: emptyList()
-                    val commentCounts = mutableMapOf<String, Int>()
-                    docs.forEach { document ->
-                        val parentId = document.replyTo
-                        if (!parentId.isNullOrEmpty()) {
-                            val current = commentCounts[parentId] ?: 0
-                            commentCounts[parentId] = current + 1
+                    val page = parseFeedPage(body, query.limit)
+                    if (isFirstPage(query)) {
+                        cacheFileFor(normalizedBase, json)?.let { file ->
+                            val _ = runCatching { file.writeText(body) }
                         }
                     }
-                    val filtered = docs.filter { it.replyTo.isNullOrEmpty() }
-                    val consumed = docs.size
-                    NewsPage(
-                        items = filtered,
-                        consumed = consumed,
-                        hasMore = docs.size == query.limit,
-                        bookmark = parsed.bookmark,
-                        commentCounts = commentCounts,
-                    )
+                    page
                 }
             }
         }
+
+    suspend fun readCachedFirstPage(baseUrl: String, query: NewsQuery, ): NewsPage? = withContext(dispatcher) {
+        if (!isFirstPage(query)) return@withContext null
+        val normalizedBase = baseUrl.trim().trimEnd('/')
+        val json = requestAdapter.toJson(buildFeedRequest(query))
+        val file = cacheFileFor(normalizedBase, json)?.takeIf { it.isFile } ?: return@withContext null
+        runCatching { parseFeedPage(file.readText(), query.limit) }.getOrNull()
+    }
+
+    private fun isFirstPage(query: NewsQuery): Boolean =
+        query.cacheable && query.skip == 0 && query.bookmark.isNullOrEmpty() && cacheDir != null
+
+    private fun cacheFileFor(normalizedBase: String, requestJson: String): File? {
+        val dir = cacheDir ?: return null
+        val digest = MessageDigest
+            .getInstance("SHA-256")
+            .digest("$normalizedBase\n$requestJson".toByteArray())
+            .joinToString("") { "%02x".format(it) }
+        val folder = File(dir, FEED_CACHE_FOLDER).apply { mkdirs() }
+        return File(folder, "$digest.json")
+    }
+
+    private fun parseFeedPage(body: String, limit: Int): NewsPage {
+        val parsed = responseAdapter.fromJson(body) ?: throw IOException("Invalid response body")
+        val docs = parsed.docs ?: emptyList()
+        val commentCounts = mutableMapOf<String, Int>()
+        docs.forEach { document ->
+            val parentId = document.replyTo
+            if (!parentId.isNullOrEmpty()) {
+                val current = commentCounts[parentId] ?: 0
+                commentCounts[parentId] = current + 1
+            }
+        }
+        val filtered = docs.filter { it.replyTo.isNullOrEmpty() }
+        return NewsPage(
+            items = filtered,
+            consumed = docs.size,
+            hasMore = docs.size == limit,
+            bookmark = parsed.bookmark,
+            commentCounts = commentCounts,
+        )
+    }
+
+    private fun buildFeedRequest(query: NewsQuery): NewsFindRequest {
+        val selector = mutableMapOf<String, Any>()
+        query.enterpriseId?.takeIf { it.isNotBlank() }?.let { enterpriseId ->
+            selector["$" + "or"] = listOf(
+                mapOf("viewableBy" to "teams", "viewableId" to enterpriseId),
+                mapOf(
+                    "viewIn" to mapOf(
+                        "$" + "elemMatch" to mapOf("_id" to enterpriseId, "section" to "teams"),
+                    ),
+                ),
+            )
+        } ?: query.createdOn?.takeIf { it.isNotBlank() }?.let { code ->
+            selector["createdOn"] = code
+            val viewInClause =
+                if (!query.teamName.isNullOrBlank()) {
+                    mapOf(
+                        "section" to "teams",
+                        "name" to query.teamName,
+                        "mode" to "team",
+                    )
+                } else {
+                    query.parentCode?.takeIf { it.isNotBlank() }?.let { parent ->
+                        mapOf(
+                            "section" to "community",
+                            "_id" to "$code@$parent",
+                        )
+                    }
+                }
+            viewInClause?.let { clause ->
+                selector["viewIn"] = mapOf($$"$elemMatch" to clause)
+            }
+        }
+        return NewsFindRequest(
+            selector = selector,
+            limit = query.limit,
+            sort = listOf(mapOf("time" to "desc")),
+            skip = query.skip,
+            bookmark = query.bookmark,
+            fields = FEED_FIELDS,
+        )
+    }
 
     suspend fun fetchComments(
         baseUrl: String,
@@ -202,6 +231,7 @@ class DashboardNewsRepository(
         val sort: List<Map<String, String>>,
         val skip: Int? = null,
         val bookmark: String? = null,
+        val fields: List<String>? = null,
     )
 
     @JsonClass(generateAdapter = true)
@@ -276,5 +306,33 @@ class DashboardNewsRepository(
         val parentCode: String?,
         val teamName: String? = null,
         val enterpriseId: String? = null,
+        val cacheable: Boolean = false,
     )
+
+    companion object {
+        private const val FEED_CACHE_FOLDER = "voices_feed"
+        internal val FEED_FIELDS =
+            listOf(
+                "_id",
+                "_rev",
+                "docType",
+                "time",
+                "createdOn",
+                "parentCode",
+                "user.name",
+                "user.firstName",
+                "user.middleName",
+                "user.lastName",
+                "user._attachments",
+                "replyTo",
+                "viewIn",
+                "messageType",
+                "messagePlanetCode",
+                "message",
+                "images",
+                "updatedDate",
+                "_deleted",
+                PlanetAppIdentity.FIELD_NAME,
+            )
+    }
 }

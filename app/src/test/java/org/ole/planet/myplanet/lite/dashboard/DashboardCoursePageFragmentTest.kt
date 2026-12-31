@@ -21,13 +21,10 @@ class DashboardCoursePageFragmentTest {
 
     @Test
     fun `newInstance creates fragment with correct tab position argument`() {
-        // Arrange
         val expectedTabPosition = 1
 
-        // Act
         val fragment = DashboardCoursePageFragment.newInstance(expectedTabPosition)
 
-        // Assert
         assertNotNull(fragment)
         assertNotNull(fragment.arguments)
         assertEquals(expectedTabPosition, fragment.requireArguments().getInt("tab_position"))
@@ -35,19 +32,16 @@ class DashboardCoursePageFragmentTest {
 
     @Test
     fun `fragment launches successfully with arguments`() {
-        // Arrange
         val expectedTabPosition = 2
         val args = Bundle().apply {
             putInt("tab_position", expectedTabPosition)
         }
 
-        // Act
         val scenario = launchFragmentInContainer<DashboardCoursePageFragment>(
             fragmentArgs = args,
             themeResId = com.google.android.material.R.style.Theme_Material3_Light_NoActionBar
         )
 
-        // Assert
         scenario.onFragment { fragment ->
             assertNotNull(fragment)
             assertEquals(expectedTabPosition, fragment.requireArguments().getInt("tab_position"))

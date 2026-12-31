@@ -92,7 +92,6 @@ class DiffUtilsTest {
 
         val result = DiffUtils.calculateDiff(oldList, newList, callback)
 
-        // Let's assert on the results of the diff by dispatching updates
         var insertedCount = 0
         var changedCount = 0
 
@@ -108,7 +107,6 @@ class DiffUtilsTest {
             }
         })
 
-        // Item 1 is the same. Item 2 changed content ("B" -> "C"). Item 3 is inserted.
         assertEquals(1, insertedCount)
         assertEquals(1, changedCount)
     }

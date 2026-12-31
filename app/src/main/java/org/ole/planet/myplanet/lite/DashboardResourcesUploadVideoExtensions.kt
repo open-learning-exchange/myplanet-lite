@@ -376,7 +376,7 @@ internal fun DashboardResourcesPageFragment.showVideoMetadataPopup(uri: Uri) {
                     val button = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
                     button.setOnClickListener {
                         val rawTitle = titleInput.text?.toString()?.trim().orEmpty()
-                        val title = DashboardResourcesMediaUtils.sanitizeResourceName(rawTitle)
+                        val title = DashboardResourcesMediaUtils.normalizeResourceTitle(rawTitle)
                         val description = descriptionInput.text?.toString()?.trim().orEmpty()
                         if (title.isBlank()) {
                             titleInput.error = getString(R.string.dashboard_resources_pdf_field_required)

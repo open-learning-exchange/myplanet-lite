@@ -39,7 +39,6 @@ internal class DashboardResourceDownloads(
         }
     }
 
-    /** [onProgress] gets 0-100, or null while the server hasn't sent the file size. */
     suspend fun downloadPdfToCache(
         url: String,
         authHeader: String?,

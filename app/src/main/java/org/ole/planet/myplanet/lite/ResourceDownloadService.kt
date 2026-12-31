@@ -40,6 +40,7 @@ internal class ResourceDownloadService(
             }
 
             intendedDir.mkdirs()
+            destFile.parentFile?.mkdirs()
             destFile.apply { writeBytes(bytes) }
         }.getOrNull()
     }
@@ -76,7 +77,9 @@ internal class ResourceDownloadService(
                     createdDate = obj.optLong("createdDate").takeIf { it > 0L },
                     isDownloaded = true,
                     isDownloadable = true,
-                    isTeamResource = isTeamResource
+                    isTeamResource = isTeamResource,
+                    subjects = obj.optJSONArray("subjects").toStringList(),
+                    levels = obj.optJSONArray("levels").toStringList()
                 )
             )
         }
@@ -116,6 +119,8 @@ internal class ResourceDownloadService(
                 put("date", item.date)
                 put("createdDate", item.createdDate)
                 put("isTeamResource", item.isTeamResource)
+                put("subjects", JSONArray(item.subjects))
+                put("levels", JSONArray(item.levels))
             }
         )
 
@@ -124,6 +129,9 @@ internal class ResourceDownloadService(
 
         prefs.edit { putString(downloadedResourcesKey, next.toString()) }
     }
+
+    private fun JSONArray?.toStringList(): List<String> =
+        if (this == null) emptyList() else (0 until length()).map { optString(it) }.filter { it.isNotBlank() }
 
     fun removeDownloadedResource(item: ResourceUi) {
         val prefs = securePrefs

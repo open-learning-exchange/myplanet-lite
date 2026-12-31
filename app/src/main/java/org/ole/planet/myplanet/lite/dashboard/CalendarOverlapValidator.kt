@@ -19,7 +19,6 @@ internal data class CalendarTimeRange(val start: Long, val end: Long) {
     fun overlaps(other: CalendarTimeRange): Boolean = start < other.end && other.start < end
 }
 
-/** Half-open intervals: adjacent appointments are allowed; all-day final dates are inclusive. */
 internal fun TeamMeetup.timeRanges(zone: ZoneId = ZoneId.systemDefault()): Sequence<CalendarTimeRange> {
     val count = if (recurring in listOf("daily", "weekly")) recurringNumber else 1
     val first = startDay(zone)

@@ -1,8 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2026-01-04
- */
 package org.ole.planet.myplanet.lite
 
 import android.content.Context
@@ -28,6 +23,7 @@ import kotlinx.coroutines.launch
 import org.ole.planet.myplanet.lite.dashboard.DashboardCoursePassStore
 import org.ole.planet.myplanet.lite.dashboard.DashboardCoursesRepository
 import org.ole.planet.myplanet.lite.dashboard.DashboardServerPreferences
+import org.ole.planet.myplanet.lite.dashboard.DashboardSurveySubmissionsRepository
 import org.ole.planet.myplanet.lite.profile.ProfileCredentialsStore
 import org.ole.planet.myplanet.lite.profile.StoredCredentials
 import org.ole.planet.myplanet.lite.survey.DashboardLocalSurveyRepository
@@ -66,11 +62,15 @@ class CourseWizardActivity : BaseActivity() {
     val localSurveyRepository by lazy { DashboardLocalSurveyRepository(applicationContext) }
     var hasAutoCompletedFirstStep = false
     val audioPlayers = mutableListOf<ExoPlayer>()
-    private val completedRequiredSteps = mutableSetOf<Int>()
-    var pendingRequiredStepIndex: Int? = null
+    val completedRequirementKeys = mutableSetOf<String>()
+    var pendingRequirement: PendingRequirement? = null
+    var submissionsVerified = false
+    val submissionsRepository by lazy { DashboardSurveySubmissionsRepository() }
     var cachedProgressDocument: DashboardCoursesRepository.CourseProgressDocument? = null
     val passStore by lazy { DashboardCoursePassStore(applicationContext, credentials?.username) }
     val passedStepNumbers = mutableSetOf<Int>()
+    val completion: CourseCompletion
+        get() = CourseCompletion(completedRequirementKeys, passedStepNumbers, submissionsVerified)
 
     val fullscreenLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -85,11 +85,12 @@ class CourseWizardActivity : BaseActivity() {
 
     val requiredStepLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            val stepIndex = pendingRequiredStepIndex
-            if (result.resultCode == RESULT_OK) {
-                stepIndex?.let { completedRequiredSteps.add(it) }
+            val requirement = pendingRequirement
+            val stepIndex = requirement?.stepIndex
+            if (result.resultCode == RESULT_OK && requirement != null) {
+                markRequirementsCompleted(listOf(requirement.key))
             }
-            pendingRequiredStepIndex = null
+            pendingRequirement = null
             if (this::stepPositionView.isInitialized) {
                 bindStep()
             }
@@ -140,17 +141,15 @@ class CourseWizardActivity : BaseActivity() {
         val startIndex = intent.getIntExtra(EXTRA_START_STEP, 0)
         baseUrl = DashboardServerPreferences.getServerBaseUrl(applicationContext)
         credentials = ProfileCredentialsStore.getStoredCredentials(applicationContext)
-        savedInstanceState?.getIntegerArrayList(EXTRA_COMPLETED_REQUIRED_STEPS)?.let { restored ->
-            completedRequiredSteps.clear()
-            completedRequiredSteps.addAll(restored)
+        savedInstanceState?.getStringArrayList(STATE_COMPLETED_REQUIREMENTS)?.let { completedRequirementKeys.addAll(it) }
+        savedInstanceState?.getString(STATE_PENDING_REQUIREMENT)?.let { key ->
+            pendingRequirement = PendingRequirement(savedInstanceState.getInt(STATE_PENDING_STEP), key)
         }
-        val rawSteps =
-            IntentCompat.getSerializableExtra(
-                intent,
-                EXTRA_STEPS,
-                ArrayList::class.java,
-            )
-        val stepPayload = rawSteps?.filterIsInstance<CourseItem.LessonStep>()
+        val stepPayload =
+            intent.getStringExtra(EXTRA_STEPS_FILE)?.let { CourseStepsPayloadStore.load(applicationContext, it) }
+                ?: IntentCompat
+                    .getSerializableExtra(intent, EXTRA_STEPS, ArrayList::class.java)
+                    ?.filterIsInstance<CourseItem.LessonStep>()
         steps =
             stepPayload
                 ?.map { step ->
@@ -198,21 +197,25 @@ class CourseWizardActivity : BaseActivity() {
     override fun onDestroy() {
         super.onDestroy()
         releaseAudioPlayers()
+        if (isFinishing) {
+            intent.getStringExtra(EXTRA_STEPS_FILE)?.let { CourseStepsPayloadStore.delete(applicationContext, it) }
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putIntegerArrayList(
-            EXTRA_COMPLETED_REQUIRED_STEPS,
-            ArrayList(completedRequiredSteps),
-        )
+        outState.putStringArrayList(STATE_COMPLETED_REQUIREMENTS, ArrayList(completedRequirementKeys))
+        pendingRequirement?.let {
+            outState.putString(STATE_PENDING_REQUIREMENT, it.key)
+            outState.putInt(STATE_PENDING_STEP, it.stepIndex)
+        }
     }
 
     fun bindStep() {
         val step = steps[currentIndex]
         bindStepContent(step)
         bindPreviousButton()
-        bindNextButton(step)
+        bindNextButton()
     }
 
     private fun bindStepContent(step: StepDisplay) {
@@ -247,32 +250,21 @@ class CourseWizardActivity : BaseActivity() {
         }
     }
 
-    private fun bindNextButton(step: StepDisplay) {
-        val requiredStepPending = isRequiredStepPending(step)
-        val passPending = isStepPassPending(step, currentIndex, passedStepNumbers)
+    private fun bindNextButton() {
         if (currentIndex >= steps.lastIndex) {
             nextButton.isEnabled = true
             (nextButton as? TextView)?.text = getString(R.string.course_wizard_finish)
             nextButton.setOnClickListener {
-                if (passPending) {
-                    showPassExamSnackbar(R.string.course_wizard_pass_exam_to_finish)
-                } else if (requiredStepPending) {
-                    showCompleteRequiredStepSnackbar()
-                } else {
-                    nextButton.isEnabled = false
-                    lifecycleScope.launch {
-                        finishCourse()
-                    }
-                }
+                nextButton.isEnabled = false
+                lifecycleScope.launch { finishOrShowIncompleteStep() }
             }
         } else {
             nextButton.isEnabled = true
             (nextButton as? TextView)?.text = getString(R.string.course_wizard_next)
             nextButton.setOnClickListener {
-                if (passPending) {
-                    showPassExamSnackbar(R.string.course_wizard_pass_exam_to_continue)
-                } else if (requiredStepPending) {
-                    showCompleteRequiredStepSnackbar()
+                val block = stepBlock(steps[currentIndex], currentIndex, completion)
+                if (block != null) {
+                    showStepBlock(block, R.string.course_wizard_pass_exam_to_continue)
                 } else if (currentIndex < steps.lastIndex) {
                     lifecycleScope.launch {
                         advanceToNextStep()
@@ -282,26 +274,34 @@ class CourseWizardActivity : BaseActivity() {
         }
     }
 
-    private fun isRequiredStepPending(step: StepDisplay): Boolean {
-        val hasSurvey = step.survey?.questions?.isNotEmpty() == true
-        val hasExam = step.exam?.questions?.isNotEmpty() == true && !step.requiresPass
-        return (hasSurvey || hasExam) && !completedRequiredSteps.contains(currentIndex)
+    private suspend fun finishOrShowIncompleteStep() {
+        if (firstIncompleteStepIndex(steps, completion) >= 0 && !submissionsVerified) {
+            loadCompletedRequirements()
+        }
+        val incompleteIndex = firstIncompleteStepIndex(steps, completion)
+        val block = steps.getOrNull(incompleteIndex)?.let { stepBlock(it, incompleteIndex, completion) }
+        if (block == null) {
+            finishCourse()
+            return
+        }
+        currentIndex = incompleteIndex
+        bindStep()
+        showStepBlock(block, R.string.course_wizard_pass_exam_to_finish)
     }
 
-    private fun showPassExamSnackbar(messageRes: Int) {
+    private fun showStepBlock(
+        block: StepBlock,
+        passExamMessage: Int,
+    ) {
+        val message =
+            when (block) {
+                StepBlock.PASS_EXAM -> passExamMessage
+                StepBlock.COMPLETE_REQUIRED -> R.string.course_wizard_complete_required_step
+            }
         Snackbar
             .make(
                 findViewById(R.id.courseWizardRoot),
-                getString(messageRes),
-                Snackbar.LENGTH_SHORT,
-            ).show()
-    }
-
-    private fun showCompleteRequiredStepSnackbar() {
-        Snackbar
-            .make(
-                findViewById(R.id.courseWizardRoot),
-                getString(R.string.course_wizard_complete_required_step),
+                getString(message),
                 Snackbar.LENGTH_SHORT,
             ).show()
     }
@@ -312,8 +312,12 @@ class CourseWizardActivity : BaseActivity() {
         private const val EXTRA_TITLE = "extra_title"
         private const val EXTRA_COURSE_ID = "extra_course_id"
         private const val EXTRA_STEPS = "extra_steps"
+        private const val EXTRA_STEPS_FILE = "extra_steps_file"
+        private const val MAX_INLINE_STEPS_BYTES = 200 * 1024
         private const val EXTRA_START_STEP = "extra_start_step"
-        private const val EXTRA_COMPLETED_REQUIRED_STEPS = "extra_completed_required_steps"
+        private const val STATE_COMPLETED_REQUIREMENTS = "state_completed_requirements"
+        private const val STATE_PENDING_REQUIREMENT = "state_pending_requirement"
+        private const val STATE_PENDING_STEP = "state_pending_step"
         const val EXTRA_RESULT_COURSE_ID = "extra_result_course_id"
         const val EXTRA_RESULT_PROGRESS_PERCENT = "extra_result_progress_percent"
         const val EXTRA_RESULT_CURRENT_STEP = "extra_result_current_step"
@@ -324,13 +328,25 @@ class CourseWizardActivity : BaseActivity() {
             courseTitle: String,
             steps: List<CourseItem.LessonStep>,
             startStep: Int,
-        ): Intent =
-            Intent(context, CourseWizardActivity::class.java).apply {
+        ): Intent {
+            val encodedSteps = CourseStepsPayloadStore.encode(steps)
+            val stepsFile =
+                if (encodedSteps.size > MAX_INLINE_STEPS_BYTES) {
+                    CourseStepsPayloadStore.save(context, encodedSteps)
+                } else {
+                    null
+                }
+            return Intent(context, CourseWizardActivity::class.java).apply {
                 putExtra(EXTRA_COURSE_ID, courseId)
                 putExtra(EXTRA_TITLE, courseTitle)
-                putExtra(EXTRA_STEPS, ArrayList(steps))
+                if (stepsFile != null) {
+                    putExtra(EXTRA_STEPS_FILE, stepsFile)
+                } else {
+                    putExtra(EXTRA_STEPS, ArrayList(steps))
+                }
                 putExtra(EXTRA_START_STEP, startStep)
             }
+        }
 
         fun start(
             context: Context,

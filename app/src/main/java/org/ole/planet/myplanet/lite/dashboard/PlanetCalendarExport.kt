@@ -12,7 +12,6 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
-/** A single occurrence, handed to Google Calendar for the user to review and save. */
 internal data class PlanetCalendarExport(
     val title: String,
     val description: String,

@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2025-11-15
- */
-
 package org.ole.planet.myplanet.lite.dashboard
 
 import android.graphics.Bitmap
@@ -167,7 +161,7 @@ class DashboardPostImageLoader(
     }
 
     companion object {
-        private const val CACHE_SIZE_BYTES = 6 * 1024 * 1024 // 6MB cache for post images
+        private const val CACHE_SIZE_BYTES = 6 * 1024 * 1024
         private const val COURSE_IMAGE_FETCH_ATTEMPTS = 3
         private const val COURSE_IMAGE_RETRY_DELAY_MS = 500L
         private val sharedCache =

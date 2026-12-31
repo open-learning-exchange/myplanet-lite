@@ -16,11 +16,9 @@ class ApplicationScopeTest {
 
         val context = scope.coroutineContext
 
-        // Verify it contains a Job
         val job = context[Job]
         assertNotNull(job)
 
-        // Verify it uses Dispatchers.IO
         val dispatcher = context[ContinuationInterceptor]
         assertEquals(Dispatchers.IO, dispatcher)
     }

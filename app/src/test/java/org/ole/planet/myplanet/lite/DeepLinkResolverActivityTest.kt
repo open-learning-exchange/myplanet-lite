@@ -7,6 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.ole.planet.myplanet.lite.util.AppSectionLink
 import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -51,6 +52,48 @@ class DeepLinkResolverActivityTest {
         val nextIntent = shadowActivity.nextStartedActivity
 
         assertEquals(SplashScreen::class.java.name, nextIntent?.component?.className)
+    }
+
+    @Test
+    fun `test course deep link keeps its target for the splash screen`() {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://planet.gt/app/courses/view/course-1"))
+
+        val controller = Robolectric.buildActivity(DeepLinkResolverActivity::class.java, intent)
+        controller.create()
+
+        val nextIntent = shadowOf(controller.get()).nextStartedActivity
+
+        assertEquals(SplashScreen::class.java.name, nextIntent?.component?.className)
+        assertEquals(
+            AppSectionLink(AppSectionLink.Section.COURSES, "course-1"),
+            AppSectionLink.fromExtras(nextIntent),
+        )
+    }
+
+    private fun isHandledByLite(url: String): Boolean {
+        val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+            .addCategory(Intent.CATEGORY_BROWSABLE)
+            .setPackage(context.packageName)
+        return context.packageManager.queryIntentActivities(intent, 0)
+            .any { it.activityInfo.name == DeepLinkResolverActivity::class.java.name }
+    }
+
+    @Test
+    fun `only course resource and team links with a language open the app`() {
+        listOf(
+            "https://planet.gt/spa/courses/view/abc",
+            "https://planet.learning.ole.org/eng/resources/view/abc",
+            "https://planet.gt/spa/teams/view/abc;voice=1",
+            "http://192.168.1.73/eng/courses/view/abc",
+            "https://planet.gt/app/courses/abc",
+        ).forEach { url -> assertEquals(url, true, isHandledByLite(url)) }
+        listOf(
+            "https://planet.gt/spa/courses",
+            "https://planet.gt/spa/voices/abc",
+            "https://planet.gt/spa/",
+            "https://example.com/spa/courses/view/abc",
+        ).forEach { url -> assertEquals(url, false, isHandledByLite(url)) }
     }
 
     @Test

@@ -116,7 +116,6 @@ class SignupRepositoryTest {
             deferred.await()
             fail("Expected CancellationException")
         } catch (e: kotlinx.coroutines.CancellationException) {
-            // Passed
         }
     }
 }

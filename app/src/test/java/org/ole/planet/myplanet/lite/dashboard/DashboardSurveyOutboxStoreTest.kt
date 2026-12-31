@@ -106,13 +106,11 @@ class DashboardSurveyOutboxStoreTest {
         val submission2 = createSubmission()
 
         store.saveSubmission(submission1, "survey1", "Survey 1", "team1", "Team A")
-        // Delay to ensure created_at is different
         kotlinx.coroutines.delay(10.milliseconds)
         store.saveSubmission(submission2, "survey2", "Survey 2", "team1", "Team A")
 
         val pending = store.getPendingForTeam("team1")
         assertEquals(2, pending.size)
-        // Since order is DESC, the second submission (latest) should be first
         assertEquals("survey2", pending[0].surveyId)
         assertEquals("survey1", pending[1].surveyId)
     }
@@ -122,7 +120,6 @@ class DashboardSurveyOutboxStoreTest {
         val submission = createSubmission()
         store.saveSubmission(submission, "survey1", "Test Survey", "team1", "Team A")
 
-        // Insert a row with an invalid payload
         val values = ContentValues().apply {
             put("survey_id", "invalid_survey")
             put("team_id", "team1")
@@ -134,7 +131,6 @@ class DashboardSurveyOutboxStoreTest {
         store.writableDatabase.insert("outbox_submissions", null, values)
 
         val pending = store.getPendingForTeam("team1")
-        // It should only return the valid entry
         assertEquals(1, pending.size)
         assertEquals("survey1", pending[0].surveyId)
     }

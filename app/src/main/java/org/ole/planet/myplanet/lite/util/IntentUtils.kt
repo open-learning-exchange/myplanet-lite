@@ -16,6 +16,8 @@ object IntentUtils {
         "embakasi.planet.gt",
     )
 
+    private val WEB_LANGUAGES = setOf("eng", "som", "fra", "nep", "ara", "spa", "por", "hin", "swa")
+
     fun extractDeepLinkPostId(intent: Intent?): String? {
         if (intent?.action != Intent.ACTION_VIEW) {
             return null
@@ -103,7 +105,29 @@ object IntentUtils {
         val isKnownHttpsHost = data.scheme == "https" && host in APP_SECTION_HOSTS
         val isLocalHttpHost = data.scheme == "http" && !host.isNullOrBlank()
         return (isKnownHttpsHost || isLocalHttpHost) &&
-            data.pathSegments.firstOrNull()?.equals("app", ignoreCase = true) == true
+            (data.pathSegments.firstOrNull()?.equals("app", ignoreCase = true) == true || isLocalizedSectionPath(data.pathSegments))
+    }
+
+    fun isLocalizedSectionLink(intent: Intent?): Boolean =
+        isAppSectionDeepLink(intent) && isLocalizedSectionPath(intent?.data?.pathSegments.orEmpty())
+
+    private fun isLocalizedSectionPath(segments: List<String>): Boolean =
+        segments.getOrNull(0)?.lowercase() in WEB_LANGUAGES &&
+            AppSectionLink.Section.fromPath(segments.getOrNull(1)) != null &&
+            segments.getOrNull(2).equals("view", ignoreCase = true)
+
+    fun extractAppSectionLink(intent: Intent?): AppSectionLink? {
+        if (!isAppSectionDeepLink(intent)) return null
+        val segments = intent?.data?.pathSegments.orEmpty().map { it.substringBefore(';') }.filter { it.isNotBlank() }
+        val section = AppSectionLink.Section.fromPath(segments.getOrNull(1)) ?: return null
+        val target = segments.drop(2)
+        val id =
+            when {
+                target.firstOrNull().equals("view", ignoreCase = true) -> target.getOrNull(1)
+                target.size == 1 -> target.first().takeUnless { it.equals("add", ignoreCase = true) }
+                else -> null
+            }
+        return id?.takeIf { it.matches(ID_PATTERN) }?.let { AppSectionLink(section, it) }
     }
 
     fun sameServer(left: String?, right: String?): Boolean {

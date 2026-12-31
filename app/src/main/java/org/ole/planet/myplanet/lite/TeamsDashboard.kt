@@ -8,6 +8,7 @@ import android.view.View
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.GravityCompat
 import androidx.core.view.isVisible
@@ -15,6 +16,7 @@ import androidx.drawerlayout.widget.DrawerLayout
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.navigation.NavigationView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
+import org.ole.planet.myplanet.lite.util.AppSectionLink
 import org.ole.planet.myplanet.lite.util.enableDrag
 import org.ole.planet.myplanet.lite.util.NetworkUtils
 import kotlinx.coroutines.Dispatchers
@@ -36,6 +38,8 @@ class TeamsDashboard : BaseActivity(), CreateTeamDialogFragment.Listener {
     private var avatarUpdateListener: AvatarUpdateNotifier.Listener? = null
 
     private var selectedNavigationIndex = 0
+    private var navigationIcons: Map<Int, ImageView> = emptyMap()
+    private var linkedTeamId: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -60,6 +64,7 @@ class TeamsDashboard : BaseActivity(), CreateTeamDialogFragment.Listener {
             drawerLayout.openDrawer(GravityCompat.END)
         }
         selectedNavigationIndex = savedInstanceState?.getInt(STATE_NAVIGATION_INDEX) ?: if (intent.getBooleanExtra(EXTRA_OPEN_SURVEYS, false)) 2 else 0
+        if (savedInstanceState == null) prepareSectionLink()
         val createTeamFab: FloatingActionButton = findViewById(R.id.teamsDashboardCreateFab)
         createTeamFab.setOnClickListener {
             if (supportFragmentManager.findFragmentByTag(CreateTeamDialogFragment.TAG) == null) {
@@ -82,32 +87,57 @@ class TeamsDashboard : BaseActivity(), CreateTeamDialogFragment.Listener {
         )
     }
 
+    private fun prepareSectionLink() {
+        val link = AppSectionLink.fromExtras(intent) ?: return
+        if (isOfflineModeActive()) {
+            Toast.makeText(this, R.string.deep_link_needs_connection, Toast.LENGTH_LONG).show()
+        } else if (link.section == AppSectionLink.Section.TEAMS) {
+            linkedTeamId = link.id
+            selectedNavigationIndex = 0
+        }
+    }
+
+    internal fun openSelectedTeam() {
+        drawerLayout.post {
+            if (!supportFragmentManager.isStateSaved) selectSection(1)
+        }
+    }
+
     private fun setupBottomNavigation() {
-        // Keep saved section identifiers stable when adding navigation destinations.
-        val sections = listOf(0, 1, 6, 2, 3, 4, 5)
-        val icons = listOf<ImageView>(
-            findViewById(R.id.teamsDashboardMyTeamsIcon),
-            findViewById(R.id.teamsDashboardHomeIcon),
-            findViewById(R.id.teamsDashboardCalendarIcon),
-            findViewById(R.id.teamsDashboardSurveysIcon),
-            findViewById(R.id.teamsDashboardTeamMembersIcon),
-            findViewById(R.id.teamsDashboardCoursesIcon),
-            findViewById(R.id.teamsDashboardResourcesIcon),
+        navigationIcons = mapOf(
+            0 to findViewById(R.id.teamsDashboardMyTeamsIcon),
+            1 to findViewById(R.id.teamsDashboardHomeIcon),
+            6 to findViewById(R.id.teamsDashboardCalendarIcon),
+            2 to findViewById(R.id.teamsDashboardSurveysIcon),
+            3 to findViewById(R.id.teamsDashboardTeamMembersIcon),
+            4 to findViewById(R.id.teamsDashboardCoursesIcon),
+            5 to findViewById(R.id.teamsDashboardResourcesIcon),
         )
-        fun updateSelection() {
-            showSelectedSection()
-            icons.forEachIndexed { index, icon ->
-                icon.alpha = if (sections[index] == selectedNavigationIndex) 1f else 0.5f
-                icon.isSelected = sections[index] == selectedNavigationIndex
-            }
+        navigationIcons.forEach { (section, icon) ->
+            icon.setOnClickListener { selectSection(section) }
         }
-        icons.forEachIndexed { index, icon ->
-            icon.setOnClickListener {
-                selectedNavigationIndex = sections[index]
-                updateSelection()
-            }
+        selectSection(selectedNavigationIndex)
+    }
+
+    private fun selectSection(section: Int) {
+        val needsTeam = requiresTeamSelection(section)
+        selectedNavigationIndex = if (needsTeam) 0 else section
+        showSelectedSection()
+        navigationIcons.forEach { (index, icon) ->
+            icon.alpha = if (index == selectedNavigationIndex) 1f else 0.5f
+            icon.isSelected = index == selectedNavigationIndex
         }
-        updateSelection()
+        if (needsTeam) {
+            Toast.makeText(this, R.string.dashboard_teams_select_team_hint, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun requiresTeamSelection(section: Int): Boolean {
+        if (section == 0) return false
+        val hasTeam = DashboardTeamSelectionPreferences.getSelectedTeamId(this) != null &&
+            DashboardTeamSelectionPreferences.getSelectedTeamName(this) != null
+        val showsDownloads = section == 4 || section == 5
+        return !hasTeam && !(showsDownloads && isOfflineModeActive())
     }
 
     private fun showSelectedSection() {
@@ -186,7 +216,7 @@ class TeamsDashboard : BaseActivity(), CreateTeamDialogFragment.Listener {
         findViewById<View>(R.id.teamsDashboardCreateFab).isVisible = isMyTeams
         if (isMyTeams && supportFragmentManager.findFragmentById(R.id.teamsDashboardMyTeamsContainer) !is TeamsFragment) {
             supportFragmentManager.beginTransaction()
-                .replace(R.id.teamsDashboardMyTeamsContainer, TeamsFragment())
+                .replace(R.id.teamsDashboardMyTeamsContainer, TeamsFragment.newInstance(linkedTeamId))
                 .commit()
         }
     }
@@ -212,7 +242,11 @@ class TeamsDashboard : BaseActivity(), CreateTeamDialogFragment.Listener {
 
     override fun onResume() {
         super.onResume()
-        if (selectedNavigationIndex == 1) showTeamVoices()
+        if (requiresTeamSelection(selectedNavigationIndex)) {
+            selectSection(selectedNavigationIndex)
+        } else if (selectedNavigationIndex == 1) {
+            showTeamVoices()
+        }
     }
 
     override fun onTeamCreated(teamId: String) {

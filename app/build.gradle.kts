@@ -35,8 +35,15 @@ android {
         applicationId = "org.ole.planet.myplanet.lite"
         minSdk = 28
         targetSdk = 37
-        versionCode = 541
-        versionName = "0.5.41"
+        versionCode = System
+            .getenv("RELEASE_VERSION_CODE")
+            ?.takeIf { it.isNotBlank() }
+            ?.toInt() ?: 544
+
+        versionName = System
+            .getenv("RELEASE_VERSION_NAME")
+            ?.takeIf { it.isNotBlank() }
+            ?: "0.5.44"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "PLANET_BASE_URL", "\"http://10.82.1.30/\"")
@@ -51,7 +58,11 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
     compileOptions {

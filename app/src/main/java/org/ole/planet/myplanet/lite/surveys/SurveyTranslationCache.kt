@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2025-11-25
- */
-
 package org.ole.planet.myplanet.lite.surveys
 
 import android.content.ContentValues
@@ -115,7 +109,6 @@ class SurveyTranslationCache private constructor(
         }
     }
 
-    /** The languages this survey has saved translations for. */
     suspend fun getCachedLanguages(surveyId: String): List<String> =
         withContext(Dispatchers.IO) {
             readableDatabase

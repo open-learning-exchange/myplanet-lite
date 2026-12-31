@@ -157,7 +157,24 @@ class SurveyWizardFragmentTest {
         }
     }
 
-    private fun assertRatingScaleButtons(scaleMax: Int, expectedColumns: Int) {
+    @Test
+    fun testOnViewCreated_withScaleLabels_displaysLabelsWithNumbers() {
+        assertRatingScaleButtons(3, 1, listOf("Bad", "", "Great"), listOf("1   Bad", "2", "3   Great"))
+        assertRatingScaleButtons(
+            9,
+            3,
+            listOf("Bad") + List(7) { "" } + "Great",
+            listOf("1\nBad") + (2..8).map { it.toString() } + "9\nGreat"
+        )
+        assertRatingScaleButtons(5, 5, List(5) { " " })
+    }
+
+    private fun assertRatingScaleButtons(
+        scaleMax: Int,
+        expectedColumns: Int,
+        scaleLabels: List<String>? = null,
+        expectedTexts: List<String> = (1..scaleMax).map { it.toString() }
+    ) {
         MlKitContext.initializeIfNeeded(ApplicationProvider.getApplicationContext())
 
         val controller = Robolectric.buildActivity(FragmentActivity::class.java)
@@ -168,7 +185,8 @@ class SurveyWizardFragmentTest {
             SurveyQuestion(
                 body = "How much?",
                 type = "ratingScale",
-                scaleMax = scaleMax
+                scaleMax = scaleMax,
+                scaleLabels = scaleLabels
             )
         )
         val document = SurveyDocument(
@@ -204,13 +222,14 @@ class SurveyWizardFragmentTest {
         val ratingButtons = fragment.view
             ?.let { findViewsOfType(it, MaterialButton::class.java) }
             .orEmpty()
-            .filter { button -> button.text?.toString()?.toIntOrNull() != null }
+            .filter { button -> button.text?.firstOrNull()?.isDigit() == true }
         val gridLayout = fragment.view
             ?.let { findViewsOfType(it, GridLayout::class.java) }
             ?.firstOrNull()
 
-        assertEquals((1..scaleMax).map { it.toString() }, ratingButtons.map { it.text.toString() })
+        assertEquals(expectedTexts, ratingButtons.map { it.text.toString() })
         assertEquals(expectedColumns, gridLayout?.columnCount)
+        if (expectedTexts.any { it.toIntOrNull() == null }) return
         ratingButtons.forEach { button ->
             assertEquals(0, button.minimumWidth)
             assertEquals(0, button.paddingLeft)
@@ -240,15 +259,12 @@ class SurveyWizardFragmentTest {
                 timeZone = java.util.TimeZone.getTimeZone("UTC")
             }
 
-        // Valid dates
         assertEquals(formatter.parse("2000-01-01")?.time, fragment.parseBirthDateIso("2000-01-01"))
         assertEquals(formatter.parse("2023-01-01")?.time, fragment.parseBirthDateIso("2023-01-01"))
 
-        // Invalid strings
         assertEquals(null, fragment.parseBirthDateIso("invalid"))
         assertEquals(null, fragment.parseBirthDateIso("2000/01/01"))
 
-        // Null and blank strings
         assertEquals(null, fragment.parseBirthDateIso(null))
         assertEquals(null, fragment.parseBirthDateIso(""))
         assertEquals(null, fragment.parseBirthDateIso("   "))

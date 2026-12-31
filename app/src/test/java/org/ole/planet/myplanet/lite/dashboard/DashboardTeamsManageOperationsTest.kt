@@ -114,7 +114,6 @@ class DashboardTeamsManageOperationsTest {
         fun bulk(db: String) = bodies.filter { it.first == "/db/$db/_bulk_docs" }
             .map { JSONObject(it.second).getJSONArray("docs") }
         assertTrue(bulk("meetups").single().getJSONObject(0).getBoolean("_deleted"))
-        // Whole documents are read so the deletions keep their fields and replicate like Planet's
         assertFalse(JSONObject(bodies.first { it.first == "/db/meetups/_find" }.second).has("fields"))
         assertEquals("r1", bulk("submissions").single().getJSONObject(0).getString("_id"))
         assertEquals("s1", bulk("exams").single().getJSONObject(0).getString("_id"))

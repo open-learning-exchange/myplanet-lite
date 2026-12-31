@@ -75,7 +75,6 @@ class DashboardEnterpriseTasksRepository(
                 .put("assignees", JSONArray(input.assignees.map { it.toJson() }))
                 .put("link", JSONObject().put("teams", input.enterpriseId))
                 .put("sync", JSONObject().put("type", input.enterpriseType).put("planetCode", input.enterprisePlanetCode))
-            // Planet's addDialogSubmit always stores the task status (to_do / in_progress / completed)
             json.put("status", effectiveTaskStatus(json))
             val saved = postDocument(baseUrl, "tasks", json, credentials, sessionCookie)
             json.put("_id", saved.getString("id")).put("_rev", saved.getString("rev"))
@@ -340,7 +339,6 @@ data class SaveEnterpriseTask(
     val original: EnterpriseTaskDocument? = null,
 )
 
-/** Same rule as Planet's `effectiveTaskStatus`. */
 internal fun effectiveTaskStatus(task: JSONObject): String = when {
     task.optString("status") == "archived" -> "archived"
     task.optBoolean("completed") -> "completed"

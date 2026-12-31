@@ -1,9 +1,3 @@
-/*
- * Author: Walfre Lopez Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2026-07-08
- */
-
 package org.ole.planet.myplanet.lite.profile
 
 import android.util.Base64
@@ -270,7 +264,6 @@ internal fun applyFormValuesToDocument(
     properties.forEach { (key, value) ->
         document.putOrRemove(key, value)
     }
-    // Planet's profile form stores birthYear and age as numbers
     mapOf("birthYear" to values.birthYear, "age" to values.age).forEach { (key, value) ->
         val number = value?.trim()?.toIntOrNull()
         if (number == null) document.remove(key) else document.put(key, number)

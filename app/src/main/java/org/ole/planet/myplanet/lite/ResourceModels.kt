@@ -9,7 +9,9 @@ internal data class ResourceUi(
     val createdDate: Long?,
     val isDownloaded: Boolean,
     val isDownloadable: Boolean,
-    val isTeamResource: Boolean
+    val isTeamResource: Boolean,
+    val subjects: List<String> = emptyList(),
+    val levels: List<String> = emptyList()
 )
 
 internal enum class ResourceSortBy {

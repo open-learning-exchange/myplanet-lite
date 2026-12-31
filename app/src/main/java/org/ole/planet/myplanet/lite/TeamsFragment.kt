@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2025-11-23
- */
-
 package org.ole.planet.myplanet.lite
 
 import android.graphics.Color
@@ -248,6 +242,7 @@ class TeamsFragment : Fragment(R.layout.fragment_dashboard_teams) {
                 isLoading = false
                 updateLoadingVisibility()
             }
+            openLinkedTeam(validationContext)
         }
     }
 
@@ -426,6 +421,11 @@ class TeamsFragment : Fragment(R.layout.fragment_dashboard_teams) {
 
     companion object {
         private const val ARG_ENTERPRISE_MODE = "enterprise_mode"
+        internal const val ARG_LINKED_TEAM_ID = "linked_team_id"
+
+        fun newInstance(linkedTeamId: String?) = TeamsFragment().apply {
+            arguments = Bundle().apply { putString(ARG_LINKED_TEAM_ID, linkedTeamId) }
+        }
 
         fun newEnterprisesInstance() = TeamsFragment().apply {
             arguments = Bundle().apply { putBoolean(ARG_ENTERPRISE_MODE, true) }

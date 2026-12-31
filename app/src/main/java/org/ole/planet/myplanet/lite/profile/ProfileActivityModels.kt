@@ -1,9 +1,3 @@
-/*
- * Author: Walfre Lopez Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2026-07-08
- */
-
 package org.ole.planet.myplanet.lite.profile
 
 internal data class ProfileFormValues(

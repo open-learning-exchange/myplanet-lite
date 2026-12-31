@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2025-11-17
- */
-
 package org.ole.planet.myplanet.lite
 
 import android.os.Bundle
@@ -36,6 +30,9 @@ import org.ole.planet.myplanet.lite.util.SecurePreferencesProvider
 import org.ole.planet.myplanet.lite.util.putPlanetAppId
 
 class SignupActivity : BaseActivity() {
+    override val requiresSession: Boolean
+        get() = false
+
     internal var imeInsetBottom: Int = 0
     internal var birthDateSelection: Long? = null
 
@@ -266,7 +263,6 @@ class SignupActivity : BaseActivity() {
             uniqueAndroidId?.let { put("uniqueAndroidId", it) }
             customDeviceName?.let { put("customDeviceName", it) }
             put("roles", JSONArray().apply { put("learner") })
-            // Same as myPlanet's new user document: active account and the app that created it
             put("isArchived", false)
             putPlanetAppId()
         }

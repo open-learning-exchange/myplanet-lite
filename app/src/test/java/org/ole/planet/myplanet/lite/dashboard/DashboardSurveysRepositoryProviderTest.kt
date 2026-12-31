@@ -40,7 +40,6 @@ class DashboardSurveysRepositoryProviderTest {
 
         assertNotNull(repo1)
         assertNotNull(repo2)
-        // Since we reset, a new instance should be created and returned, so they shouldn't be the same object
         assert(repo1 !== repo2)
     }
 }

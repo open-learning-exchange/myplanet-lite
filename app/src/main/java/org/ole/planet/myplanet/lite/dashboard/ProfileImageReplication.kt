@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2026-12-11
- */
-
 package org.ole.planet.myplanet.lite.dashboard
 
 import java.io.IOException
@@ -17,14 +11,8 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import org.ole.planet.myplanet.lite.profile.StoredCredentials
 
-/**
- * Copies the user's profile image into the `attachments` database, as Planet's
- * `UserService.addImageForReplication` does, so a sync team's leaders on another
- * planet can see who is asking to join.
- */
 internal class ProfileImageReplication(private val client: OkHttpClient) {
 
-    /** Returns true when the attachments doc was written, false when nothing needed replicating. */
     fun replicate(baseUrl: String, credentials: StoredCredentials?, sessionCookie: String?, userId: String): Boolean {
         val base = baseUrl.trim().trimEnd('/').also { if (it.isEmpty()) throw IOException("Missing server base URL") }
         if (userId.isBlank()) throw IOException("Missing user id")

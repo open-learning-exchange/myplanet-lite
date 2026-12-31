@@ -32,7 +32,6 @@ class DashboardCoursesRepositoryFetchProgressTest {
     fun benchmarkFetchCoursesProgress() = runTest {
         val courseIds = (1..5000).map { "course_$it" }
 
-        // Mock single response
         val jsonResponse = "{\"docs\": []}"
         mockWebServer.enqueue(MockResponse().setBody(jsonResponse).setResponseCode(200))
 

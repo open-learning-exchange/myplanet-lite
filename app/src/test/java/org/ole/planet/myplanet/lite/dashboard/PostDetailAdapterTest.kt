@@ -17,7 +17,9 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
+import org.mockito.kotlin.verifyNoInteractions
 import org.ole.planet.myplanet.lite.R
+import org.ole.planet.myplanet.lite.util.RelativeTimeRefresher
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
@@ -112,6 +114,24 @@ class PostDetailAdapterTest {
         assertTrue(bodyView.isVisible)
         verify(markwon).setMarkdown(eq(bodyView), eq("message2"))
         verify(avatarBinder).invoke(any(), eq("user2"), eq(true))
+    }
+
+    @Test
+    fun `time payload refreshes header and comment labels only`() {
+        val timestamp = System.currentTimeMillis() - 90_000L
+        val header = PostDetailItem.Header("1", "author1", "user1", true, "message1", emptyList(), timestamp, 1, false, true, true, true, true)
+        val comment = PostDetailItem.Comment("2", "author2", "user2", true, "message2", emptyList(), timestamp, true, true, null)
+        adapter.submitList(listOf(header, comment))
+        val parent = FrameLayout(themedContext)
+        val headerHolder = adapter.onCreateViewHolder(parent, 0)
+        val commentHolder = adapter.onCreateViewHolder(parent, 1)
+
+        adapter.onBindViewHolder(headerHolder, 0, mutableListOf(RelativeTimeRefresher.PAYLOAD))
+        adapter.onBindViewHolder(commentHolder, 1, mutableListOf(RelativeTimeRefresher.PAYLOAD))
+
+        assertEquals("@user1 • 1 minute ago", headerHolder.itemView.findViewById<TextView>(R.id.postDetailMetadata).text.toString())
+        assertEquals("@user2 • 1 minute ago", commentHolder.itemView.findViewById<TextView>(R.id.commentMetadata).text.toString())
+        verifyNoInteractions(avatarBinder, markwon)
     }
 
     @Test

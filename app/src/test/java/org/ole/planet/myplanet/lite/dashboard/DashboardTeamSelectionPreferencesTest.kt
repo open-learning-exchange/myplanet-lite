@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2025-11-23
- */
-
 package org.ole.planet.myplanet.lite.dashboard
 
 import android.content.Context
@@ -140,8 +134,6 @@ class DashboardTeamSelectionPreferencesTest {
         assertNull(mockPrefs.getString("selected_team_id", null))
         assertNull(mockPrefs.getString("selected_team_name", null))
     }
-
-    // --- Fakes ---
 
     class FakeContext(
         private val prefs: SharedPreferences,

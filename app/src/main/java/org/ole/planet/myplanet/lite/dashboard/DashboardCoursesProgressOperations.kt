@@ -1,9 +1,3 @@
-/*
-Author: Walfre López Prado
-Email: loppra@plataformasinformaticas.com
-Creation date: 2026-08-09
- */
-
 package org.ole.planet.myplanet.lite.dashboard
 
 import com.squareup.moshi.Json
@@ -374,13 +368,6 @@ suspend fun DashboardCoursesRepository.fetchCoursesByParentImpl(
 
 
 
-/**
- * Writes course progress the way Planet does: one `courses_progress` document per step
- * (`userId` + `courseId` + `stepNum`). Steps up to [completedThrough] are passed; [openedStep], when
- * given, gets a document passed only if it has no test. A pass is never taken back, and duplicates
- * of a step are merged into one and the rest deleted with their fields kept, as in Planet's
- * `newProgressDocs`. Nothing is written when every step already matches.
- */
 suspend fun DashboardCoursesRepository.syncCourseStepProgressImpl(
     baseUrl: String,
     credentials: StoredCredentials,

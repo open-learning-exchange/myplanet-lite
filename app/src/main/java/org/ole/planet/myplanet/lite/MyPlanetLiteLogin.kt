@@ -1,9 +1,4 @@
 @file:Suppress("DEPRECATION")
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2026-07-24
- */
 
 package org.ole.planet.myplanet.lite
 import android.content.Intent
@@ -19,6 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.ole.planet.myplanet.lite.auth.AuthDependencies
+import org.ole.planet.myplanet.lite.profile.ProfileCredentialsStore
 
 internal fun MyPlanetLite.configureLogin() {
     initializeLoginViews()
@@ -56,6 +52,9 @@ internal fun MyPlanetLite.setupRememberMeCheckbox() {
             rememberedLoginCredentials = null
             shouldAutoLoginOnLaunch = false
             credentialsAutoLoginAttempted = false
+            if (!isLoginInProgress) {
+                clearStoredSessionIfNotRemembered()
+            }
         } else {
             val restored = loadRememberedCredentials()
             rememberedLoginCredentials = restored
@@ -266,6 +265,11 @@ internal fun MyPlanetLite.maybeRestoreSessionOrAutoLogin() {
     }
 }
 
+private suspend fun MyPlanetLite.hasRememberedCredentials(): Boolean =
+    withContext(Dispatchers.IO) {
+        ProfileCredentialsStore.getStoredCredentials(applicationContext) != null
+    }
+
 internal fun MyPlanetLite.attemptStoredSessionRestoreImpl(baseUrl: String) {
     if (isLoginInProgress || sessionRestoreInProgress) {
         return
@@ -274,6 +278,10 @@ internal fun MyPlanetLite.attemptStoredSessionRestoreImpl(baseUrl: String) {
     sessionRestoreInProgress = true
     lifecycleScope.launch {
         try {
+            if (!hasRememberedCredentials()) {
+                maybeAutoLogin()
+                return@launch
+            }
             val authService = AuthDependencies.provideAuthService(this@attemptStoredSessionRestoreImpl, baseUrl)
             val storedToken = authService.getStoredToken()
             if (storedToken.isNullOrBlank()) {
@@ -291,7 +299,7 @@ internal fun MyPlanetLite.attemptStoredSessionRestoreImpl(baseUrl: String) {
             loginErrorTextView.isVisible = false
             setLoadingState(isLoading = true, loginButton = loginButtonView, progress = loginProgressView)
             val refreshed = userProfileSync.refreshProfile(baseUrl, cachedUsername, storedToken)
-            if (refreshed) {
+            if (refreshed && hasRememberedCredentials()) {
                 launchDashboard()
             } else {
                 authService.logout()

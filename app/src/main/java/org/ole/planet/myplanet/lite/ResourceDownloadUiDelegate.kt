@@ -57,13 +57,15 @@ internal object ResourceDownloadUiDelegate {
         downloadService: ResourceDownloadService,
         isTeamResourcesTab: Boolean,
         searchQuery: String,
-        selectedMediaType: String?
+        selectedMediaType: String?,
+        filters: ResourceFilters = ResourceFilters()
     ): List<ResourceUi> {
         return ResourceSearchEngine.filterByTabQueryAndType(
             resources = downloadService.loadDownloadedResources(),
             isTeamResourcesTab = isTeamResourcesTab,
             query = searchQuery,
-            selectedMediaType = selectedMediaType
+            selectedMediaType = selectedMediaType,
+            filters = filters
         )
     }
 }

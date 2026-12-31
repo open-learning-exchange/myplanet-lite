@@ -41,7 +41,6 @@ class UserProfileDatabaseErrorTest {
     @Test
     fun testSaveProfileError() {
         val spyDatabase = spy(database)
-        // In Kotlin, the property 'writableDatabase' generates a call to 'getWritableDatabase()'
         doThrow(SQLiteException("Mocked Exception")).`when`(spyDatabase).writableDatabase
 
         val profile = UserProfile(

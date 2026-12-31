@@ -148,7 +148,6 @@ class TeamEventEditorRepositoryTest {
             val docs = JSONObject(request.body.readUtf8()).getJSONArray("docs")
             val tombstone = docs.getJSONObject(0)
             assertEquals(1, docs.length())
-            // The deletion keeps the event's fields so it replicates like Planet's
             assertEquals("team-1", tombstone.getJSONObject("link").getString("teams"))
             assertEquals("owner-planet", tombstone.getJSONObject("sync").getString("planetCode"))
             assertEquals("event-1", tombstone.getString("_id"))

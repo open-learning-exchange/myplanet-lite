@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2025-11-24
- */
-
 package org.ole.planet.myplanet.lite.dashboard
 
 import com.squareup.moshi.Json
@@ -43,6 +37,8 @@ class DashboardSurveySubmissionsRepository(
     private val publicSubmissionAdapter = moshi.adapter(PublicSurveySubmissionRequest::class.java)
     private val lookupRequestAdapter = moshi.adapter(SubmissionLookupRequest::class.java)
     private val lookupResponseAdapter = moshi.adapter(SubmissionLookupResponse::class.java)
+    private val submittedRequestAdapter = moshi.adapter(SubmittedParentsRequest::class.java)
+    private val submittedResponseAdapter = moshi.adapter(SubmittedParentsResponse::class.java)
 
     suspend fun submitSurvey(
         baseUrl: String,
@@ -187,6 +183,87 @@ class DashboardSurveySubmissionsRepository(
             }
         }
 
+    suspend fun fetchSubmittedParentIds(
+        baseUrl: String,
+        credentials: StoredCredentials,
+        parentIds: Collection<String>,
+    ): Result<Set<String>> =
+        withContext(dispatcher) {
+            runCatching {
+                val normalizedBase = baseUrl.trim().trimEnd('/')
+                if (normalizedBase.isEmpty()) {
+                    throw IOException("Missing server base URL")
+                }
+                val included = parentIds.filter { it.isNotBlank() }
+                if (included.isEmpty()) return@runCatching emptySet()
+                val payload =
+                    submittedRequestAdapter.toJson(
+                        SubmittedParentsRequest(
+                            SubmittedParentsSelector(
+                                users =
+                                    listOf(
+                                        SubmittedUserSelector(id = "org.couchdb.user:${credentials.username}"),
+                                        SubmittedUserSelector(name = credentials.username),
+                                    ),
+                                parentId = SubmissionParentIds(included),
+                            ),
+                        ),
+                    )
+                val request =
+                    Request
+                        .Builder()
+                        .url("$normalizedBase/db/submissions/_find")
+                        .post(payload.toRequestBody(JSON_MEDIA_TYPE))
+                        .addHeader("Authorization", Credentials.basic(credentials.username, credentials.password))
+                        .build()
+                submissionClient.newCall(request).execute().use { response ->
+                    val body = response.body.string()
+                    if (!response.isSuccessful) {
+                        throw IOException("Unexpected response ${response.code}. body=$body")
+                    }
+                    val parsed = submittedResponseAdapter.fromJson(body) ?: throw IOException("Invalid response body")
+                    parsed.docs
+                        .filter { it.status != "pending" }
+                        .mapNotNullTo(mutableSetOf()) { it.parentId }
+                }
+            }
+        }
+
+    @JsonClass(generateAdapter = true)
+    data class SubmittedParentsRequest(
+        @param:Json(name = "selector") val selector: SubmittedParentsSelector,
+        @param:Json(name = "fields") val fields: List<String> = listOf("parentId", "status"),
+        @param:Json(name = "limit") val limit: Int = 50000,
+    )
+
+    @JsonClass(generateAdapter = true)
+    data class SubmittedParentsSelector(
+        @param:Json(name = "\$or") val users: List<SubmittedUserSelector>,
+        @param:Json(name = "parentId") val parentId: SubmissionParentIds,
+    )
+
+    @JsonClass(generateAdapter = true)
+    data class SubmittedUserSelector(
+        @param:Json(name = "user._id") val id: String? = null,
+        @param:Json(name = "user.name") val name: String? = null,
+    )
+
+    @JsonClass(generateAdapter = true)
+    data class SubmissionParentIds(
+        @param:Json(name = "\$in") val included: List<String>,
+    )
+
+    @JsonClass(generateAdapter = true)
+    data class SubmittedParentsResponse(
+        @param:Json(name = "docs") val docs: List<SubmittedParent>,
+    )
+
+    @JsonClass(generateAdapter = true)
+    data class SubmittedParent(
+        @param:Json(name = "parentId") val parentId: String? = null,
+        @param:Json(name = "status") val status: String? = null,
+    )
+
     @JsonClass(generateAdapter = true)
     data class SurveySubmission(
         @param:Json(name = "_id") val id: String? = null,
@@ -206,7 +283,6 @@ class DashboardSurveySubmissionsRepository(
         @param:Json(name = "deviceName") val deviceName: String? = null,
         @param:Json(name = "customDeviceName") val customDeviceName: String? = null,
         @param:Json(name = PlanetAppIdentity.FIELD_NAME) val app: String?,
-        // Who sent the survey to the user in Planet; kept when the user answers that sent survey
         @param:Json(name = "sender") val sender: String? = null,
     )
 

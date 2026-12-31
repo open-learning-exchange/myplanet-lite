@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2025-12-12
- */
-
 package org.ole.planet.myplanet.lite.dashboard
 
 import com.squareup.moshi.Moshi
@@ -227,7 +221,6 @@ class DashboardTeamsRepository(
         runInDispatcher {
             operations.requestTeamMembership(baseUrl, credentials, sessionCookie, request)
             if (request.teamType == "sync") {
-                // Best effort, like Planet: the request is already saved even if the image copy fails.
                 val _ = runCatching { profileImageReplication.replicate(baseUrl, credentials, sessionCookie, request.userId) }
             }
         }

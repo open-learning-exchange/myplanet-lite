@@ -8,7 +8,6 @@ class CourseStepGatingTest {
 
     @Test
     fun `a score just under the pass mark fails instead of rounding up`() {
-        // 23 / 40 is 57.5%, which rounding would have turned into 58%
         assertFalse(CourseStepGating.isPassingScore(grade = 23, totalMarks = 40, passingPercentage = 58, allAnswersCorrect = false))
     }
 

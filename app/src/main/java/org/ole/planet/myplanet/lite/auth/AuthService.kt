@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2025-11-07
- */
-
 package org.ole.planet.myplanet.lite.auth
 
 import kotlinx.coroutines.CancellationException

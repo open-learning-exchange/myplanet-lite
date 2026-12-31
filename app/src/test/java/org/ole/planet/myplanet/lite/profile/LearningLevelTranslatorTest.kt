@@ -74,7 +74,6 @@ class LearningLevelTranslatorTest {
 
     @Test
     fun testToLocalized_TranslatesLocalizedToAnotherLocalized() {
-        // Translates French to Spanish
         assertEquals("Principiante", LearningLevelTranslator.toLocalized(context, "Débutant", R.array.signup_level_options_language_es))
         assertEquals("Intermedio", LearningLevelTranslator.toLocalized(context, "Intermédiaire", R.array.signup_level_options_language_es))
         assertEquals("Avanzado", LearningLevelTranslator.toLocalized(context, "Avancé", R.array.signup_level_options_language_es))

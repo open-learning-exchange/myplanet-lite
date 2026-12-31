@@ -1,9 +1,3 @@
-/*
- * Author: Walfre López Prado
- * Email: loppra@plataformasinformaticas.com
- * Creation date: 2026-07-07
- */
-
 package org.ole.planet.myplanet.lite.dashboard
 
 import kotlinx.coroutines.Dispatchers
