@@ -30,6 +30,7 @@ class DeepLinkResolverActivity : ComponentActivity() {
     private fun maybeShowAppChooser(): Boolean {
         if (intent?.action != Intent.ACTION_VIEW) return false
         if (intent.getBooleanExtra(EXTRA_SKIP_APP_CHOOSER, false)) return false
+        if (IntentUtils.isLocalizedSectionLink(intent)) return false
         val data = intent.data ?: return false
         if (data.scheme != "http" && data.scheme != "https") return false
         val mainAppInfo = try {
@@ -111,7 +112,7 @@ class DeepLinkResolverActivity : ComponentActivity() {
     }
 
     private fun openApp() {
-        AppNavigator.navigateToSplash(this)
+        AppNavigator.navigateToSplash(this, sectionLink = IntentUtils.extractAppSectionLink(intent))
         finish()
     }
 

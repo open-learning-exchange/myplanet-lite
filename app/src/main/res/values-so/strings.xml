@@ -5,6 +5,8 @@
     <string name="app_version">Nooca %1$s</string>
     <string name="open_link_with">Ku fur xiriirka adigoo isticmaalaya</string>
     <string name="just_once">Hal mar kaliya</string>
+    <string name="deep_link_item_not_found">Waxyaabahan kama heli kartid server-ka aad ku xiran tahay.</string>
+    <string name="deep_link_needs_connection">Ku xirnow internetka si aad u furto xiriirkan.</string>
     <string name="always">Mar walba</string>
     <string name="login_username_label">Magaca isticmaale</string>
     <string name="login_password_label">Furaha sirta ah</string>

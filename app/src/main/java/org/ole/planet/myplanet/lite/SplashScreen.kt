@@ -144,13 +144,14 @@ class SplashScreen : BaseActivity() {
 
     private fun routeToNextActivity(launchMode: DashboardLaunchMode) {
         val postId = AppNavigator.extractPostId(intent)
+        val sectionLink = AppNavigator.extractSectionLink(intent)
 
         when (launchMode) {
             DashboardLaunchMode.ONLINE -> {
-                AppNavigator.navigateToDashboard(this@SplashScreen, postId, isOfflineMode = false)
+                AppNavigator.navigateToDashboard(this@SplashScreen, postId, isOfflineMode = false, sectionLink = sectionLink)
             }
             DashboardLaunchMode.OFFLINE -> {
-                AppNavigator.navigateToDashboard(this@SplashScreen, postId, isOfflineMode = true)
+                AppNavigator.navigateToDashboard(this@SplashScreen, postId, isOfflineMode = true, sectionLink = sectionLink)
             }
             DashboardLaunchMode.NONE -> {
                 AppNavigator.navigateToLogin(this@SplashScreen, allowAutoLogin = true, originalIntent = intent)

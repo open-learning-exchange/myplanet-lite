@@ -16,6 +16,7 @@ import androidx.drawerlayout.widget.DrawerLayout
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.navigation.NavigationView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
+import org.ole.planet.myplanet.lite.util.AppSectionLink
 import org.ole.planet.myplanet.lite.util.enableDrag
 import org.ole.planet.myplanet.lite.util.NetworkUtils
 import kotlinx.coroutines.Dispatchers
@@ -38,6 +39,7 @@ class TeamsDashboard : BaseActivity(), CreateTeamDialogFragment.Listener {
 
     private var selectedNavigationIndex = 0
     private var navigationIcons: Map<Int, ImageView> = emptyMap()
+    private var linkedTeamId: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -62,6 +64,7 @@ class TeamsDashboard : BaseActivity(), CreateTeamDialogFragment.Listener {
             drawerLayout.openDrawer(GravityCompat.END)
         }
         selectedNavigationIndex = savedInstanceState?.getInt(STATE_NAVIGATION_INDEX) ?: if (intent.getBooleanExtra(EXTRA_OPEN_SURVEYS, false)) 2 else 0
+        if (savedInstanceState == null) prepareSectionLink()
         val createTeamFab: FloatingActionButton = findViewById(R.id.teamsDashboardCreateFab)
         createTeamFab.setOnClickListener {
             if (supportFragmentManager.findFragmentByTag(CreateTeamDialogFragment.TAG) == null) {
@@ -82,6 +85,22 @@ class TeamsDashboard : BaseActivity(), CreateTeamDialogFragment.Listener {
         avatarUpdateListener = AvatarUpdateNotifier.register(
             AvatarUpdateNotifier.Listener { refreshProfileSummary() },
         )
+    }
+
+    private fun prepareSectionLink() {
+        val link = AppSectionLink.fromExtras(intent) ?: return
+        if (isOfflineModeActive()) {
+            Toast.makeText(this, R.string.deep_link_needs_connection, Toast.LENGTH_LONG).show()
+        } else if (link.section == AppSectionLink.Section.TEAMS) {
+            linkedTeamId = link.id
+            selectedNavigationIndex = 0
+        }
+    }
+
+    internal fun openSelectedTeam() {
+        drawerLayout.post {
+            if (!supportFragmentManager.isStateSaved) selectSection(1)
+        }
     }
 
     private fun setupBottomNavigation() {
@@ -197,7 +216,7 @@ class TeamsDashboard : BaseActivity(), CreateTeamDialogFragment.Listener {
         findViewById<View>(R.id.teamsDashboardCreateFab).isVisible = isMyTeams
         if (isMyTeams && supportFragmentManager.findFragmentById(R.id.teamsDashboardMyTeamsContainer) !is TeamsFragment) {
             supportFragmentManager.beginTransaction()
-                .replace(R.id.teamsDashboardMyTeamsContainer, TeamsFragment())
+                .replace(R.id.teamsDashboardMyTeamsContainer, TeamsFragment.newInstance(linkedTeamId))
                 .commit()
         }
     }

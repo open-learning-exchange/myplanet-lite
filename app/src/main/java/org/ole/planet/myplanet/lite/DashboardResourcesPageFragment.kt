@@ -187,6 +187,9 @@ class DashboardResourcesPageFragment : Fragment(R.layout.fragment_dashboard_reso
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setupResourcesView(view)
+        if (!isTeamResourcesTab) {
+            registerResourceLinkListener()
+        }
     }
 
     override fun onResume() {

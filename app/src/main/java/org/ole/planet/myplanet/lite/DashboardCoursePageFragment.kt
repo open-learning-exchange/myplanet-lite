@@ -89,6 +89,9 @@ class DashboardCoursePageFragment : Fragment(R.layout.fragment_dashboard_courses
         setupRefreshLayout()
 
         registerJoinListener()
+        if (tabPosition == 0) {
+            registerCourseLinkListener()
+        }
         maybeHandlePendingJoinRefresh()
 
         performInitialLoad()
@@ -137,31 +140,37 @@ class DashboardCoursePageFragment : Fragment(R.layout.fragment_dashboard_courses
             adapter.onCourseRatingClick = { course -> rateCourse(course) }
         }
         adapter.onCourseClick = { course ->
-            val isEnrolledCourse = tabPosition == 0 || myCourseIds.contains(course.id)
-            DashboardCourseDetailsBottomSheet.show(
-                childFragmentManager,
-                course,
-                isEnrolled = isEnrolledCourse,
-                onJoinCourse =
-                    if (isEnrolledCourse) {
-                        null
-                    } else {
-                        { handleJoinCourse(course) }
-                    },
-                onLeaveCourse =
-                    if (isEnrolledCourse) {
-                        { handleLeaveCourse(course) }
-                    } else {
-                        null
-                    },
-                onOpenCourse =
-                    if (isEnrolledCourse) {
-                        { openCourseWizard(course) }
-                    } else {
-                        null
-                    },
-            )
+            showCourseDetails(course, isEnrolled = tabPosition == 0 || myCourseIds.contains(course.id))
         }
+    }
+
+    internal fun showCourseDetails(
+        course: CourseItem,
+        isEnrolled: Boolean,
+    ) {
+        DashboardCourseDetailsBottomSheet.show(
+            childFragmentManager,
+            course,
+            isEnrolled = isEnrolled,
+            onJoinCourse =
+                if (isEnrolled) {
+                    null
+                } else {
+                    { handleJoinCourse(course) }
+                },
+            onLeaveCourse =
+                if (isEnrolled) {
+                    { handleLeaveCourse(course) }
+                } else {
+                    null
+                },
+            onOpenCourse =
+                if (isEnrolled) {
+                    { openCourseWizard(course) }
+                } else {
+                    null
+                },
+        )
     }
 
     private fun setupRecyclerView() {

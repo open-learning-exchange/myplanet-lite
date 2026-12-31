@@ -180,6 +180,61 @@ class IntentUtilsTest {
         assertTrue(IntentUtils.isAppSectionDeepLink(intent))
     }
 
+    private fun sectionLink(url: String): AppSectionLink? =
+        IntentUtils.extractAppSectionLink(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+
+    @Test
+    fun `extractAppSectionLink reads courses resources and teams`() {
+        assertEquals(AppSectionLink(AppSectionLink.Section.COURSES, "abc"), sectionLink("https://planet.gt/app/courses/abc"))
+        assertEquals(AppSectionLink(AppSectionLink.Section.RESOURCES, "abc"), sectionLink("https://planet.gt/app/resources/abc/"))
+        assertEquals(AppSectionLink(AppSectionLink.Section.TEAMS, "abc"), sectionLink("http://10.0.2.2/App/Teams/abc"))
+    }
+
+    @Test
+    fun `extractAppSectionLink reads links copied from the planet website`() {
+        assertEquals(AppSectionLink(AppSectionLink.Section.COURSES, "abc"), sectionLink("https://planet.gt/app/courses/view/abc"))
+        assertEquals(AppSectionLink(AppSectionLink.Section.RESOURCES, "abc"), sectionLink("https://planet.gt/app/resources/view/abc"))
+        assertEquals(AppSectionLink(AppSectionLink.Section.COURSES, "abc"), sectionLink("https://planet.gt/app/courses/view/abc/step/2"))
+        assertEquals(
+            AppSectionLink(AppSectionLink.Section.TEAMS, "abc"),
+            sectionLink("https://planet.gt/app/teams/view/abc;activeTab=taskTab?x=1"),
+        )
+    }
+
+    @Test
+    fun `extractAppSectionLink reads links with a language`() {
+        assertEquals(
+            AppSectionLink(AppSectionLink.Section.RESOURCES, "abc"),
+            sectionLink("https://planet.learning.ole.org/eng/resources/view/abc"),
+        )
+        assertEquals(AppSectionLink(AppSectionLink.Section.COURSES, "abc"), sectionLink("https://planet.gt/spa/courses/view/abc"))
+        assertEquals(
+            AppSectionLink(AppSectionLink.Section.TEAMS, "abc"),
+            sectionLink("http://10.0.2.2/fra/teams/view/abc;voice=1"),
+        )
+        listOf(
+            "https://planet.gt/spa/courses",
+            "https://planet.gt/spa/courses/abc",
+            "https://planet.gt/spa/surveys/view/abc",
+            "https://planet.gt/xyz/courses/view/abc",
+            "https://example.com/spa/courses/view/abc",
+        ).forEach { url -> assertNull(url, sectionLink(url)) }
+    }
+
+    @Test
+    fun `extractAppSectionLink ignores links without an item`() {
+        listOf(
+            "https://planet.gt/app/courses",
+            "https://planet.gt/app/courses/view",
+            "https://planet.gt/app/courses/add",
+            "https://planet.gt/app/courses/update/abc",
+            "https://planet.gt/app/courses/a%20b",
+            "https://planet.gt/app/surveys/abc",
+            "https://planet.gt/courses/abc",
+            "https://example.com/app/courses/abc",
+        ).forEach { url -> assertNull(url, sectionLink(url)) }
+    }
+
     @Test
     fun `sameServer ignores trailing slash and case`() {
         assertEquals(

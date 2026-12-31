@@ -295,7 +295,11 @@ class DashboardActivity : BaseActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         deepLinkHandled = false
+        val previousSection = currentSection
         handleDeepLinkNavigation()
+        if (currentSection != previousSection) {
+            showSection(currentSection)
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

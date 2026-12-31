@@ -9,9 +9,11 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.withStarted
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.async
@@ -496,6 +498,36 @@ internal fun TeamsFragment.cancelJoinRequest(
             }
         }
     }
+
+internal suspend fun TeamsFragment.openLinkedTeam(validationContext: ValidationContext) {
+    val teamId = arguments?.getString(TeamsFragment.ARG_LINKED_TEAM_ID)?.takeIf { it.isNotBlank() } ?: return
+    val isMember = membershipsByTeamId.containsKey(teamId)
+    val team = memberTeams.firstOrNull { it.id == teamId }
+        ?: repository.fetchTeams(
+            validationContext.base,
+            validationContext.credentials,
+            sessionCookie,
+            listOf(teamId),
+        ).getOrElse {
+            Toast.makeText(requireContext(), loadErrorMessageRes(), Toast.LENGTH_LONG).show()
+            return
+        }.firstOrNull { it.id == teamId }
+    viewLifecycleOwner.lifecycle.withStarted {
+        arguments?.remove(TeamsFragment.ARG_LINKED_TEAM_ID)
+        when {
+            team == null ->
+                Toast.makeText(requireContext(), R.string.deep_link_item_not_found, Toast.LENGTH_LONG).show()
+            isMember -> {
+                selectedTeamId = teamId
+                setSelectedItem(teamId, resolveTeamName(team), team)
+                updateBookmarkSelection()
+                recordTeamVisit(team)
+                (activity as? TeamsDashboard)?.openSelectedTeam()
+            }
+            else -> searchInput.setText(resolveTeamName(team))
+        }
+    }
+}
 
 internal fun TeamsFragment.recordTeamVisit(team: TeamDocument) {
     val teamId = team.id?.takeIf { it.isNotBlank() } ?: return

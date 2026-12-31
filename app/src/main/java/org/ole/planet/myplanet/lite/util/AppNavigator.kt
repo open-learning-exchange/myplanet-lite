@@ -19,7 +19,15 @@ object AppNavigator {
         return IntentUtils.extractDeepLinkPostId(intent)
     }
 
-    fun navigateToDashboard(context: Context, postId: String?, isOfflineMode: Boolean = false) {
+    fun extractSectionLink(intent: Intent?): AppSectionLink? =
+        AppSectionLink.fromExtras(intent) ?: IntentUtils.extractAppSectionLink(intent)
+
+    fun navigateToDashboard(
+        context: Context,
+        postId: String?,
+        isOfflineMode: Boolean = false,
+        sectionLink: AppSectionLink? = null,
+    ) {
         val destination = if (isOfflineMode) TeamsDashboard::class.java else DashboardActivity::class.java
         val intent = Intent(context, destination).apply {
             if (isOfflineMode) {
@@ -29,6 +37,7 @@ object AppNavigator {
             if (postId != null) {
                 putExtra(DashboardActivity.EXTRA_DEEP_LINK_POST_ID, postId)
             }
+            sectionLink?.putInto(this)
         }
         context.startActivity(intent)
     }
@@ -38,6 +47,8 @@ object AppNavigator {
             if (allowAutoLogin) {
                 putExtra(MyPlanetLite.EXTRA_ALLOW_AUTO_LOGIN, true)
             }
+            val forwardedLink = AppSectionLink.fromExtras(originalIntent)
+            forwardedLink?.putInto(this)
             val forwardedPostId = originalIntent?.getStringExtra(DashboardActivity.EXTRA_DEEP_LINK_POST_ID)?.takeIf { it.isNotBlank() }
             if (forwardedPostId != null) {
                 putExtra(DashboardActivity.EXTRA_DEEP_LINK_POST_ID, forwardedPostId)
@@ -49,12 +60,13 @@ object AppNavigator {
         context.startActivity(intent)
     }
 
-    fun navigateToSplash(context: Context, postId: String? = null) {
+    fun navigateToSplash(context: Context, postId: String? = null, sectionLink: AppSectionLink? = null) {
         val intent = Intent(context, SplashScreen::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             if (postId != null) {
                 putExtra(DashboardActivity.EXTRA_DEEP_LINK_POST_ID, postId)
             }
+            sectionLink?.putInto(this)
         }
         context.startActivity(intent)
     }

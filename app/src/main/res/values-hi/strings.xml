@@ -5,6 +5,8 @@
     <string name="app_version">संस्करण %1$s</string>
     <string name="open_link_with">इसके साथ लिंक खोलें</string>
     <string name="just_once">सिर्फ़ एक बार</string>
+    <string name="deep_link_item_not_found">यह सामग्री उस सर्वर पर उपलब्ध नहीं है जिससे आप जुड़े हैं।</string>
+    <string name="deep_link_needs_connection">यह लिंक खोलने के लिए इंटरनेट से जुड़ें।</string>
     <string name="always">हमेशा</string>
     <string name="login_username_label">उपयोगकर्ता नाम</string>
     <string name="login_password_label">पासवर्ड</string>

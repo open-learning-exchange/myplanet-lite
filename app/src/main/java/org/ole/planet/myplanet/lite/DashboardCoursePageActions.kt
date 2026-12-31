@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.withStarted
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -12,6 +13,7 @@ import kotlinx.coroutines.withContext
 import org.ole.planet.myplanet.lite.auth.AuthDependencies
 import org.ole.planet.myplanet.lite.dashboard.DashboardTeamSelectionPreferences
 import org.ole.planet.myplanet.lite.profile.ProfileCredentialsStore
+import org.ole.planet.myplanet.lite.util.AppSectionLink
 import org.ole.planet.myplanet.lite.util.NetworkUtils
 
 private const val RESULT_JOINED_COURSE = "dashboard_course_joined"
@@ -116,6 +118,48 @@ fun DashboardCoursePageFragment.registerJoinListener() {
         }
         synchronized(pendingRefreshTabs) {
             pendingRefreshTabs.remove(tabPosition)
+        }
+    }
+}
+
+internal fun DashboardCoursePageFragment.registerCourseLinkListener() {
+    requireActivity().supportFragmentManager.setFragmentResultListener(
+        AppSectionLink.Section.COURSES.resultKey,
+        viewLifecycleOwner,
+    ) { _, bundle ->
+        AppSectionLink.idFromResult(bundle)?.let { openLinkedCourse(it) }
+    }
+}
+
+private fun DashboardCoursePageFragment.openLinkedCourse(courseId: String) {
+    val base = baseUrl?.takeIf { it.isNotBlank() } ?: return
+    val creds = credentials ?: return
+    viewLifecycleOwner.lifecycleScope.launch {
+        val enrolledIds = coursesRepository.fetchUserCourseIds(base, creds).getOrElse {
+            showErrorToast(null)
+            return@launch
+        }
+        val courses = coursesRepository.fetchCourses(base, creds, listOf(courseId)).getOrElse {
+            showErrorToast(null)
+            return@launch
+        }
+        val isEnrolled = courseId in enrolledIds
+        val progress = if (isEnrolled) {
+            coursesRepository.fetchCoursesProgress(base, creds, listOf(courseId)).getOrNull()
+        } else {
+            null
+        }
+        val course = courses.toCourseItems(
+            getString(R.string.dashboard_courses_title),
+            progress,
+            emptyMap()
+        ).firstOrNull { it.id == courseId }
+        if (course == null) {
+            Toast.makeText(requireContext(), R.string.deep_link_item_not_found, Toast.LENGTH_LONG).show()
+            return@launch
+        }
+        viewLifecycleOwner.lifecycle.withStarted {
+            showCourseDetails(course, isEnrolled)
         }
     }
 }
@@ -299,6 +343,7 @@ fun DashboardCoursePageFragment.handleJoinCourse(course: CourseItem) {
             resetPagingState()
             adapter.submitCourses(emptyList())
             when (tabPosition) {
+                0 -> refreshUserCourses(adapter, refreshLayout)
                 1 -> refreshAllCourses(adapter, refreshLayout)
                 2 -> refreshTeamCourses(adapter, refreshLayout, forceReload = true)
             }

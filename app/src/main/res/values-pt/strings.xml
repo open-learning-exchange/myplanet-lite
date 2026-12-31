@@ -5,6 +5,8 @@
     <string name="app_version">Versão %1$s</string>
     <string name="open_link_with">Abrir link com</string>
     <string name="just_once">Apenas uma vez</string>
+    <string name="deep_link_item_not_found">Este conteúdo não está disponível no servidor ao qual você está conectado.</string>
+    <string name="deep_link_needs_connection">Conecte-se à internet para abrir este link.</string>
     <string name="always">Sempre</string>
     <string name="login_username_label">Nome de usuário</string>
     <string name="login_password_label">Senha</string>

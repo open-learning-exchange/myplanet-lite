@@ -41,6 +41,7 @@ import org.ole.planet.myplanet.lite.profile.ProfileCredentialsStore
 import org.ole.planet.myplanet.lite.profile.UserProfileDatabase
 import org.ole.planet.myplanet.lite.profile.UserProfileSync
 import org.ole.planet.myplanet.lite.util.AppNavigator
+import org.ole.planet.myplanet.lite.util.AppSectionLink
 import org.ole.planet.myplanet.lite.util.IntentUtils
 import org.ole.planet.myplanet.lite.util.SecurePreferencesProvider
 import kotlin.math.roundToInt
@@ -133,6 +134,7 @@ class MyPlanetLite : BaseActivity() {
         }
 
     internal var deepLinkPostId: String? = null
+    internal var deepLinkSection: AppSectionLink? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -168,6 +170,7 @@ class MyPlanetLite : BaseActivity() {
             ?.getStringExtra(DashboardActivity.EXTRA_DEEP_LINK_POST_ID)
             ?.takeIf { it.isNotBlank() }
             ?: AppNavigator.extractPostId(intent)
+        deepLinkSection = AppNavigator.extractSectionLink(intent)
 
         if (savedInstanceState != null) {
             val contentRoot: View? = findViewById(android.R.id.content)
@@ -290,8 +293,9 @@ class MyPlanetLite : BaseActivity() {
     }
 
     internal fun launchDashboard() {
-        AppNavigator.navigateToDashboard(this, deepLinkPostId, isOfflineMode = false)
+        AppNavigator.navigateToDashboard(this, deepLinkPostId, isOfflineMode = false, sectionLink = deepLinkSection)
         deepLinkPostId = null
+        deepLinkSection = null
         finish()
     }
 
